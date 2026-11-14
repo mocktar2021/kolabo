@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Layout } from "../components/Layout";
 import { ShareModal } from "../components/ShareModal";
+import { SafetyMenu } from "../components/SafetyMenu";
 import { LicenceFields } from "../components/LicenceFields";
 import { api, mediaSrc } from "../lib/api";
 import { errorText } from "../lib/errorMessages";
@@ -37,7 +38,7 @@ const QUANTITY_OPTIONS = Array.from({ length: 20 }, (_, i) => i + 1);
 export default function PublicProfilePage() {
   const { t, i18n } = useTranslation();
   const { userId } = useParams();
-  const { token, isAuthenticated } = useAuth();
+  const { token, isAuthenticated, userId: viewerId } = useAuth();
   const [profile, setProfile] = useState<PublicProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -537,7 +538,19 @@ export default function PublicProfilePage() {
                   {profile.headline && <p className="muted" style={{ margin: "4px 0 0" }}>{profile.headline}</p>}
                   {profile.location && <div className="muted" style={{ fontSize: 13, marginTop: 4 }}>{profile.location}</div>}
                 </div>
-                <button className="btn btn-ghost" style={{ marginLeft: "auto" }} onClick={() => setShareOpen(true)}>{t("public.share")}</button>
+                <div style={{ display: "flex", gap: 8, marginLeft: "auto", flexWrap: "wrap" }}>
+                  <button className="btn btn-ghost" onClick={() => setShareOpen(true)}>{t("public.share")}</button>
+                  {/* Report and block, side by side with share, because a
+                      safety control nobody can find is the same as not
+                      having one. It draws nothing for a visitor or on your
+                      own page: see SafetyMenu. */}
+                  <SafetyMenu
+                    targetUserId={profile.user_id}
+                    name={profile.display_name || t("discover.creator")}
+                    token={token}
+                    viewerId={viewerId}
+                  />
+                </div>
               </div>
 
               {profile.social_accounts.length > 0 && (

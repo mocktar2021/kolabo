@@ -35,10 +35,11 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 import { assertBackendIsThere, readAppFile } from "./backendKeys";
-import { REPORT_REASONS, reasonKey } from "./safety";
+import { REPORT_DECISIONS, REPORT_REASONS, REPORT_STATUSES, reasonKey } from "./safety";
 
 const SERVICE = readAppFile("modules/trust_safety/service.py");
 const ROUTER = readAppFile("modules/trust_safety/router.py");
+const MODELS = readAppFile("modules/trust_safety/models.py");
 const MAIN = readAppFile("main.py");
 
 function readSibling(name: string): string {
@@ -214,6 +215,8 @@ describe("the endpoints", () => {
      rest with a template literal. */
   for (const [method, path] of [
     ["post", "/reports"],
+    ["get", "/reports"],
+    ["post", "/reports/{report_id}/resolve"],
     ["post", "/blocks/{user_id}"],
     ["delete", "/blocks/{user_id}"],
     ["get", "/blocks"]
@@ -232,9 +235,76 @@ describe("the endpoints", () => {
 
   it("calls nothing outside the trust safety router", () => {
     const called = [...CLIENT.matchAll(/api<[^>]*>\(\s*[`"]([^`"$]+)/g)].map((m) => m[1]);
-    expect(called.length).toBeGreaterThanOrEqual(4);
+    expect(called.length).toBeGreaterThanOrEqual(6);
     for (const path of called) {
       expect(path.startsWith(prefix), `${path} is not under ${prefix}`).toBe(true);
     }
+  });
+});
+
+/* THE WORDS THE ADMIN PAGE SENDS AND SHOWS. Both sets are module level string
+   constants in the Python, so both can go stale silently: a decision the
+   backend stopped accepting is a 400 on a button an admin presses while
+   working through a queue, and a status the backend started using is a row
+   the queue can never display. */
+describe("the report vocabulary agrees with the backend", () => {
+  /* models.py holds the three statuses as its only module level string
+     constants, and DECISIONS in service.py names two of them by constant
+     rather than by value, so both have to be read through here. */
+  const constants = new Map(
+    [...MODELS.matchAll(/^([A-Z_]+) = "([a-z_]+)"$/gm)].map((m) => [m[1], m[2]])
+  );
+
+  it("found the status constants", () => {
+    expect(constants.get("OPEN")).toBe("open");
+    expect(constants.get("REVIEWED")).toBe("reviewed");
+    expect(constants.get("DISMISSED")).toBe("dismissed");
+    /* Exactly three, so the set comparison below is a real claim: a fourth
+       state added to models.py has to arrive here too. */
+    expect(constants.size).toBe(3);
+  });
+
+  it("knows every state a report can be in", () => {
+    expect([...REPORT_STATUSES].sort()).toEqual([...constants.values()].sort());
+  });
+
+  const backendDecisions = (() => {
+    const line = SERVICE.split("\n").find((l) => l.startsWith("DECISIONS"));
+    expect(line, "DECISIONS is no longer a top level assignment").toBeTruthy();
+    return [...(line as string).matchAll(/models\.([A-Z_]+)/g)].map(
+      (m) => constants.get(m[1]) as string
+    );
+  })();
+
+  it("found the backend's decisions", () => {
+    expect(backendDecisions).toHaveLength(2);
+    expect(backendDecisions).not.toContain(undefined);
+  });
+
+  it("sends nothing the resolve endpoint would refuse", () => {
+    for (const decision of REPORT_DECISIONS) {
+      expect(
+        backendDecisions,
+        `${decision} is a button on the admin page but DECISIONS does not have it, ` +
+          `so pressing it returns report_decision_unknown`
+      ).toContain(decision);
+    }
+  });
+
+  it("offers every decision the endpoint accepts", () => {
+    for (const decision of backendDecisions) {
+      expect(
+        [...REPORT_DECISIONS] as string[],
+        `${decision} is accepted by the backend but no button sends it`
+      ).toContain(decision);
+    }
+  });
+
+  it("never offers open as a decision", () => {
+    /* The obvious mistake, since the three statuses and the two decisions
+       overlap: resolving a report to "open" would be accepted by nothing and
+       would read, on the button, as a way of reopening a case. There is no
+       such endpoint. */
+    expect([...REPORT_DECISIONS] as string[]).not.toContain("open");
   });
 });

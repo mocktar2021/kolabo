@@ -461,6 +461,13 @@ function AppNav({ open }: { open: boolean }) {
       {me?.is_admin && (
         <Link className="btn btn-ghost" to="/admin/disputes">{t("nav.adminDisputes")}</Link>
       )}
+      {/* Two admin entries rather than one hub page. They are read at
+          different cadences: disputes when money is frozen and somebody is
+          waiting, reports as a daily pass. A hub would put a click in front
+          of both to save one line in a row only an admin ever sees. */}
+      {me?.is_admin && (
+        <Link className="btn btn-ghost" to="/admin/reports">{t("nav.adminReports")}</Link>
+      )}
       {isBrand && <CartIndicator />}
       {/* An icon rather than a word, and next to the avatar rather than out
           with the destinations: the bell is not a place you go, it is what

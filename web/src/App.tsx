@@ -29,6 +29,7 @@ import CheckoutPage from "./pages/Checkout";
 import DisputesPage from "./pages/Disputes";
 import DisputeDetailPage from "./pages/DisputeDetail";
 import AdminDisputesPage from "./pages/AdminDisputes";
+import AdminReportsPage from "./pages/AdminReports";
 import PublicProfilePage from "./pages/PublicProfile";
 import Onboarding from "./pages/Onboarding";
 import MarketingPage, { BRANDS_PAGE, CREATORS_PAGE, PRICING_PAGE } from "./pages/MarketingPage";
@@ -223,6 +224,11 @@ export default function App() {
               makes carries a bearer token that get_current_admin checks. This
               only stops the page being reachable by somebody it will refuse. */}
           <Route path="/admin/disputes" element={<AdminOnly><AdminDisputesPage /></AdminOnly>} />
+          {/* The second admin queue, guarded the same way and for the same
+              reason: the server gate is get_current_admin on every request
+              this page makes, and AdminOnly only stops somebody reaching a
+              page that would refuse them. */}
+          <Route path="/admin/reports" element={<AdminOnly><AdminReportsPage /></AdminOnly>} />
           <Route path="/u/:userId" element={<PublicProfilePage />} />
           {/* THE THREE POSITIONING PAGES, AND THEY NOW CARRY CONTENT. Each
               took a titleKey and a bodyKey until this change, which was the

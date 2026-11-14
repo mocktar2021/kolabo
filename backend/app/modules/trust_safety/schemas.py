@@ -80,6 +80,58 @@ class ResolveReportIn(BaseModel):
     decision: str  # reviewed or dismissed
 
 
+class ReportedMessageParty(BaseModel):
+    """One of the two people in the reported conversation.
+
+    A name and an id, and nothing else. Never a phone number, for the reason
+    app/core/identity.py gives: the only human-readable column on the users
+    table is the one that takes a negotiation off the platform.
+    """
+
+    user_id: str
+    display_name: str | None
+
+
+class ReportedMessageLine(BaseModel):
+    """One message in the window.
+
+    No recipient_user_id: there are exactly two people in this conversation
+    and the sender names which of them said it. No read_at either, because
+    when the other person opened the thread is a fact for a dispute and not
+    for a moderator.
+    """
+
+    id: str
+    sender_user_id: str
+    body: str
+    created_at: datetime
+    # The one the report is about. Without it an admin reads sixteen messages
+    # and guesses which they were asked to look at.
+    reported: bool
+
+
+class ReportedMessageOut(BaseModel):
+    """What an admin reads when a message was reported.
+
+    The report's own facts, both parties, and a bounded window of the
+    conversation. See trust_safety/reported_messages.py for why it is a window
+    and not the thread.
+    """
+
+    report_id: str
+    reason_code: str
+    details: str | None
+    status: str
+    campaign_id: str
+    reported_message_id: str
+    participants: list[ReportedMessageParty]
+    messages: list[ReportedMessageLine]
+    # So the page can say this is a window rather than implying the
+    # conversation started and ended inside it.
+    more_before: bool
+    more_after: bool
+
+
 class BlockIn(BaseModel):
     """The optional body on a block.
 

@@ -216,6 +216,7 @@ describe("the endpoints", () => {
   for (const [method, path] of [
     ["post", "/reports"],
     ["get", "/reports"],
+    ["get", "/reports/{report_id}/message"],
     ["post", "/reports/{report_id}/resolve"],
     ["post", "/blocks/{user_id}"],
     ["delete", "/blocks/{user_id}"],
@@ -235,7 +236,7 @@ describe("the endpoints", () => {
 
   it("calls nothing outside the trust safety router", () => {
     const called = [...CLIENT.matchAll(/api<[^>]*>\(\s*[`"]([^`"$]+)/g)].map((m) => m[1]);
-    expect(called.length).toBeGreaterThanOrEqual(6);
+    expect(called.length).toBeGreaterThanOrEqual(7);
     for (const path of called) {
       expect(path.startsWith(prefix), `${path} is not under ${prefix}`).toBe(true);
     }

@@ -24,7 +24,7 @@ back as a row of nulls rather than as a fallback assembled from user data.
 from sqlalchemy.orm import Session
 
 from app.core.platforms import PLATFORMS_WITH_AUDIENCE
-from app.modules.profiles.models import InfluencerProfile, SocialAccount
+from app.modules.profiles.models import BusinessProfile, InfluencerProfile, SocialAccount
 
 # The fields a creator-facing row carries, in the order the schemas declare
 # them. Named so a caller can spread an identity into a payload without
@@ -117,3 +117,42 @@ def creator_identities(db: Session, user_ids) -> dict[str, dict]:
             identity["top_platform"], identity["top_follower_count"] = top
         identities[user_id] = identity
     return identities
+
+
+def public_names(db: Session, user_ids) -> dict[str, dict]:
+    """A name and a face for each account named on a page, EITHER side of a deal.
+
+    creator_identities above answers for creators and nothing else, because
+    there is no InfluencerProfile behind a brand. A brand's public identity is
+    its company name, which is the only one a buyer has. Any list that can
+    show either kind of account therefore needs both answers, and three such
+    lists now exist: the blocked accounts list, the report queue and the
+    reported-message reader.
+
+    IT STARTED AS A PRIVATE HELPER IN trust_safety/service.py and moved here
+    when the second caller appeared, rather than being imported through its
+    underscore or copied. Two resolvers would be two answers to what a person
+    is called, which is the thing this module was written to stop; see the
+    header.
+
+    A creator's own display name wins if a user somehow has both profiles.
+    Two queries for the whole list however long it is, and nothing else about
+    the person travels: no phone number, no address, for the reason the header
+    gives.
+    """
+    if not user_ids:
+        return {}
+    names = {
+        user_id: {"display_name": identity["display_name"], "avatar_url": identity["avatar_url"]}
+        for user_id, identity in creator_identities(db, user_ids).items()
+    }
+    companies = (
+        db.query(BusinessProfile.user_id, BusinessProfile.company_name)
+        .filter(BusinessProfile.user_id.in_(set(user_ids)))
+        .all()
+    )
+    for user_id, company_name in companies:
+        row = names.setdefault(user_id, {"display_name": None, "avatar_url": None})
+        if row["display_name"] is None:
+            row["display_name"] = company_name
+    return names

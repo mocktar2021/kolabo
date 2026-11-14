@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 from app.core.db import get_db
 from app.modules.admin.router import get_current_admin
 from app.modules.auth.deps import get_current_user_id
-from app.modules.trust_safety import schemas, service
+from app.modules.trust_safety import reported_messages, schemas, service
 
 router = APIRouter()
 
@@ -52,6 +52,29 @@ def list_reports(
     deciding it should. ReportQueueRow is that decision written down.
     """
     return service.list_reports(db, report_status)
+
+
+@router.get("/reports/{report_id}/message", response_model=schemas.ReportedMessageOut)
+def reported_message(
+    report_id: str,
+    db: Session = Depends(get_db),
+    admin_id: str = Depends(get_current_admin),
+):
+    """Read the message a report is about, with enough of the thread to judge it.
+
+    The hole in the middle of the moderation story until now: the queue could
+    say a message was reported and nothing could say what it said.
+
+    BOUNDED AND LOGGED, both deliberately. Ten messages before and five after
+    rather than the whole conversation, and an AdminActionLog row on every
+    read, because this is the one place in the product where an administrator
+    reads two users' private messages. reported_messages.py argues both.
+
+    Admin only, like the queue it is reached from. A 400 rather than a 404
+    when the report is not about a message, because that case means the wrong
+    screen for a report that is right here.
+    """
+    return reported_messages.read_reported_message(db, admin_id, report_id)
 
 
 @router.post("/reports/{report_id}/resolve", response_model=schemas.ReportOut)

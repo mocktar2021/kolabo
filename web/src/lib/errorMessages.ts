@@ -387,6 +387,7 @@ export const error_fr = {
   report_decision_unknown: "La décision doit être « examiné » ou « rejeté ».",
   report_not_found: "Signalement introuvable.",
   report_already_resolved: "Ce signalement est déjà traité.",
+  report_not_about_a_message: "Ce signalement ne porte pas sur un message.",
 
   /* Bloquer quelqu'un. Les deux derniers nomment le côté du blocage, et
      c'est volontaire : celui qui a bloqué peut débloquer, celui qui a été
@@ -765,6 +766,7 @@ export const error_en = {
   report_decision_unknown: "The decision must be \"reviewed\" or \"dismissed\".",
   report_not_found: "Report not found.",
   report_already_resolved: "That report has already been dealt with.",
+  report_not_about_a_message: "This report is not about a message.",
 
   /* Blocking somebody. The last two name which side of the block the reader
      is on, deliberately: whoever blocked can unblock, and whoever was blocked

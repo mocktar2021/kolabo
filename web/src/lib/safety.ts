@@ -183,3 +183,48 @@ export function resolveReport(
     body: { decision }
   });
 }
+
+/* THE REPORTED MESSAGE ITSELF, which until now nothing could read. The queue
+   shows a reported message as an id and stops, because a message has no
+   public name; this is the endpoint that says what it said.
+
+   BOUNDED AND LOGGED ON THE SERVER. Ten messages before the reported one and
+   five after, not the whole conversation, and an AdminActionLog row on every
+   read, because this is the one place in the product where an administrator
+   reads two users' private messages. See
+   backend/app/modules/trust_safety/reported_messages.py for both arguments.
+   Nothing on this side can widen the window, which is deliberate. */
+export type ReportedMessageLine = {
+  id: string;
+  sender_user_id: string;
+  body: string;
+  created_at: string;
+  /* The one the report is about, so the page can mark it. Without it an admin
+     reads sixteen messages and guesses which they were asked to look at. */
+  reported: boolean;
+};
+
+export type ReportedMessage = {
+  report_id: string;
+  reason_code: string;
+  details: string | null;
+  status: ReportStatus;
+  campaign_id: string;
+  reported_message_id: string;
+  participants: { user_id: string; display_name: string | null }[];
+  messages: ReportedMessageLine[];
+  /* So the page can say this is a window rather than implying the
+     conversation started and ended inside it. */
+  more_before: boolean;
+  more_after: boolean;
+};
+
+/* Refuses with report_not_about_a_message when the case is about a person
+   rather than a message: a 400 and not a 404, because the report exists and
+   this is simply the wrong screen for it. */
+export function readReportedMessage(
+  token: string | null | undefined,
+  reportId: string
+): Promise<ReportedMessage> {
+  return api<ReportedMessage>(`/trust-safety/reports/${reportId}/message`, { token });
+}

@@ -77,6 +77,14 @@ const fr = {
   blockedAgo: "Bloqué il y a {{age}}",
   blockedReason: "Motif indiqué : {{reason}}",
   blockedContract: "Contrat {{id}}",
+  /* ---- Reading a reported message ---- */
+  readMessage: "Lire le message",
+  hideMessage: "Masquer le message",
+  messageWindowNote:
+    "Vous voyez les messages autour de celui qui a été signalé, pas toute la conversation. Chaque consultation est enregistrée.",
+  messageBetween: "Entre {{a}} et {{b}}",
+  messageMoreBefore: "Des messages plus anciens existent et ne sont pas affichés.",
+  messageMoreAfter: "La conversation continue après ce qui est affiché.",
   commissionHint:
     "La commission ne porte que sur la part libérée : les frais suivent le travail."
 };
@@ -145,6 +153,14 @@ const en = {
   blockedAgo: "Blocked {{age}} ago",
   blockedReason: "Reason given: {{reason}}",
   blockedContract: "Contract {{id}}",
+  /* ---- Reading a reported message ---- */
+  readMessage: "Read the message",
+  hideMessage: "Hide the message",
+  messageWindowNote:
+    "You are seeing the messages around the reported one, not the whole conversation. Every read is recorded.",
+  messageBetween: "Between {{a}} and {{b}}",
+  messageMoreBefore: "Older messages exist and are not shown.",
+  messageMoreAfter: "The conversation continues after what is shown.",
   commissionHint:
     "Commission is charged on the released part only: the fee follows the work."
 };

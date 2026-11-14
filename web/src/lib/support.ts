@@ -28,9 +28,16 @@
    is a one line change here when a mailbox on that domain is the one being
    read. Until then, an address that works beats an address that matches.
 
-   IF YOU CHANGE IT, change it here and nowhere else. Both the footer and the
-   guide import this constant, and the mobile app publishes no address at
-   all. */
+   IF YOU CHANGE IT, CHANGE IT IN TWO PLACES, and that sentence used to read
+   "here and nowhere else". The footer and the guide import this constant.
+   The app has its own copy in mobile/src/lib/support.ts, because the two
+   packages share no module and the block confirmation on a phone has to
+   offer somebody with a live contract a way to reach a human.
+
+   mobile/tests/safety.test.ts reads THIS file and fails when the two
+   addresses differ, which is the only arrangement in which a second copy is
+   acceptable: a half-done change turns the build red instead of publishing
+   one dead address on one platform. */
 export const SUPPORT_EMAIL = "kolabo.africa@mocktar.com";
 
 /* The href, so that no caller writes the scheme out itself. Three call sites

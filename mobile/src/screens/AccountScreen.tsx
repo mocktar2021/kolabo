@@ -18,6 +18,7 @@ import { SetPasswordByEmail } from "../components/SetPasswordByEmail";
    components/LanguageSwitch.tsx for why it moved and what the second shape of
    it is for. */
 import { LanguageCard } from "../components/LanguageSwitch";
+import { BlockedAccountsCard } from "../components/BlockedAccountsCard";
 import {
   Banner,
   Card,
@@ -543,6 +544,9 @@ export default function AccountScreen(_props: AppScreenProps<"Account">) {
         ))}
         <Hint>{t("acct.notifReadOnly")}</Hint>
       </Card>
+
+      <View style={{ height: space(4) }} />
+      <BlockedAccountsCard token={token} />
 
       <View style={{ height: space(4) }} />
       <LanguageCard />

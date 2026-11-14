@@ -13,6 +13,7 @@ import type { Package, SocialAccount } from "../lib/profileTypes";
 import { followerNote, socialStatusChip } from "../lib/socialStatus";
 import { EMPTY_DRAFT, draftIsComplete, draftPayload, type LicenceDraft } from "../lib/licenceTerms";
 import { LicenceFields } from "../components/campaigns/LicenceFields";
+import { SafetyMenu } from "../components/SafetyMenu";
 import {
   Banner,
   Card,
@@ -472,6 +473,23 @@ export default function CreatorPublicScreen({ navigation, route }: AppScreenProp
           ) : null}
 
           {profile.bio ? <Text style={styles.bio}>{profile.bio}</Text> : null}
+
+          {/* Report and block, here rather than at the end of the scroll.
+              Apple guideline 1.2 asks for both and a reviewer has to find
+              them; a control below six package cards and a negotiation
+              form is a control they report as missing. alignSelf keeps it
+              hugging its own width, because a full width button under
+              somebody's bio reads as an accusation rather than a tool. It
+              draws nothing for a signed-out reader or on your own page:
+              see SafetyMenu. */}
+          <View style={{ alignSelf: "flex-start", marginBottom: space(3) }}>
+            <SafetyMenu
+              targetUserId={profile.user_id}
+              name={profile.display_name || t("discover.creator")}
+              token={token}
+              viewerId={viewerId}
+            />
+          </View>
 
           {/* ABOVE THE PACKAGES, because the audience is what the price is
               being judged against, and a buyer who has already picked a pack

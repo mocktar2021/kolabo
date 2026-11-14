@@ -47,6 +47,35 @@ class ReportOut(BaseModel):
     status: str
 
 
+class ReportQueueRow(BaseModel):
+    """One row of the admin queue.
+
+    A SEPARATE SHAPE FROM ReportOut, which is what a reporter gets back when
+    they file. That one carries the bare facts of their own report. This one
+    carries another person's name, the free text and the age, because an admin
+    cannot triage without them. Merging the two would put somebody else's
+    display name on the response the reporter receives, which is the sort of
+    leak that happens by convenience rather than by decision.
+
+    created_at is here for a reason worth stating: Apple's guideline 1.2
+    expects objectionable content acted on within 24 hours, and that is a
+    promise about age. A queue that cannot show age cannot keep it.
+    """
+
+    id: str
+    reporter_user_id: str
+    reporter_name: str | None
+    target_type: str
+    target_id: str
+    # Null for a reported message, which has no public name, and for a target
+    # deleted since the report was filed. Both are rows an admin can meet.
+    target_name: str | None
+    reason_code: str
+    details: str | None
+    status: str
+    created_at: datetime
+
+
 class ResolveReportIn(BaseModel):
     decision: str  # reviewed or dismissed
 

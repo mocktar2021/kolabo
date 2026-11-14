@@ -33,6 +33,38 @@ const fr = {
   /* Said next to the figures because the split changes the fee. */
   commission: "Commission ({{pct}} %) : {{n}} {{currency}}",
   netToCreator: "Le créateur reçoit {{n}} {{currency}}",
+
+  /* ---- The report queue ---- */
+  reportsTitle: "File des signalements",
+  reportsSub: "Les plus récents en premier. Chaque ligne indique qui a été signalé, par qui, pourquoi, et depuis combien de temps.",
+  reportsEmpty: "Aucun signalement à traiter.",
+  reportsEmptyFiltered: "Aucun signalement dans cet état.",
+  filterOpen: "Ouverts",
+  filterReviewed: "Traités",
+  filterDismissed: "Écartés",
+  filterAll: "Tous",
+  statusOpen: "Ouvert",
+  statusReviewed: "Traité",
+  statusDismissed: "Écarté",
+  reportedAgo: "Signalé il y a {{age}}",
+  reportedBy: "Signalé par {{name}}",
+  targetUser: "Compte signalé",
+  targetCampaign: "Campagne signalée",
+  targetMessage: "Message signalé",
+  /* Said rather than left blank: a row whose target has no name is not a
+     broken row, and an admin should not wonder whether the page failed. */
+  targetGone: "Plus de nom disponible. L'identifiant reste ci-dessous.",
+  openProfile: "Ouvrir le profil",
+  detailsTitle: "Ce que la personne a écrit",
+  noDetails: "Aucun détail ajouté.",
+  markReviewed: "Traité",
+  dismissReport: "Écarter",
+  resolving: "Enregistrement...",
+  /* The one thing an admin has to know before pressing either button: the
+     two look different here and are identical to the person who reported.
+     See resolve_report in trust_safety/service.py for why. */
+  reportDecisionHint:
+    "Dans les deux cas, la personne qui a signalé apprend seulement que le cas est clos, jamais ce qui a été décidé.",
   commissionHint:
     "La commission ne porte que sur la part libérée : les frais suivent le travail."
 };
@@ -62,6 +94,33 @@ const en = {
   submit: "Record the decision",
   commission: "Commission ({{pct}} %): {{n}} {{currency}}",
   netToCreator: "The creator receives {{n}} {{currency}}",
+
+  /* ---- The report queue ---- */
+  reportsTitle: "Report queue",
+  reportsSub: "Newest first. Each row says who reported whom, why, and how long ago.",
+  reportsEmpty: "Nothing to look at.",
+  reportsEmptyFiltered: "No reports in this state.",
+  filterOpen: "Open",
+  filterReviewed: "Acted on",
+  filterDismissed: "Dismissed",
+  filterAll: "All",
+  statusOpen: "Open",
+  statusReviewed: "Acted on",
+  statusDismissed: "Dismissed",
+  reportedAgo: "Reported {{age}} ago",
+  reportedBy: "Reported by {{name}}",
+  targetUser: "Reported account",
+  targetCampaign: "Reported campaign",
+  targetMessage: "Reported message",
+  targetGone: "No name available any more. The id is below.",
+  openProfile: "Open the profile",
+  detailsTitle: "What the reporter wrote",
+  noDetails: "No details were added.",
+  markReviewed: "Acted on",
+  dismissReport: "Dismiss",
+  resolving: "Saving...",
+  reportDecisionHint:
+    "Either way, the person who reported learns only that the case closed and never what was decided.",
   commissionHint:
     "Commission is charged on the released part only: the fee follows the work."
 };
@@ -72,8 +131,8 @@ const en = {
    replacing it. Kept short because it sits in a row that already wraps on a
    laptop, and distinct from dispute.nav, which is the same person's own
    disputes rather than everybody's. */
-const frNav = { adminDisputes: "File admin" };
-const enNav = { adminDisputes: "Admin queue" };
+const frNav = { adminDisputes: "File admin", adminReports: "Signalements" };
+const enNav = { adminDisputes: "Admin queue", adminReports: "Reports" };
 
 i18n.addResourceBundle("fr", "translation", { admin: fr, nav: frNav }, true, true);
 i18n.addResourceBundle("en", "translation", { admin: en, nav: enNav }, true, true);

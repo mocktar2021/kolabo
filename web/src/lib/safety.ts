@@ -112,3 +112,74 @@ export function unblockUser(token: string | null | undefined, userId: string): P
 export function listBlocks(token: string | null | undefined): Promise<BlockedAccount[]> {
   return api<BlockedAccount[]>("/trust-safety/blocks", { token });
 }
+
+/* ---------------------------------------------------------------------------
+   The admin side of the same router. Read by AdminReports.tsx and nothing
+   else, and kept here rather than in a second module because these are the
+   same six endpoints under the same prefix: two files would be two places to
+   get the path wrong the day the router moves.
+   --------------------------------------------------------------------------- */
+
+/* The two decisions the resolve endpoint accepts. Must equal DECISIONS in
+   trust_safety/service.py, which is {REVIEWED, DISMISSED}; anything else is
+   refused as report_decision_unknown. safety.test.ts reads the Python and
+   compares both directions.
+
+   BOTH PRODUCE THE SAME SENTENCE FOR THE REPORTER, and that is the design
+   rather than an omission. resolve_report tells the reporter their case
+   closed and never what was decided, because the outcome is a fact about
+   somebody else's account. An admin screen implying the reporter learns the
+   difference would be promising something the backend will not send. */
+export const REPORT_DECISIONS = ["reviewed", "dismissed"] as const;
+export type ReportDecision = (typeof REPORT_DECISIONS)[number];
+
+/* The three states a report can be in. Must equal OPEN, REVIEWED and
+   DISMISSED in trust_safety/models.py. A fourth added there and not here
+   would be a state the queue could never show. */
+export const REPORT_STATUSES = ["open", "reviewed", "dismissed"] as const;
+export type ReportStatus = (typeof REPORT_STATUSES)[number];
+
+/* One row of GET /trust-safety/reports. Mirrors ReportQueueRow in
+   trust_safety/schemas.py, which is where the decision about what travels
+   was made: two names, the free text, the reason and the age. No phone
+   number and no address, for the reason app/core/identity.py gives. */
+export type ReportQueueRow = {
+  id: string;
+  reporter_user_id: string;
+  reporter_name: string | null;
+  target_type: ReportTargetType;
+  target_id: string;
+  /* Null for a reported message, which has no public name, and for a target
+     deleted since the report was filed. The page says which rather than
+     drawing a blank line. */
+  target_name: string | null;
+  reason_code: string;
+  details: string | null;
+  status: ReportStatus;
+  created_at: string;
+};
+
+export function listReports(
+  token: string | null | undefined,
+  status?: ReportStatus | null
+): Promise<ReportQueueRow[]> {
+  /* report_status, not status: the parameter is named for the column it
+     filters and FastAPI reads it by name. Absent means every state. */
+  const query = status ? `?report_status=${encodeURIComponent(status)}` : "";
+  return api<ReportQueueRow[]>(`/trust-safety/reports${query}`, { token });
+}
+
+/* Close a case. Refused with report_already_resolved on a second press, which
+   is deliberate on the backend's side: a case closed twice would overwrite
+   who closed it first in the admin trail. */
+export function resolveReport(
+  token: string | null | undefined,
+  reportId: string,
+  decision: ReportDecision
+): Promise<ReportOut> {
+  return api<ReportOut>(`/trust-safety/reports/${reportId}/resolve`, {
+    method: "POST",
+    token,
+    body: { decision }
+  });
+}

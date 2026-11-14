@@ -72,6 +72,44 @@ REPORT_WINDOW = timedelta(hours=1)
 DECISIONS = {models.REVIEWED, models.DISMISSED}
 
 
+def _public_names(db: Session, user_ids: list[str]) -> dict[str, dict]:
+    """A name and a face for each account named on a page, whichever side it is on.
+
+    An account can be a creator or a business, and the two carry their public
+    identity in different places: a creator through app.core.identity, a
+    business through its company name, which is the only public identity a
+    buyer has. The inbox already resolves both the same way, and a list that
+    could only name creators would show a brand as a blank row.
+
+    Two queries for the whole list however long it is. Nothing else about the
+    person travels: no phone number, no address, for the reason
+    app.core.identity spells out.
+
+    USED BY BOTH QUEUES. It was written for the blocked accounts list and the
+    report queue needs exactly the same thing, so it lives here rather than
+    under the Blocks banner it started beneath. Two resolvers would be two
+    answers to "what is this person called".
+    """
+    if not user_ids:
+        return {}
+    names = {
+        user_id: {"display_name": identity["display_name"], "avatar_url": identity["avatar_url"]}
+        for user_id, identity in creator_identities(db, user_ids).items()
+    }
+    # Only where the creator side came back empty: a user is one or the other,
+    # and this keeps a creator's own display name winning if both ever exist.
+    companies = (
+        db.query(BusinessProfile.user_id, BusinessProfile.company_name)
+        .filter(BusinessProfile.user_id.in_(set(user_ids)))
+        .all()
+    )
+    for user_id, company_name in companies:
+        row = names.setdefault(user_id, {"display_name": None, "avatar_url": None})
+        if row["display_name"] is None:
+            row["display_name"] = company_name
+    return names
+
+
 def _review_out(review: models.Review) -> dict:
     return {
         "id": review.id,
@@ -283,19 +321,63 @@ def create_report(
 
 
 def list_reports(db: Session, report_status: str | None) -> list[dict]:
+    """The admin queue, newest first.
+
+    NAMES AND AN AGE, NOT ONLY IDS. This used to return the reporter's id, the
+    target's id and no timestamp, which made the queue unreadable: "4f3a9c21
+    reported 8b02de55 for fake_followers" is a puzzle rather than a case, and
+    an admin working from it cannot tell whether a report arrived an hour ago
+    or in August. The 24 hour expectation in Apple's guideline 1.2 is a
+    promise about age, so age has to be on the row. Both halves are cheap:
+    three queries resolve every name on the page however long it is.
+
+    A TARGET WITH NO NAME IS STILL A ROW. target_name is null for a reported
+    message, because a message has no public name and an admin reads it in the
+    thread, and null for a target deleted since the report was filed. The page
+    says which rather than rendering a blank line nobody can act on.
+
+    NEWEST FIRST, which is the opposite of the dispute queue. A dispute is
+    money frozen while somebody waits, so arrival order is the fair order
+    there. A report is a signal about behaviour, and the ones worth seeing
+    first are the ones still happening.
+    """
     query = db.query(models.Report)
     if report_status:
         query = query.filter(models.Report.status == report_status)
     reports = query.order_by(models.Report.created_at.desc()).all()
+
+    # Every user id on the page in one batch: the reporters, plus the targets
+    # of the reports that are about a user.
+    user_ids = [r.reporter_user_id for r in reports]
+    user_ids += [r.target_id for r in reports if r.target_type == "user"]
+    names = _public_names(db, user_ids)
+
+    campaign_ids = {r.target_id for r in reports if r.target_type == "campaign"}
+    titles = (
+        dict(db.query(Campaign.id, Campaign.title).filter(Campaign.id.in_(campaign_ids)).all())
+        if campaign_ids
+        else {}
+    )
+
+    def target_name(report: models.Report) -> str | None:
+        if report.target_type == "user":
+            return names.get(report.target_id, {}).get("display_name")
+        if report.target_type == "campaign":
+            return titles.get(report.target_id)
+        return None
+
     return [
         {
             "id": r.id,
             "reporter_user_id": r.reporter_user_id,
+            "reporter_name": names.get(r.reporter_user_id, {}).get("display_name"),
             "target_type": r.target_type,
             "target_id": r.target_id,
+            "target_name": target_name(r),
             "reason_code": r.reason_code,
             "details": r.details,
             "status": r.status,
+            "created_at": r.created_at,
         }
         for r in reports
     ]
@@ -378,40 +460,6 @@ def resolve_report(db: Session, admin_id: str, report_id: str, decision: str) ->
 # ---------------------------------------------------------------------------
 
 
-def _blocked_names(db: Session, user_ids: list[str]) -> dict[str, dict]:
-    """A name and a face for each blocked account, whichever side it is on.
-
-    A blocked account can be a creator or a business, and the two carry their
-    public identity in different places: a creator through app.core.identity,
-    a business through its company name, which is the only public identity a
-    buyer has. The inbox already resolves both the same way, and a blocked
-    list that could only name creators would show a brand's own blocks as
-    blank rows.
-
-    Two queries for the whole list however long it is. Nothing else about the
-    person travels: no phone number, no address, for the reason
-    app.core.identity spells out.
-    """
-    if not user_ids:
-        return {}
-    names = {
-        user_id: {"display_name": identity["display_name"], "avatar_url": identity["avatar_url"]}
-        for user_id, identity in creator_identities(db, user_ids).items()
-    }
-    # Only where the creator side came back empty: a user is one or the other,
-    # and this keeps a creator's own display name winning if both ever exist.
-    companies = (
-        db.query(BusinessProfile.user_id, BusinessProfile.company_name)
-        .filter(BusinessProfile.user_id.in_(set(user_ids)))
-        .all()
-    )
-    for user_id, company_name in companies:
-        row = names.setdefault(user_id, {"display_name": None, "avatar_url": None})
-        if row["display_name"] is None:
-            row["display_name"] = company_name
-    return names
-
-
 def _block_out(block: models.Block, name: dict | None) -> dict:
     name = name or {}
     return {
@@ -478,7 +526,7 @@ def block_user(db: Session, blocker_id: str, blocked_id: str, reason_code: str |
         db.add(block)
         db.commit()
         db.refresh(block)
-    return _block_out(block, _blocked_names(db, [blocked_id]).get(blocked_id))
+    return _block_out(block, _public_names(db, [blocked_id]).get(blocked_id))
 
 
 def unblock_user(db: Session, blocker_id: str, blocked_id: str) -> None:
@@ -516,5 +564,5 @@ def list_blocks(db: Session, blocker_id: str) -> list[dict]:
         .order_by(models.Block.created_at.desc())
         .all()
     )
-    names = _blocked_names(db, [b.blocked_user_id for b in rows])
+    names = _public_names(db, [b.blocked_user_id for b in rows])
     return [_block_out(b, names.get(b.blocked_user_id)) for b in rows]

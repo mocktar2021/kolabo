@@ -38,13 +38,19 @@ def create_report(
     )
 
 
-@router.get("/reports")
+@router.get("/reports", response_model=list[schemas.ReportQueueRow])
 def list_reports(
     report_status: str | None = None,
     db: Session = Depends(get_db),
     admin_id: str = Depends(get_current_admin),
 ):
-    """Admin queue of reported cases. KOL-32."""
+    """Admin queue of reported cases, newest first. KOL-32.
+
+    MODELLED NOW, WHERE IT WAS NOT BEFORE. The rows carry a reporter's name
+    and a target's name, and an unmodelled response is one where the next
+    field somebody finds convenient reaches every admin screen without anyone
+    deciding it should. ReportQueueRow is that decision written down.
+    """
     return service.list_reports(db, report_status)
 
 

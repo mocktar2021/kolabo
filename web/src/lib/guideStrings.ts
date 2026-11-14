@@ -28,6 +28,21 @@
    screen, and it is the Mobile Money destination. No step here asks anybody
    to verify one, because no screen does.
 
+   THE PAYMENT STEPS TRACK THE GATEWAY, and they went stale once already. They
+   were written for FedaPay, which redirected the payer to a hosted page, so
+   they said Kolabo takes you outside the app and then told you to come back.
+   FeexPay replaced it in the launch markets and works the other way round: it
+   pushes a request to one handset on one named network, and the payer never
+   leaves Kolabo. A brand following the old four steps was looking for a
+   redirect that does not happen and a return that is not needed.
+
+   The operator's fee has its own note for the same reason. FeexPay's own
+   figures put it near two per cent, so a brand that asked to fund 25 000 sees
+   25 426 leave its wallet, and a guide that never mentions it leaves that
+   brand wondering what Kolabo took. The payment screen already warns about it
+   above the button (paymentStrings.fundOperatorFee); this says it once more
+   where somebody reads before they start.
+
    THE COUNTRIES ANSWER IS TIED TO PAYMENTS, not to a pilot. It named a two
    country pilot for weeks after four markets were open, because nothing
    connects a sentence here to the list in lib/countries.ts. A country opens
@@ -168,11 +183,12 @@ const fr = {
     payTitle: "Payer",
     payIntro: "Le bouton de paiement n'apparaît qu'une fois les deux signatures posées.",
     pay1: "Sur la page du contrat, cliquez sur Financer le séquestre.",
-    pay2: "Kolabo vous emmène sur la page sécurisée de son prestataire de paiement, hors de l'application.",
-    pay3: "Validez le paiement sur votre téléphone, par Mobile Money.",
-    pay4: "Revenez sur Kolabo. La page se met à jour toute seule dès que le paiement est confirmé.",
+    pay2: "Choisissez votre réseau Mobile Money et le numéro à débiter. Ce numéro peut être différent de celui de votre compte Kolabo.",
+    pay3: "Kolabo envoie une demande de paiement sur ce téléphone. Ouvrez-la et saisissez votre code.",
+    pay4: "La page se met à jour toute seule dès que le paiement est confirmé. Ne la fermez pas.",
     payAfter: "Votre argent est alors en séquestre. Le créateur est prévenu et peut commencer. Vous ne lui avez encore rien versé.",
     payNote: "Les paiements en ligne ne sont pas encore ouverts dans tous les pays. Si c'est le cas du vôtre, la page de paiement vous le dit au lieu de vous laisser essayer.",
+    payFee: "Votre opérateur ajoute ses propres frais au montant du contrat, au moment du paiement. Ces frais lui reviennent et non à Kolabo, donc le total débité de votre portefeuille est un peu plus élevé que le montant affiché.",
 
     reviewTitle: "Valider la livraison",
     reviewIntro: "Quand le créateur remet son travail, vous êtes prévenu, et vous avez deux réponses possibles.",
@@ -324,11 +340,12 @@ const en = {
     payTitle: "Paying",
     payIntro: "The payment button only appears once both signatures are in.",
     pay1: "On the contract page, click Fund escrow.",
-    pay2: "Kolabo takes you to its payment provider's secure page, outside the app.",
-    pay3: "Approve the payment on your handset, by Mobile Money.",
-    pay4: "Come back to Kolabo. The page updates itself as soon as the payment is confirmed.",
+    pay2: "Choose your Mobile Money network and the number to charge. It can be a different number from the one on your Kolabo account.",
+    pay3: "Kolabo sends a payment request to that phone. Open it and enter your PIN.",
+    pay4: "The page updates itself as soon as the payment is confirmed. Do not close it.",
     payAfter: "Your money is then in escrow. The creator is notified and can start. You have paid them nothing yet.",
     payNote: "Online payments are not open in every country yet. Where yours is one of them, the payment page says so rather than letting you try.",
+    payFee: "Your operator adds its own fee to the contract amount when you pay. That fee goes to them and not to Kolabo, so the total taken from your wallet is slightly higher than the figure shown.",
 
     reviewTitle: "Approving the delivery",
     reviewIntro: "When the creator submits the work you are notified, and you have two possible answers.",

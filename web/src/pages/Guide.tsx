@@ -217,7 +217,8 @@ const SECTIONS: readonly GuideSection[] = [
           { kind: "para", key: "payIntro" },
           { kind: "steps", keys: ["pay1", "pay2", "pay3", "pay4"] },
           { kind: "para", key: "payAfter" },
-          { kind: "note", key: "payNote" }
+          { kind: "note", key: "payNote" },
+          { kind: "note", key: "payFee" }
         ]
       },
       {

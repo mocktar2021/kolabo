@@ -3,6 +3,7 @@ import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Layout } from "../components/Layout";
 import { CreatorChip } from "../components/CreatorChip";
+import { SafetyMenu } from "../components/SafetyMenu";
 import { api } from "../lib/api";
 import { errorText } from "../lib/errorMessages";
 import { useAuth } from "../lib/auth";
@@ -295,6 +296,27 @@ export default function MessagesPage() {
                             </div>
                             <p style={{ fontSize: 14, margin: "2px 0 0", whiteSpace: "pre-wrap" }}>{m.body}</p>
                             <div className="muted" style={{ fontSize: 11.5, marginTop: 4 }}>{relative(m.created_at)}</div>
+                            {/* Reporting the CONTENT where the content is,
+                                which is the stronger reading of guideline 1.2
+                                than a control on a profile. Only on messages
+                                somebody else sent: reporting your own is
+                                nothing the backend accepts and nothing a
+                                person means. Quiet by design, because a
+                                bordered button beside somebody's words reads
+                                as an accusation; see SafetyMenu's trigger. */}
+                            {!mine && (
+                              <div style={{ marginTop: 2 }}>
+                                <SafetyMenu
+                                  targetUserId={active.counterparty_user_id}
+                                  name={active.counterparty_name || t("msg.unknownParty")}
+                                  token={token}
+                                  viewerId={userId}
+                                  reportTargetType="message"
+                                  reportTargetId={m.id}
+                                  trigger="quiet"
+                                />
+                              </div>
+                            )}
                           </div>
                         );
                       })

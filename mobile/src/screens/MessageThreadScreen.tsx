@@ -7,6 +7,7 @@ import { useAuth } from "../lib/auth";
 import { parseApiDate } from "../lib/dates";
 import { MESSAGE_MAX_LENGTH, type Message } from "../lib/messageTypes";
 import { Banner, GhostButton, PrimaryButton, Screen } from "../components/ui";
+import { SafetyMenu } from "../components/SafetyMenu";
 import { colors, family, font, radius, space } from "../theme";
 import type { AppScreenProps } from "../navigation/types";
 
@@ -21,7 +22,7 @@ import type { AppScreenProps } from "../navigation/types";
    server assigns the id and the timestamp, and a message that exists only on
    screen is the one that turns out never to have been sent. */
 export default function MessageThreadScreen({ route }: AppScreenProps<"MessageThread">) {
-  const { userId } = route.params;
+  const { userId, name } = route.params;
   const { t, i18n } = useTranslation();
   const { token, userId: myId } = useAuth();
 
@@ -102,6 +103,21 @@ export default function MessageThreadScreen({ route }: AppScreenProps<"MessageTh
                   <Text style={[styles.body, mine && styles.bodyMine]}>{m.body}</Text>
                 </View>
                 <Text style={styles.time}>{when(m.created_at)}</Text>
+                {/* Reporting the CONTENT where the content is, which is the
+                    stronger reading of guideline 1.2 than a control on a
+                    profile, and this is the client a reviewer opens. Only on
+                    messages somebody else sent. */}
+                {!mine ? (
+                  <SafetyMenu
+                    targetUserId={userId}
+                    name={name}
+                    token={token}
+                    viewerId={myId}
+                    reportTargetType="message"
+                    reportTargetId={m.id}
+                    trigger="quiet"
+                  />
+                ) : null}
               </View>
             );
           })}

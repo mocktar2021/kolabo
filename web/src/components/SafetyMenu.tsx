@@ -21,6 +21,16 @@
    half to lose. Sending the report first means a failure is visible while the
    person is still looking at the form they filled in.
 
+   IT CAN REPORT A MESSAGE AS WELL AS A PERSON, and that is two optional props
+   rather than a second sheet. The eight reasons, the details box, the block
+   checkbox and every refusal are the same; the only thing that changes is
+   what the reader is pointing at, and the title says which. reportTargetId
+   defaults to the person, so a profile call site passes nothing new.
+
+   Blocking still blocks the PERSON when the report is about a message, which
+   is the only thing it could mean: the sender is who you do not want to hear
+   from again.
+
    WHAT A FAILED BLOCK AFTER A SENT REPORT LOOKS LIKE is the one messy case,
    and it is handled rather than hidden: the sheet says the report went and
    the block did not, instead of reporting a clean success or throwing the
@@ -29,7 +39,14 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { errorText } from "../lib/errorMessages";
 import { SUPPORT_MAILTO } from "../lib/support";
-import { blockUser, REPORT_REASONS, reasonKey, submitReport, type ReportReason } from "../lib/safety";
+import {
+  blockUser,
+  REPORT_REASONS,
+  reasonKey,
+  submitReport,
+  type ReportReason,
+  type ReportTargetType
+} from "../lib/safety";
 import "../lib/safetyStrings";
 
 type Mode = "report" | "block" | "sent" | "blocked";
@@ -38,14 +55,27 @@ export function SafetyMenu({
   targetUserId,
   name,
   token,
-  viewerId
+  viewerId,
+  reportTargetType = "user",
+  reportTargetId,
+  trigger = "button"
 }: {
+  /* Who gets BLOCKED, always a person, even when the report is about one of
+     their messages. */
   targetUserId: string;
   name: string;
   token: string | null | undefined;
   /* The signed-in reader, or null. Used only to refuse drawing the control on
      your own page; everything else about identity is the server's business. */
   viewerId: string | null | undefined;
+  /* What gets REPORTED. Defaults to the person, so nothing on a profile has
+     to say so. */
+  reportTargetType?: ReportTargetType;
+  reportTargetId?: string;
+  /* "quiet" for inside a message bubble, where a bordered button next to
+     somebody's words reads as an accusation and would be pressed by accident
+     on a phone-sized screen. */
+  trigger?: "button" | "quiet";
 }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -58,6 +88,8 @@ export function SafetyMenu({
   const [error, setError] = useState<string | null>(null);
 
   if (!token || !viewerId || viewerId === targetUserId) return null;
+
+  const aboutAMessage = reportTargetType === "message";
 
   function start() {
     setMode("report");
@@ -79,8 +111,8 @@ export function SafetyMenu({
     setError(null);
     try {
       await submitReport(token, {
-        targetType: "user",
-        targetId: targetUserId,
+        targetType: reportTargetType,
+        targetId: reportTargetId ?? targetUserId,
         reason,
         details
       });
@@ -116,7 +148,17 @@ export function SafetyMenu({
 
   return (
     <>
-      <button className="btn btn-ghost" onClick={start}>{t("safety.open")}</button>
+      {trigger === "quiet" ? (
+        <button
+          className="btn btn-ghost"
+          style={{ padding: 0, background: "none", border: "none", textDecoration: "underline", fontSize: 12 }}
+          onClick={start}
+        >
+          {t("safety.reportThis")}
+        </button>
+      ) : (
+        <button className="btn btn-ghost" onClick={start}>{t("safety.open")}</button>
+      )}
       {open && (
         <div
           style={{ position: "fixed", inset: 0, background: "rgba(21,24,36,0.45)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 50, padding: 20 }}
@@ -125,7 +167,9 @@ export function SafetyMenu({
           <div className="card" style={{ maxWidth: 520, width: "100%", maxHeight: "90vh", overflowY: "auto" }} onClick={(e) => e.stopPropagation()}>
             {mode === "report" && (
               <>
-                <h3 style={{ marginTop: 0 }}>{t("safety.sheetTitle", { name })}</h3>
+                <h3 style={{ marginTop: 0 }}>
+                  {aboutAMessage ? t("safety.sheetTitleMessage") : t("safety.sheetTitle", { name })}
+                </h3>
                 <p className="muted" style={{ fontSize: 14 }}>{t("safety.sheetIntro")}</p>
 
                 <span className="label">{t("safety.reasonLabel")}</span>

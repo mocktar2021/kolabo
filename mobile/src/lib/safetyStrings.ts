@@ -32,6 +32,12 @@ const fr = {
   open: "Signaler ou bloquer",
 
   sheetTitle: "Signaler {{name}}",
+  /* Reporting a MESSAGE rather than a person, from a thread. Two keys, not a
+     second sheet: the eight reasons, the details box, the block checkbox and
+     every refusal are the same, and the only thing that changes is what the
+     reader is pointing at. */
+  reportThis: "Signaler",
+  sheetTitleMessage: "Signaler ce message",
   sheetIntro: "Dites-nous ce qui ne va pas. Votre signalement part à l'équipe Kolabo et la personne concernée n'est pas prévenue que vous l'avez envoyé.",
   reasonLabel: "Que se passe-t-il ?",
 
@@ -91,6 +97,8 @@ const en = {
   open: "Report or block",
 
   sheetTitle: "Report {{name}}",
+  reportThis: "Report",
+  sheetTitleMessage: "Report this message",
   sheetIntro: "Tell us what is wrong. Your report goes to the Kolabo team, and the person you are reporting is not told that you sent it.",
   reasonLabel: "What is happening?",
 

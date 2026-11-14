@@ -62,6 +62,10 @@ const SERVICE = readAppFile("modules/trust_safety/service.py");
 const ROUTER = readAppFile("modules/trust_safety/router.py");
 const MAIN = readAppFile("main.py");
 
+const MOBILE_MENU = read("mobile/src/components/SafetyMenu.tsx");
+const MOBILE_THREAD = read("mobile/src/screens/MessageThreadScreen.tsx");
+const WEB_MENU = read("web/src/components/SafetyMenu.tsx");
+const WEB_THREAD = read("web/src/pages/Messages.tsx");
 const MOBILE_LIB = read("mobile/src/lib/safety.ts");
 const MOBILE_STRINGS = read("mobile/src/lib/safetyStrings.ts");
 const MOBILE_SUPPORT = read("mobile/src/lib/support.ts");
@@ -400,4 +404,69 @@ describe("the endpoints", () => {
     expect(MOBILE_LIB).not.toContain("/resolve");
     expect(MOBILE_LIB).not.toContain("report_status");
   });
+});
+
+/* REPORTING THE CONTENT WHERE THE CONTENT IS, on both clients.
+
+   Guideline 1.2 asks for a mechanism to report objectionable content. A
+   control on a profile satisfies that on paper; a control on the message
+   itself is what a person reaches for when a message is the problem, and it
+   is the reading a reviewer applies. So both clients carry it, and the point
+   of this block is that they keep carrying it TOGETHER.
+
+   This is the KOL-169 shape for the third time. The funding path and the
+   reason list have both already diverged between web and mobile because a
+   change landed on one and not the other, and a safety control that exists
+   on the site and not in the app is the version of that failure that gets
+   noticed by a reviewer rather than by a test.
+
+   Read as source text, like everything else here: there is no simulator in
+   CI, and what would break is a prop that stopped being passed, which is
+   visible in the source and nowhere else. */
+describe("a message can be reported from the thread", () => {
+  for (const [label, menu] of [
+    ["mobile", MOBILE_MENU],
+    ["web", WEB_MENU],
+  ] as const) {
+    it(`${label} can aim a report at something other than a person`, () => {
+      expect(menu, "the menu no longer takes a report target").toContain("reportTargetType");
+      expect(menu).toContain("reportTargetId");
+    });
+
+    it(`${label} still defaults to reporting the person`, () => {
+      /* A profile call site passes neither prop. If the default went away,
+         every existing report would start sending an undefined target and the
+         backend would refuse it as a missing field. */
+      expect(menu).toMatch(/reportTargetType\s*=\s*"user"/);
+      expect(menu).toMatch(/reportTargetId\s*\?\?\s*targetUserId/);
+    });
+
+    it(`${label} blocks the person even when the report is about a message`, () => {
+      /* The sender is who you do not want to hear from again. A block aimed
+         at a message id would be refused, and silently, since the block half
+         of the combined action swallows its own failure by design. */
+      expect(menu).toMatch(/blockUser\(token,\s*targetUserId/);
+    });
+  }
+
+  for (const [label, thread] of [
+    ["mobile", MOBILE_THREAD],
+    ["web", WEB_THREAD],
+  ] as const) {
+    it(`${label} puts the control on the thread`, () => {
+      expect(thread, "the thread screen does not render SafetyMenu").toContain("<SafetyMenu");
+      expect(thread).toContain('reportTargetType="message"');
+    });
+
+    it(`${label} reports the message that was tapped`, () => {
+      /* Not the thread, not the last message. The id of the one on screen. */
+      expect(thread).toMatch(/reportTargetId=\{m\.id\}/);
+    });
+
+    it(`${label} offers it only on messages somebody else sent`, () => {
+      /* report_self is a 400 for users and reporting your own message is
+         nothing a person means. The source guards on `mine`. */
+      expect(thread).toMatch(/!mine/);
+    });
+  }
 });

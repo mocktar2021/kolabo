@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { PasswordInput } from "../components/PasswordInput";
 import { Layout } from "../components/Layout";
 import { GoogleSignInButton } from "../components/GoogleSignInButton";
+import { BlockedAccounts } from "../components/BlockedAccounts";
 import { api } from "../lib/api";
 import { errorText } from "../lib/errorMessages";
 import { useAuth } from "../lib/auth";
@@ -644,6 +645,7 @@ export default function AccountPage() {
         {tab === "account" && (
           <>
             <SessionPanel />
+            <BlockedAccounts />
             {/* Waits for /auth/me now, because the delete panel has to know
                 whether this account can prove itself with Google before it
                 decides what to put in front of somebody. */}

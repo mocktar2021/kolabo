@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 
 from app.core.db import get_db
 from app.core.errors import AppError
-from app.modules.admin import disputes, service
+from app.modules.admin import blocked_escrows, disputes, service
 from app.modules.auth.deps import get_current_user_id
 from app.modules.auth.models import User
 from app.modules.campaigns import orders as campaign_orders
@@ -106,6 +106,25 @@ def dispute_queue(db: Session = Depends(get_db), admin_id: str = Depends(get_cur
     KOL-37.
     """
     return disputes.list_dispute_queue(db)
+
+
+@router.get("/blocked-live-escrows")
+def blocked_live_escrows(db: Session = Depends(get_db), admin_id: str = Depends(get_current_admin)):
+    """Jobs that stalled because one party blocked the other, oldest first.
+
+    The flag section 3 of the block and report specification promised, built
+    as a query over the blocks and the live escrows rather than as a stored
+    row. admin/blocked_escrows.py says why that is the better shape and what
+    it covers that a flag would not.
+
+    NO BUTTONS, HERE OR ON THE PAGE THAT READS IT. What this queue needs is
+    somebody writing to both parties to help them close the job out, which is
+    support work rather than a decision a screen could record. An action here
+    would also be the product promising contact that nobody has committed to
+    making, which is the same reason neither client's block confirmation
+    mentions this queue.
+    """
+    return blocked_escrows.list_blocked_live_escrows(db)
 
 
 @router.get("/countries", response_model=list[CountryConfigOut])

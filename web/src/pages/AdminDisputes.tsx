@@ -15,6 +15,7 @@ import { useTranslation } from "react-i18next";
 import { api, mediaSrc } from "../lib/api";
 import { errorText } from "../lib/errorMessages";
 import { Layout } from "../components/Layout";
+import { BlockedLiveEscrows } from "../components/BlockedLiveEscrows";
 import { useAuth } from "../lib/auth";
 import { StatusChip } from "./Disputes";
 import { COMMISSION_BPS, commissionFor } from "../lib/pricing";
@@ -125,6 +126,14 @@ export default function AdminDisputesPage() {
       <div className="container page" style={{ maxWidth: 860 }}>
         <h1 style={{ marginBottom: 4 }}>{t("admin.disputesTitle")}</h1>
         <p className="muted" style={{ marginTop: 0 }}>{t("admin.disputesSub")}</p>
+
+        {/* Above the disputes, and silent when there is nothing to say.
+            These rows are money Kolabo is holding with the conversation
+            switched off, which belongs at the top of the page about money
+            Kolabo is holding. It renders nothing at all when the queue is
+            empty: an all clear card here would be a line an admin reads
+            past until they stop seeing the page. */}
+        <BlockedLiveEscrows />
 
         {error && <div className="alert alert-error" style={{ marginTop: 12 }}>{error}</div>}
 

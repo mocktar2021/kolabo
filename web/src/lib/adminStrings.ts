@@ -65,6 +65,18 @@ const fr = {
      See resolve_report in trust_safety/service.py for why. */
   reportDecisionHint:
     "Dans les deux cas, la personne qui a signalé apprend seulement que le cas est clos, jamais ce qui a été décidé.",
+  /* ---- Jobs stalled by a block ---- */
+  blockedTitle: "Travaux à l'arrêt après un blocage",
+  blockedSub:
+    "L'argent est toujours chez Kolabo et les deux parties ne se parlent plus. Écrivez aux deux pour les aider à clôturer.",
+  blockedByBusiness: "La marque a bloqué le créateur",
+  blockedByCreator: "Le créateur a bloqué la marque",
+  blockedByBoth: "Chacun a bloqué l'autre",
+  blockedHeld: "Fonds retenus",
+  blockedDisputed: "Litige ouvert",
+  blockedAgo: "Bloqué il y a {{age}}",
+  blockedReason: "Motif indiqué : {{reason}}",
+  blockedContract: "Contrat {{id}}",
   commissionHint:
     "La commission ne porte que sur la part libérée : les frais suivent le travail."
 };
@@ -121,6 +133,18 @@ const en = {
   resolving: "Saving...",
   reportDecisionHint:
     "Either way, the person who reported learns only that the case closed and never what was decided.",
+  /* ---- Jobs stalled by a block ---- */
+  blockedTitle: "Jobs at a standstill after a block",
+  blockedSub:
+    "Kolabo still holds the money and the two parties have stopped speaking. Write to both and help them close it out.",
+  blockedByBusiness: "The brand blocked the creator",
+  blockedByCreator: "The creator blocked the brand",
+  blockedByBoth: "Each blocked the other",
+  blockedHeld: "Funds held",
+  blockedDisputed: "Dispute open",
+  blockedAgo: "Blocked {{age}} ago",
+  blockedReason: "Reason given: {{reason}}",
+  blockedContract: "Contract {{id}}",
   commissionHint:
     "Commission is charged on the released part only: the fee follows the work."
 };

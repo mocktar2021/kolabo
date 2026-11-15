@@ -432,6 +432,23 @@ export const error_fr = {
      about conservation of money. */
   dispute_amounts_must_balance: "{{released}} libérés et {{refunded}} remboursés font {{total}}, mais le séquestre contient {{amount}} {{currency}}. L'argent ne doit être ni créé ni détruit.",
 
+  /* Le téléchargement d'un guide, c'est à dire le seul formulaire de ce
+     produit qu'un visiteur sans compte peut envoyer. Les trois premiers
+     parlent vraiment au lecteur. Les deux derniers ne devraient jamais
+     arriver à personne : ils signifient qu'une de nos propres pages pointe
+     vers un guide qui n'existe pas, donc la phrase dit ce qui est cassé au
+     lieu de conseiller un nouvel essai qui échouera pareil.
+
+     guide_email_invalid reprend mot pour mot auth_email_invalid, et c'est
+     voulu : c'est la même erreur de frappe sur le même type de champ, et
+     deux formulations pour un seul problème se liraient comme deux problèmes
+     différents. */
+  guide_rate_limited: "Vous avez demandé beaucoup de guides depuis cette connexion. Patientez un moment avant d'en demander un autre.",
+  guide_challenge_failed: "Nous n'avons pas pu vérifier votre navigateur. Rechargez la page et réessayez.",
+  guide_email_invalid: "Cette adresse e-mail ne semble pas valide. Vérifiez-la et réessayez.",
+  guide_not_found: "Ce guide est introuvable. Le lien que vous avez suivi est peut-être incomplet.",
+  guide_language_unknown: "Ce guide n'est pas publié dans cette langue.",
+
   /* The contact guard's refusal, and the only body whose values are words
      rather than numbers. {{what}} and {{surface}} are composed by
      contactDetails() below from the tokens the backend sends, because French
@@ -804,6 +821,22 @@ export const error_en = {
   dispute_evidence_not_yours: "You can only attach images you uploaded.",
   dispute_amount_negative: "Neither amount can be negative.",
   dispute_amounts_must_balance: "{{released}} released and {{refunded}} refunded add up to {{total}}, but the escrow holds {{amount}} {{currency}}. Money must not be invented or destroyed.",
+
+  /* The guide download, which is the one form on this product a visitor with
+     no account can submit. The first three really are addressed to the
+     reader. The last two should never reach anybody: they mean one of our own
+     pages is pointing at a guide that does not exist, so the sentence names
+     what is broken rather than suggesting a retry that will fail the same
+     way.
+
+     guide_email_invalid is word for word auth_email_invalid, deliberately: it
+     is the same typo in the same kind of field, and two wordings for one
+     problem read as two different problems. */
+  guide_rate_limited: "You have asked for a lot of guides from this connection. Wait a while before asking for another.",
+  guide_challenge_failed: "We could not verify your browser. Reload the page and try again.",
+  guide_email_invalid: "That email address does not look valid. Check it and try again.",
+  guide_not_found: "That guide cannot be found. The link you followed may be incomplete.",
+  guide_language_unknown: "That guide is not published in this language.",
 
   contact_details_found: "This {{surface}} looks like it contains {{what}}. Kolabo keeps the conversation, the contract and the money in one place: a deal agreed elsewhere has no contract and no escrow behind it, so neither side has any recourse if it goes wrong. Take it out and send the {{surface}} again. Nothing was saved and nothing was edited.",
   kind_email: "an email address",

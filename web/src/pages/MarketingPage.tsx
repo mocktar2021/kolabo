@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Layout } from "../components/Layout";
 import { COMMISSION_BPS, commissionFor } from "../lib/pricing";
+import { findGuideLanding, guideKey, type GuideSlug } from "./GuideLanding";
 
 /* THE THREE PAGES THE HEADER LINKS TO: /for-brands, /for-creators, /pricing.
 
@@ -44,7 +45,20 @@ type SiteBlock =
      rather than the copy because it is arithmetic, not language: both
      translations describe the same transaction and neither should be able to
      state a different one. */
-  | { kind: "example"; amount: number; currency: string };
+  | { kind: "example"; amount: number; currency: string }
+  /* A LINK TO ONE OF THE FREE EBOOKS, and the slug lives here in code for the
+     reason LegalPage.tsx keeps its hrefs out of the copy: a path inside a
+     translated string is a path a translator can mangle, and it would have to
+     be written identically in both bundles anyway. The visible text is the
+     guide's own title out of lib/guideLandingStrings.ts, so there is no new
+     string to translate and no second place for a renamed guide to be
+     renamed.
+
+     TYPED AS GuideSlug RATHER THAN string, which is the whole reason that
+     union exists: a mistyped slug in an outline below would otherwise be a
+     link that renders NotFound, and a dead link on a positioning page is
+     something only a visitor ever finds out about. */
+  | { kind: "guide"; slug: GuideSlug };
 
 export type SitePage = {
   /* The i18n group, so a key stays greppable from either end: forBrands plus
@@ -68,7 +82,16 @@ export const BRANDS_PAGE: SitePage = {
     { kind: "para", key: "fee2" },
     { kind: "heading", key: "whereTitle" },
     { kind: "para", key: "where1" },
-    { kind: "para", key: "where2" }
+    { kind: "para", key: "where2" },
+    /* THE TWO BRAND EBOOKS, LAST ON THE PAGE AND NOT IN THE MIDDLE OF IT.
+       Somebody who has read this far is deciding rather than browsing, and a
+       guide is what they want next if they are not ready to make an account:
+       it answers the mechanical questions this page only states positions on.
+       Both are for a brand, which is why neither appears on /for-creators. */
+    { kind: "heading", key: "guidesTitle" },
+    { kind: "para", key: "guides1" },
+    { kind: "guide", slug: "tiktok-brands" },
+    { kind: "guide", slug: "campaign-playbook" }
   ]
 };
 
@@ -88,7 +111,15 @@ export const CREATORS_PAGE: SitePage = {
     { kind: "para", key: "fee3" },
     { kind: "heading", key: "payoutTitle" },
     { kind: "para", key: "payout1" },
-    { kind: "para", key: "payout2" }
+    { kind: "para", key: "payout2" },
+    /* THE ONE EBOOK WRITTEN FOR A CREATOR, in the same last position the two
+       brand guides take on the page above. The other two are addressed to
+       whoever is doing the hiring, and offering a creator a guide about
+       briefing creators would read as though we had not noticed who was
+       reading. */
+    { kind: "heading", key: "guidesTitle" },
+    { kind: "para", key: "guides1" },
+    { kind: "guide", slug: "creator-profile" }
   ]
 };
 
@@ -182,6 +213,25 @@ export default function MarketingPage({ page }: { page: SitePage }) {
                   <li key={key} style={{ marginBottom: 10 }}>{t(`${page.ns}.${key}`, vars)}</li>
                 ))}
               </ol>
+            );
+          }
+          if (block.kind === "guide") {
+            const guide = findGuideLanding(block.slug);
+            /* Unreachable while the outlines above are typed with GuideSlug,
+               and kept because find() cannot know that. Rendering nothing is
+               the right answer to a slug this app does not publish: a link to
+               a landing page that would answer NotFound is worse than no
+               link. */
+            if (!guide) return null;
+            /* A react-router Link rather than an <a>, which is the same
+               distinction the site footer makes: inside the app, the router.
+               Wrapped in a paragraph so it keeps the page's vertical rhythm
+               instead of running into the sentence above it, exactly as the
+               link blocks in LegalPage.tsx are. */
+            return (
+              <p key={block.slug} style={PARA}>
+                <Link to={`/guides/${guide.slug}`}>{t(guideKey(guide, "title"))}</Link>
+              </p>
             );
           }
           /* The worked transaction. Four rows, and the two that matter are the

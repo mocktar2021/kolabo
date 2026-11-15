@@ -1,7 +1,14 @@
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Layout } from "../components/Layout";
-import { GUIDE_LANDINGS, guideKey } from "./GuideLanding";
+import {
+  COVER_H,
+  COVER_W,
+  GUIDE_LANDINGS,
+  guideCoverSrc,
+  guideKey,
+  type GuideLanguage
+} from "./GuideLanding";
 
 /* THE INDEX OF THE THREE EBOOKS, at /guides.
 
@@ -39,6 +46,21 @@ import { GUIDE_LANDINGS, guideKey } from "./GuideLanding";
    server composes from app/modules/guides/assets.py. The one line under each
    title is this page's own, in lib/guidesIndexStrings.ts.
 
+   THREE COVERS, BECAUSE A LIST OF THREE TITLES IS NOT A LIBRARY. The page
+   shipped as three text cards, which told a visitor accurately and without
+   any appeal that three documents exist. The covers are the same WebP files
+   the landing pages show, at the same tilt and under the same glow, so this
+   page reads as the shelf and each landing page as one book taken off it. The
+   cover is the only image on either page: see theme.css, which paints the
+   rest, and the note in pages/GuideLanding.tsx about why a web asset may be
+   named here when a PDF may not.
+
+   THE COVER FOLLOWS THE READER'S LANGUAGE, because the cover is the title
+   page and a French reader shown the English one has been told, in a picture,
+   that the French edition might not exist. The narrowing is the landing
+   page's narrowing, imported rather than rewritten: lib/language.ts stores
+   two values and this is the second place that must not widen them.
+
    THE WHOLE CARD IS THE LINK rather than the title inside it. These three
    entries are the only thing on the page and they are read on a phone, where
    a title at 17 px is a 24 px tap target and a card is a comfortable one.
@@ -48,39 +70,63 @@ import { GUIDE_LANDINGS, guideKey } from "./GuideLanding";
    UNWRAPPED, like the landing pages it leads to and for the same reason: the
    entire audience for a free ebook is people who do not have an account. */
 
-/* Ink-coloured and undecorated, because the card around the text is what says
-   this is a link. The global a:hover underline would otherwise strike the
-   description as well as the title. */
-const CARD: React.CSSProperties = {
-  display: "block", marginTop: 16, padding: 20,
-  color: "var(--ink)", textDecoration: "none"
-};
-
 export default function GuidesIndex() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  /* The landing page explains this narrowing at length. Same two values,
+     same reason, and the type is imported so widening it is a build failure
+     in both places at once rather than a silently English cover here. */
+  const language: GuideLanguage = i18n.language.startsWith("en") ? "en" : "fr";
 
   return (
     <Layout>
-      <div className="container page" style={{ maxWidth: 640 }}>
+      <div className="container page">
         <h1>{t("guidesIndex.title")}</h1>
-        <p className="muted" style={{ marginTop: -4, lineHeight: 1.65 }}>
+        <p className="muted" style={{ marginTop: -4, lineHeight: 1.65, maxWidth: "44em" }}>
           {t("guidesIndex.sub")}
         </p>
 
-        {GUIDE_LANDINGS.map((guide) => (
-          <Link key={guide.slug} className="card" style={CARD} to={`/guides/${guide.slug}`}>
-            <strong style={{ fontSize: 17 }}>{t(guideKey(guide, "title"))}</strong>
-            <p className="muted" style={{ margin: "6px 0 0", lineHeight: 1.6 }}>
-              {t(`guidesIndex.${guide.ns}`)}
-            </p>
-          </Link>
-        ))}
+        <div className="gi-grid">
+          {GUIDE_LANDINGS.map((guide) => (
+            <Link key={guide.slug} className="card gi-card" to={`/guides/${guide.slug}`}>
+              {/* ALT IS EMPTY, as on the landing page: the cover is a title
+                  page and the title is the next thing in this very link, so
+                  an image announcing it again would be read twice. The width
+                  and height are the intrinsic ones, which hold the row's
+                  height before the file arrives.
+
+                  LAZY, UNLIKE THE LANDING PAGE'S. On a phone this is one
+                  column and only the first card is above the fold, so two of
+                  these three files are bytes a reader on mobile data may
+                  never need. The hero cover on a landing page is the opposite
+                  case and is loaded eagerly. */}
+              <div className="gi-art">
+                <div className="gi-book">
+                  <img
+                    src={guideCoverSrc(guide, language)}
+                    width={COVER_W}
+                    height={COVER_H}
+                    loading="lazy"
+                    decoding="async"
+                    alt=""
+                  />
+                </div>
+              </div>
+              <span className="gi-title">{t(guideKey(guide, "title"))}</span>
+              <p className="gi-desc">{t(`guidesIndex.${guide.ns}`)}</p>
+              {/* The affordance, because the whole card is a link and nothing
+                  else in it looks like one on a phone, where there is no
+                  hover to lift it. Its wording is argued in
+                  lib/guidesIndexStrings.ts. */}
+              <span className="gi-go">{t("guidesIndex.cta")}</span>
+            </Link>
+          ))}
+        </div>
 
         {/* The same two calls to action the landing pages and the positioning
             pages carry, with their own existing labels, so a reader who is
             not going to spend an address on an ebook today has somewhere to
             go that is not the back button. No new copy to translate. */}
-        <div style={{ display: "flex", gap: 12, marginTop: 24, flexWrap: "wrap" }}>
+        <div className="gl-cta">
           <Link className="btn btn-primary" to="/register">{t("nav.signup")}</Link>
           <Link className="btn btn-ghost" to="/discover">{t("marketingNav.findCreators")}</Link>
         </div>

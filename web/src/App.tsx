@@ -35,6 +35,7 @@ import Onboarding from "./pages/Onboarding";
 import MarketingPage, { BRANDS_PAGE, CREATORS_PAGE, PRICING_PAGE } from "./pages/MarketingPage";
 import Guide from "./pages/Guide";
 import GuideLanding from "./pages/GuideLanding";
+import GuidesIndex from "./pages/GuidesIndex";
 import Unsubscribe from "./pages/Unsubscribe";
 import LegalPage, { PRIVACY_DOCUMENT, TERMS_DOCUMENT } from "./pages/LegalPage";
 import NotFound from "./pages/NotFound";
@@ -257,6 +258,22 @@ export default function App() {
               use. It sits at the top level beside /pricing and the two
               marketing pages, which is the company it actually keeps. */}
           <Route path="/guide" element={<Guide />} />
+          {/* THE INDEX OF THE EBOOKS, AND IT IS WHAT MADE THE THREE PAGES
+              BELOW REACHABLE. They shipped with nothing linking to them from
+              anywhere on the site and no page at this path, so /guides matched
+              the catch-all and rendered NotFound: the only way to a free ebook
+              was to type its slug, which left the ads and the social posts as
+              the single route in. The footer links here now, and so do the two
+              positioning pages.
+
+              DECLARED BEFORE THE DYNAMIC ONE, the way /checkout/return is
+              above. react-router v6 ranks a static path above a dynamic
+              segment wherever it sits, so this is about the next reader rather
+              than about matching.
+
+              Unwrapped, like the pages it leads to: the entire audience for a
+              free ebook is people who do not have an account. */}
+          <Route path="/guides" element={<GuidesIndex />} />
           {/* THE THREE EBOOK LANDING PAGES, ON ONE ROUTE. Unwrapped for the
               strongest version of the reason /guide above is: the entire
               audience for a free ebook is people who do not have an account,

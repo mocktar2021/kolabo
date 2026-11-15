@@ -663,6 +663,21 @@ function SiteFooter() {
               visitor can reach without an account, which is half of who reads
               it. Its label is the guide's own title, so no new string. */}
           <Link to="/guide">{t("guide.title")}</Link>
+          {/* THE FREE EBOOKS, AND UNTIL THIS LINE THERE WAS NO WAY TO THEM
+              FROM ANY PAGE OF THE SITE. The three landing pages and their
+              index existed with nothing pointing at them, so a visitor who
+              was already here could not find a guide that was written for
+              them: only somebody who followed an ad or typed a slug ever
+              arrived. The plural is the ebooks and the singular above it is
+              the user guide, which is the pair that looks like a duplicate
+              and is not.
+
+              In this column rather than under Company because it is the same
+              thing the two links around it are: something to read that
+              answers a question, as opposed to a page about what Kolabo
+              sells. Its label is the index page's own title, so no new
+              string. */}
+          <Link to="/guides">{t("guidesIndex.title")}</Link>
           {/* THE FAQ ANCHOR STAYS, ABOVE AN EARLIER VERSION OF THIS COMMENT
               THAT SAID IT HAD NOWHERE BETTER TO GO. It now does, and the
               anchor is kept anyway: the four answers in the landing page's

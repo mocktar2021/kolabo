@@ -79,6 +79,15 @@ def import_all_models() -> None:
     from app.modules.deliverables import models as deliverable_models  # noqa: F401
     from app.modules.trust_safety import models as trust_safety_models  # noqa: F401
     from app.modules.config import models as config_models  # noqa: F401
+    # The marketing list behind the gated ebook download: who asked for which
+    # guide, and who asked to stop. Listed here for the reason the docstring
+    # above gives rather than because anything in the app lazily needs it.
+    # tests/test_schema_owned_by_migrations.py compares this registry against
+    # the migrations in both directions, so a models module missing from this
+    # list reads to that test as a migration creating a table no model
+    # describes, which is the same alarm as a model with no migration and is
+    # just as red.
+    from app.modules.guides import models as guide_models  # noqa: F401
 
 
 def init_db() -> None:

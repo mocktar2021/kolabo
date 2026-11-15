@@ -1,14 +1,7 @@
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Layout } from "../components/Layout";
-import {
-  COVER_H,
-  COVER_W,
-  GUIDE_LANDINGS,
-  guideCoverSrc,
-  guideKey,
-  type GuideLanguage
-} from "./GuideLanding";
+import { GUIDE_LANDINGS, GuideCover, guideKey } from "./GuideLanding";
 
 /* THE INDEX OF THE THREE EBOOKS, at /guides.
 
@@ -48,18 +41,18 @@ import {
 
    THREE COVERS, BECAUSE A LIST OF THREE TITLES IS NOT A LIBRARY. The page
    shipped as three text cards, which told a visitor accurately and without
-   any appeal that three documents exist. The covers are the same WebP files
-   the landing pages show, at the same tilt and under the same glow, so this
-   page reads as the shelf and each landing page as one book taken off it. The
-   cover is the only image on either page: see theme.css, which paints the
-   rest, and the note in pages/GuideLanding.tsx about why a web asset may be
-   named here when a PDF may not.
+   any appeal that three documents exist. It is the landing pages' own cover,
+   the same GuideCover component at the same tilt and under the same glow, so
+   this page reads as the shelf and each landing page as one book taken off
+   it. There is still no image on either page: the covers are drawn, which
+   pages/GuideLanding.tsx argues at the top and theme.css carries out.
 
-   THE COVER FOLLOWS THE READER'S LANGUAGE, because the cover is the title
-   page and a French reader shown the English one has been told, in a picture,
-   that the French edition might not exist. The narrowing is the landing
-   page's narrowing, imported rather than rewritten: lib/language.ts stores
-   two values and this is the second place that must not widen them.
+   THE COVER FOLLOWS THE READER'S LANGUAGE and this page does nothing to make
+   that happen. The cover is the title page, and a French reader shown the
+   English one has been told, in a picture, that the French edition might not
+   exist. That used to need a narrowed language here to pick between two
+   files; the cover now resolves its own words through i18next, so it is in
+   the language the rest of the card is in by construction.
 
    THE WHOLE CARD IS THE LINK rather than the title inside it. These three
    entries are the only thing on the page and they are read on a phone, where
@@ -71,11 +64,7 @@ import {
    entire audience for a free ebook is people who do not have an account. */
 
 export default function GuidesIndex() {
-  const { t, i18n } = useTranslation();
-  /* The landing page explains this narrowing at length. Same two values,
-     same reason, and the type is imported so widening it is a build failure
-     in both places at once rather than a silently English cover here. */
-  const language: GuideLanguage = i18n.language.startsWith("en") ? "en" : "fr";
+  const { t } = useTranslation();
 
   return (
     <Layout>
@@ -88,27 +77,21 @@ export default function GuidesIndex() {
         <div className="gi-grid">
           {GUIDE_LANDINGS.map((guide) => (
             <Link key={guide.slug} className="card gi-card" to={`/guides/${guide.slug}`}>
-              {/* ALT IS EMPTY, as on the landing page: the cover is a title
-                  page and the title is the next thing in this very link, so
-                  an image announcing it again would be read twice. The width
-                  and height are the intrinsic ones, which hold the row's
-                  height before the file arrives.
+              {/* HIDDEN FROM A SCREEN READER, as on the landing page and for
+                  the reason given there: the title printed on the cover is
+                  the next thing inside this very link, so announcing the
+                  artwork would read the guide's name out twice in one
+                  control.
 
-                  LAZY, UNLIKE THE LANDING PAGE'S. On a phone this is one
-                  column and only the first card is above the fold, so two of
-                  these three files are bytes a reader on mobile data may
-                  never need. The hero cover on a landing page is the opposite
-                  case and is loaded eagerly. */}
+                  NOTHING TO DEFER ANY MORE. These three used to be lazy
+                  images, because on a phone this is one column and two of the
+                  three files were bytes a reader on mobile data might never
+                  need. A drawn cover is markup that is already here, so there
+                  is no request to put off and no height to reserve: the ratio
+                  is on the element. */}
               <div className="gi-art">
                 <div className="gi-book">
-                  <img
-                    src={guideCoverSrc(guide, language)}
-                    width={COVER_W}
-                    height={COVER_H}
-                    loading="lazy"
-                    decoding="async"
-                    alt=""
-                  />
+                  <GuideCover page={guide} />
                 </div>
               </div>
               <span className="gi-title">{t(guideKey(guide, "title"))}</span>

@@ -85,6 +85,13 @@ const fr = {
      is `free` below, under the form, where somebody about to type an address
      wants the detail. */
   kicker: "Guide gratuit",
+  /* The byline at the foot of the drawn cover, beside the site address. The
+     only words on that cover written for it: the title and the sentence
+     under the rule are this guide's own, the pill is `kicker` above, and the
+     wordmark is a wordmark. It is a credit on a title page, so it is two
+     words and names the publisher, and it is printed on the artwork in
+     pages/GuideLanding.tsx. */
+  coverFrom: "Par Kolabo",
   free: "Guide gratuit. Un fichier PDF, lisible sur téléphone.",
   languageNote: "Vous lisez cette page en français, et c'est la version française du guide qui vous sera envoyée. Pour l'anglais, choisissez EN en haut de la page.",
   emailLabel: "Votre adresse e-mail",
@@ -161,6 +168,7 @@ const fr = {
 
 const en = {
   kicker: "Free guide",
+  coverFrom: "From Kolabo",
   free: "A free guide. One PDF file, and it reads on a phone.",
   languageNote: "You are reading this page in English, so the English edition is the one you will be sent. For French, choose FR at the top of the page.",
   emailLabel: "Your email address",

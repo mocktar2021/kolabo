@@ -414,6 +414,19 @@ export const error_fr: Record<string, string> = {
   payout_phone_invalid: "Ce numéro ne ressemble pas à un numéro Mobile Money valide.",
   escrow_use_checkout: "Le financement direct n'est plus disponible. Ouvrez la page de paiement sécurisé pour financer ce contrat.",
 
+  /* Le téléchargement d'un guide. CES CINQ PHRASES NE SONT LUES SUR AUCUN
+     ÉCRAN DE CETTE APPLICATION : les guides sont une page du site, parce que
+     personne ne télécharge un PDF depuis une place de marché. Elles sont ici
+     parce que les codes vivent dans le backend, que les deux catalogues
+     doivent porter les mêmes codes, et parce qu'un catalogue qui se contente
+     d'un sous-ensemble est exactement le bug que tests/errorMessages.test.ts
+     a été écrit pour empêcher. Copiées mot pour mot du catalogue web. */
+  guide_rate_limited: "Vous avez demandé beaucoup de guides depuis cette connexion. Patientez un moment avant d'en demander un autre.",
+  guide_challenge_failed: "Nous n'avons pas pu vérifier votre navigateur. Rechargez la page et réessayez.",
+  guide_email_invalid: "Cette adresse e-mail ne semble pas valide. Vérifiez-la et réessayez.",
+  guide_not_found: "Ce guide est introuvable. Le lien que vous avez suivi est peut-être incomplet.",
+  guide_language_unknown: "Ce guide n'est pas publié dans cette langue.",
+
   /* Le refus du garde-fou « pas de coordonnées », et le seul dont les valeurs
      sont des mots plutôt que des nombres. {{what}} et {{surface}} sont
      composés par contactDetails() plus bas à partir des jetons envoyés par le
@@ -816,6 +829,18 @@ export const error_en: Record<string, string> = {
   payout_mode_unsupported: "That Mobile Money network isn't available in the country you chose. Please pick one from the list.",
   payout_phone_invalid: "That doesn't look like a valid Mobile Money number.",
   escrow_use_checkout: "Direct funding is no longer available. Open the secure payment page to fund this contract.",
+
+  /* The guide download. NO SCREEN IN THIS APP EVER SHOWS THESE FIVE
+     SENTENCES: the guides are a page on the website, because nobody downloads
+     a PDF from a marketplace app. They are here because the codes live in the
+     backend, both catalogs have to carry the same codes, and a catalog that
+     settles for a subset is exactly the bug tests/errorMessages.test.ts was
+     written to stop. Copied word for word from the web catalog. */
+  guide_rate_limited: "You have asked for a lot of guides from this connection. Wait a while before asking for another.",
+  guide_challenge_failed: "We could not verify your browser. Reload the page and try again.",
+  guide_email_invalid: "That email address does not look valid. Check it and try again.",
+  guide_not_found: "That guide cannot be found. The link you followed may be incomplete.",
+  guide_language_unknown: "That guide is not published in this language.",
 
   /* The contact guard's refusal, and the only body whose values are words
      rather than numbers. {{what}} and {{surface}} are composed by

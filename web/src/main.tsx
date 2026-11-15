@@ -87,6 +87,12 @@ import "./lib/sitePageStrings";
    sits above legalStrings so that googleStrings stays the last bundle in this
    list and the sentence in that file's comment saying so stays true. */
 import "./lib/guideStrings";
+/* The three ebook landing pages and the unsubscribe page. Owns the
+   guideLanding.* group outright, so no ordering constraint either, and it
+   sits here for the company it keeps: with the user guide above and the
+   positioning pages below, these are the pages a visitor reads with no
+   account and often with no intention of making one. */
+import "./lib/guideLandingStrings";
 /* The privacy policy and the terms of service. Owns the legal.* group
    outright, but it ALSO adds footer.privacy and footer.terms to the footer.*
    group marketingStrings.ts owns — the two links the site footer has been

@@ -34,6 +34,8 @@ import PublicProfilePage from "./pages/PublicProfile";
 import Onboarding from "./pages/Onboarding";
 import MarketingPage, { BRANDS_PAGE, CREATORS_PAGE, PRICING_PAGE } from "./pages/MarketingPage";
 import Guide from "./pages/Guide";
+import GuideLanding from "./pages/GuideLanding";
+import Unsubscribe from "./pages/Unsubscribe";
 import LegalPage, { PRIVACY_DOCUMENT, TERMS_DOCUMENT } from "./pages/LegalPage";
 import NotFound from "./pages/NotFound";
 
@@ -255,6 +257,38 @@ export default function App() {
               use. It sits at the top level beside /pricing and the two
               marketing pages, which is the company it actually keeps. */}
           <Route path="/guide" element={<Guide />} />
+          {/* THE THREE EBOOK LANDING PAGES, ON ONE ROUTE. Unwrapped for the
+              strongest version of the reason /guide above is: the entire
+              audience for a free ebook is people who do not have an account,
+              and a lead magnet behind a login generates no leads. Nothing
+              here reads a token and the API endpoint behind the form requires
+              none either.
+
+              /guides/ IS NOT A TYPO OF /guide. The singular is the user guide
+              above, which is one long document about how Kolabo works. The
+              plural is the marketing ebooks, each at its own slug, and the
+              slug is a permanent public identifier that the API stores on
+              every request row. See pages/GuideLanding.tsx.
+
+              THE PDFS LIVE UNDER THE SAME PREFIX AND DO NOT COLLIDE. The
+              email links to /guides/<unguessable>.pdf, a real file in
+              web/public/guides/, and nginx serves it through
+              `try_files $uri $uri/ /index.html` before the SPA fallback is
+              reached. This route only ever sees paths that are not files. */}
+          <Route path="/guides/:slug" element={<GuideLanding />} />
+          {/* THE OPT-OUT, AND IT HAS TO BE THE SHORTEST PATH IN THE PRODUCT.
+              Reached by clicking the last line of a marketing email, often by
+              a mail client's own prefetch of that link, with the address and
+              a token in the query string. Unwrapped, like the pages above,
+              because the reader of a marketing email need never have had an
+              account: making somebody sign in to stop hearing from us is how
+              a sender collects spam complaints instead of opt-outs.
+
+              At the top level rather than under /legal/ or /account/: it is
+              neither a legal document nor an account setting, and the path is
+              baked into every email already sent (service.unsubscribe_url),
+              so it is not free to move later. */}
+          <Route path="/unsubscribe" element={<Unsubscribe />} />
           {/* THE TWO LEGAL DOCUMENTS, AND THEY ARE UNWRAPPED ON PURPOSE —
               unlike /admin/disputes above, whose lack of a guard is a gap
               waiting on an input. Nothing about a privacy policy or a set of

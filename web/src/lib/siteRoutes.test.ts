@@ -34,6 +34,26 @@ describe("the router", () => {
     expect(source).toMatch(/<Route path="\*" element=\{<NotFound \/>\} \/>/);
   });
 
+  /* THE TWO PATHS THAT ARE PRINTED IN SOMEBODY ELSE'S INBOX, which is what
+     makes them different from every other route in this file. The backend
+     composes a marketing email carrying an absolute link to /unsubscribe
+     (app/modules/guides/service.py) and the ebook landing pages are what the
+     ads and the social posts point at, so these two cannot be renamed by
+     editing App.tsx: every mail already sent would keep pointing at the old
+     ones. A mistyped or deleted route here is a live link that lands on the
+     catch-all, and nothing else in this suite would notice. */
+  it("declares the two public guide routes that emails and campaigns link to", () => {
+    const routes = declaredRoutes();
+    expect(routes).toContain("/guides/:slug");
+    expect(routes).toContain("/unsubscribe");
+    /* The singular is the user guide and the plural is the ebooks. They are
+       two different pages and the near-identical paths are exactly the pair
+       somebody consolidates by accident. */
+    expect(routes).toContain("/guide");
+    expect(source).toContain('import GuideLanding from "./pages/GuideLanding"');
+    expect(source).toContain('import Unsubscribe from "./pages/Unsubscribe"');
+  });
+
   it("declares exactly one catch-all, and keeps it last", () => {
     const routes = declaredRoutes();
     /* A floor rather than an exact count: routes get added, and a test that

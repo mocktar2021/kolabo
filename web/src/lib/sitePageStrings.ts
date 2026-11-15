@@ -36,6 +36,14 @@
    rule, which is where such a commitment belongs. It also names no
    competitor, in either language.
 
+   THE EBOOK SECTION NAMES NO GUIDE, which is why forBrands.guides1 and
+   forCreators.guides1 describe the guides without titling them. Each title is
+   already written in both languages in lib/guideLandingStrings.ts and used as
+   the link's own text by pages/MarketingPage.tsx, and a second copy here would
+   be a second place for a renamed guide to be renamed in one of two. The
+   section says how many there are, who they are for and what arrives; the
+   links say which.
+
    No em dash and no en dash, like every other bundle. The no-break spaces
    before French colons and percent signs are written as escapes so they are
    visible in a diff. */
@@ -64,7 +72,10 @@ const frBrands = {
 
   whereTitle: "Où Kolabo fonctionne",
   where1: "Le pilote démarre au Bénin et au Togo. Côte d'Ivoire, Ghana, Sénégal, Cameroun et Nigeria suivront.",
-  where2: "Les paiements passent par Mobile Money, et les réseaux disponibles dépendent du pays."
+  where2: "Les paiements passent par Mobile Money, et les réseaux disponibles dépendent du pays.",
+
+  guidesTitle: "Guides gratuits",
+  guides1: "Deux guides en PDF, écrits pour une marque qui débute. Le premier porte sur TikTok dans la région, le second sur le déroulé complet d'une première campagne. Laissez votre adresse e-mail et le lien vous est envoyé."
 };
 
 const frCreators = {
@@ -91,7 +102,10 @@ const frCreators = {
 
   payoutTitle: "Comment vous êtes payé",
   payout1: "Sur votre numéro Mobile Money. Les réseaux proposés dépendent de votre pays : MTN Mobile Money, Moov Money, Celtiis Cash, T-Money, Wave et Orange Money.",
-  payout2: "Renseignez ce numéro avant la fin du travail. Sans lui, l'argent est à vous mais il attend."
+  payout2: "Renseignez ce numéro avant la fin du travail. Sans lui, l'argent est à vous mais il attend.",
+
+  guidesTitle: "Guide gratuit",
+  guides1: "Un guide en PDF sur le profil qu'une marque réserve, champ par champ. Laissez votre adresse e-mail et le lien vous est envoyé."
 };
 
 const frPricing = {
@@ -148,7 +162,10 @@ const enBrands = {
 
   whereTitle: "Where Kolabo works",
   where1: "The pilot starts in Benin and Togo. Cote d'Ivoire, Ghana, Senegal, Cameroon and Nigeria follow.",
-  where2: "Payments run on Mobile Money, and the available networks depend on the country."
+  where2: "Payments run on Mobile Money, and the available networks depend on the country.",
+
+  guidesTitle: "Free guides",
+  guides1: "Two PDF guides written for a brand that is starting out. One is about TikTok in this region, the other walks through a first campaign from end to end. Leave your email address and the link is sent to you."
 };
 
 const enCreators = {
@@ -175,7 +192,10 @@ const enCreators = {
 
   payoutTitle: "How you are paid",
   payout1: "To your Mobile Money number. The networks on offer depend on your country: MTN Mobile Money, Moov Money, Celtiis Cash, T-Money, Wave and Orange Money.",
-  payout2: "Fill that number in before the work ends. Without it the money is yours but it waits."
+  payout2: "Fill that number in before the work ends. Without it the money is yours but it waits.",
+
+  guidesTitle: "A free guide",
+  guides1: "One PDF guide on the profile a brand books, field by field. Leave your email address and the link is sent to you."
 };
 
 const enPricing = {

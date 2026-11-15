@@ -93,6 +93,13 @@ import "./lib/guideStrings";
    positioning pages below, these are the pages a visitor reads with no
    account and often with no intention of making one. */
 import "./lib/guideLandingStrings";
+/* The index that lists those three landing pages, at /guides. Owns the
+   guidesIndex.* group outright, so no ordering constraint either, and it sits
+   directly under the bundle above because it borrows that one's guide titles
+   rather than writing its own: the index renders guideLanding.<ns>.title for
+   each link and only the one line of description below it is its own. Both are
+   imported here, so the pair is registered whichever renders first. */
+import "./lib/guidesIndexStrings";
 /* The privacy policy and the terms of service. Owns the legal.* group
    outright, but it ALSO adds footer.privacy and footer.terms to the footer.*
    group marketingStrings.ts owns — the two links the site footer has been

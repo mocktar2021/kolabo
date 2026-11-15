@@ -42,10 +42,18 @@ describe("the router", () => {
      editing App.tsx: every mail already sent would keep pointing at the old
      ones. A mistyped or deleted route here is a live link that lands on the
      catch-all, and nothing else in this suite would notice. */
-  it("declares the two public guide routes that emails and campaigns link to", () => {
+  it("declares the public guide routes that emails and campaigns link to", () => {
     const routes = declaredRoutes();
     expect(routes).toContain("/guides/:slug");
     expect(routes).toContain("/unsubscribe");
+    /* THE INDEX, AND IT IS THE ONE PATH HERE THAT THE SITE ITSELF LINKS TO.
+       The footer points at /guides from every screen of the product, so losing
+       this route does not merely orphan a page: it drops that link on the
+       catch-all. The landing pages below spent a release with nothing pointing
+       at them at all, which is the state this route exists to end, and the two
+       positioning pages now link to a guide beneath it. */
+    expect(routes).toContain("/guides");
+    expect(source).toContain('import GuidesIndex from "./pages/GuidesIndex"');
     /* The singular is the user guide and the plural is the ebooks. They are
        two different pages and the near-identical paths are exactly the pair
        somebody consolidates by accident. */

@@ -160,7 +160,7 @@ COPY = {
 
         "rights_eyebrow": "DROITS SUR LES CONTENUS",
         "rights_head": "Convenu<br>d'avance.",
-        "rights_question": "Que pourrez-vous faire des contenus ?",
+        "rights_question": "Que pourrez-vous faire des contenus ?",
         "rights_opts": [
             "Option 1. Diffusion par le createur seul",
             "Option 2. Licence de rediffusion",

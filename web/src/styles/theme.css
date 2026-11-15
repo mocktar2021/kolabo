@@ -781,6 +781,218 @@ a.pp-chip:hover { border-color: var(--indigo-600); text-decoration: none; }
 /* "A commandé" is the state that pays; it gets the only colour in the table. */
 .ref-chip.ok { background: #e7f6f0; color: var(--teal-600); }
 
+/* ---- Guide landing pages and the /guides index ----
+
+   WHAT CHANGED AND WHY. These pages shipped as an h1, two paragraphs and a
+   form in a 640px column. Everything was true and nothing on the screen gave
+   a reader a reason to spend an address: the thing being offered was never
+   shown, and the five promises each ebook actually makes were sitting in the
+   PDF's own contents page where nobody could read them first. The hero below
+   puts the object on the right and the reasons on the left, which is the one
+   arrangement that answers "what am I getting" before it asks for anything.
+
+   THE COVER IS THE ONLY IMAGE ON EITHER PAGE and that is a budget, not an
+   oversight. This audience is on a phone on mobile data; the glow, the spine,
+   the shadow and the tilt are all painted by the compositor from rules in
+   this file, so the whole redesign costs one 17 to 27 KB WebP over the
+   previous version of the page.
+
+   MOTION IS DECORATION HERE TOO, exactly as it is on the landing page, so it
+   is all collected in the prefers-reduced-motion block at the end of this
+   section: the entrance stagger, the float, and the hover lift on the index
+   cards. Nothing in it carries information, so switching it off costs a
+   reader nothing. Note the entrance animation starts from opacity 0, which
+   means that block has to put the opacity BACK rather than only stop the
+   animation. A rule that just said `animation: none` would leave the copy
+   invisible for the people who asked for less movement, which is the worst
+   failure available here. */
+
+/* Two columns above 860px, one below, and below 860 the cover is first. A
+   reader scrolling a phone should meet the object before the ask: `order` on
+   the art moves it visually without moving it in the document, where it is
+   after the copy because it is decorative (see the empty alt in
+   pages/GuideLanding.tsx). */
+.gl-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  gap: 52px;
+  align-items: center;
+  padding: 8px 0 4px;
+}
+.gl-copy { min-width: 0; }
+
+/* Amber, where the marketing pages' .eyebrow is teal. The two labels mean
+   different things and should not be mistaken for each other: .eyebrow names
+   a section of a page you are already reading, and this one names the offer. */
+.gl-kicker {
+  display: inline-block; font-size: 12.5px; font-weight: 700; letter-spacing: 0.05em;
+  text-transform: uppercase; color: #8a6410; background: #fdf4e7;
+  padding: 5px 12px; border-radius: 999px; margin-bottom: 14px;
+}
+
+/* Larger than .page h1 (28px), which is the dashboard's heading size and
+   reads as a screen title rather than as a promise. Comes after .page h1 in
+   this file, and both selectors have the same specificity, so source order is
+   what makes this one win: keep it below. */
+.gl-hero h1 { font-size: 40px; margin-bottom: 14px; }
+.gl-lead { font-size: 18px; color: var(--muted); line-height: 1.6; margin: 0; max-width: 32em; }
+
+/* The five promises, from the ebook's own contents list. A real ul, because
+   it is a list and a screen reader should say so. */
+.gl-bullets { list-style: none; margin: 22px 0 0; padding: 0; display: grid; gap: 11px; }
+.gl-bullets li { display: flex; gap: 10px; align-items: baseline; font-size: 15.5px; line-height: 1.5; }
+.gl-tick { color: var(--teal-600); font-weight: 700; flex: none; }
+.gl-audience { font-size: 14.5px; color: var(--muted); line-height: 1.6; margin: 20px 0 0; }
+
+/* The form, and the three facts under it. Capped at 30em: an email field
+   wider than that reads as a mistake, and the card is in the narrower column
+   on a desktop anyway. */
+.gl-form { margin-top: 24px; max-width: 30em; }
+.gl-trust { display: grid; gap: 7px; margin: 14px 0 0; font-size: 13px; color: var(--muted); line-height: 1.5; }
+.gl-trust p { margin: 0; }
+
+/* The cover, presented as a book. The glow is a pseudo-element on the wrapper
+   rather than a background on the book itself, because it has to sit UNDER
+   the cover and spread past its edges, and a rotated element clips neither. */
+.gl-art { position: relative; display: flex; align-items: center; justify-content: center; min-width: 0; }
+/* INSET HORIZONTALLY TO ZERO AND NOT PAST IT. A pseudo-element that sticks
+   out sideways still counts as scrollable overflow even though nothing about
+   it is interactive, and between roughly 870px and 1160px the container is
+   wide enough that the glow reached the edge of the window and gave the whole
+   page a horizontal scrollbar. Caught at 900px, where scrollWidth came back
+   17px past clientWidth with no element's own box past the edge, which is the
+   signature of exactly this. The column is wider than the book either way, so
+   the glow still spreads past the artwork. Box shadows are free here by
+   contrast: they never contribute to scrollable overflow. */
+.gl-art::before {
+  content: ""; position: absolute; z-index: 0; pointer-events: none;
+  inset: -6% 0;
+  background:
+    radial-gradient(56% 50% at 48% 44%, rgba(18, 179, 166, 0.42) 0%, rgba(18, 179, 166, 0) 70%),
+    radial-gradient(74% 66% at 56% 60%, rgba(31, 42, 120, 0.3) 0%, rgba(31, 42, 120, 0) 72%);
+  filter: blur(8px);
+}
+
+/* The resting tilt lives in a custom property because a keyframe transform
+   replaces the static one outright: without it the float would flatten the
+   book back to square on its first frame. Same arrangement as .tool-tile
+   further up this file, and for the same reason.
+   The asymmetric radius is the spine: 3px on the bound edge, 9px on the
+   fore edge, which is what a closed paperback looks like from the front. */
+.gl-book {
+  position: relative; z-index: 1; width: 100%; max-width: 318px;
+  --tilt: -3.5deg;
+  transform: rotate(var(--tilt));
+  border-radius: 3px 10px 10px 3px;
+  box-shadow:
+    0 30px 60px rgba(21, 24, 36, 0.3),
+    0 10px 20px rgba(21, 24, 36, 0.16),
+    0 1px 0 rgba(255, 255, 255, 0.5) inset;
+  animation: gl-float 6s ease-in-out infinite;
+}
+.gl-book img { display: block; width: 100%; height: auto; border-radius: inherit; }
+/* The bound edge. An overlay rather than a border, so it darkens the artwork
+   the way a spine actually does instead of adding a frame around it. */
+.gl-book::after {
+  content: ""; position: absolute; inset: 0 auto 0 0; width: 12px; border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(90deg,
+    rgba(21, 24, 36, 0.3) 0%, rgba(21, 24, 36, 0.1) 46%,
+    rgba(255, 255, 255, 0.26) 78%, rgba(255, 255, 255, 0) 100%);
+}
+/* Six seconds and seven pixels: slow enough and small enough that it reads as
+   the page being alive rather than as something asking to be looked at. */
+@keyframes gl-float {
+  0%, 100% { transform: rotate(var(--tilt)) translateY(0); }
+  50% { transform: rotate(var(--tilt)) translateY(-7px); }
+}
+
+/* The entrance. Fade plus a short rise, 60ms apart down the column, which is
+   about the shortest stagger that still reads as a sequence rather than as
+   one block arriving late. Five steps, because there are five things in the
+   column: kicker, heading, lead, bullets, form. */
+.gl-reveal { opacity: 0; animation: gl-rise 0.5s cubic-bezier(0.22, 0.61, 0.36, 1) both; }
+.gl-r1 { animation-delay: 0ms; }
+.gl-r2 { animation-delay: 60ms; }
+.gl-r3 { animation-delay: 120ms; }
+.gl-r4 { animation-delay: 180ms; }
+.gl-r5 { animation-delay: 240ms; }
+@keyframes gl-rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* The two calls to action under the hero, on both pages. */
+.gl-cta { display: flex; gap: 12px; margin-top: 32px; flex-wrap: wrap; }
+
+/* ---- /guides, the index, as a shelf of three ----
+   Same visual family as the hero above: the same book treatment at a smaller
+   size, the same glow behind it, so the index reads as the library and each
+   landing page as one book taken off it. */
+.gi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 26px; }
+.gi-card {
+  display: flex; flex-direction: column; padding: 22px 22px 24px;
+  color: var(--ink); text-decoration: none;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+.gi-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); border-color: #d9dcea; text-decoration: none; }
+.gi-art { position: relative; display: flex; justify-content: center; padding: 6px 0 20px; }
+.gi-art::before {
+  content: ""; position: absolute; z-index: 0; pointer-events: none;
+  inset: 2% 6% 10%;
+  background: radial-gradient(60% 54% at 50% 50%, rgba(18, 179, 166, 0.26) 0%, rgba(31, 42, 120, 0.14) 48%, rgba(31, 42, 120, 0) 74%);
+  filter: blur(8px);
+}
+/* No float here. Three books breathing out of step on one screen is a page
+   that will not sit still; the tilt and the shadow carry the same idea. */
+.gi-book {
+  position: relative; z-index: 1; width: 100%; max-width: 162px;
+  --tilt: -3deg;
+  transform: rotate(var(--tilt));
+  border-radius: 2px 8px 8px 2px;
+  box-shadow: 0 18px 34px rgba(21, 24, 36, 0.24), 0 5px 12px rgba(21, 24, 36, 0.14);
+  transition: transform 0.18s ease;
+}
+.gi-book img { display: block; width: 100%; height: auto; border-radius: inherit; }
+.gi-book::after {
+  content: ""; position: absolute; inset: 0 auto 0 0; width: 9px; border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(90deg,
+    rgba(21, 24, 36, 0.28) 0%, rgba(21, 24, 36, 0.09) 46%,
+    rgba(255, 255, 255, 0.24) 78%, rgba(255, 255, 255, 0) 100%);
+}
+.gi-card:hover .gi-book { transform: rotate(0deg) scale(1.03); }
+.gi-title { font-family: var(--font-display); font-size: 17px; font-weight: 700; line-height: 1.3; }
+.gi-desc { color: var(--muted); font-size: 14px; line-height: 1.55; margin: 8px 0 14px; flex: 1; }
+/* Not a button, because the whole card is already the link and a control
+   inside an anchor is a nested target. It reads as the affordance and is not
+   one. */
+.gi-go { font-size: 14px; font-weight: 600; color: var(--indigo-600); }
+
+@media (prefers-reduced-motion: reduce) {
+  /* The entrance has to be undone, not merely stopped: see the note at the
+     top of this section. */
+  .gl-reveal { opacity: 1; transform: none; animation: none; }
+  .gl-book { animation: none; }
+  .gi-card, .gi-book { transition: none; }
+  .gi-card:hover { transform: none; }
+  .gi-card:hover .gi-book { transform: rotate(var(--tilt)); }
+}
+
+@media (max-width: 860px) {
+  .gl-hero { grid-template-columns: 1fr; gap: 26px; padding: 4px 0 0; }
+  /* The object before the ask. */
+  .gl-art { order: -1; }
+  .gl-art::before { inset: -4% 18%; }
+  .gl-book { max-width: 214px; }
+  .gl-hero h1 { font-size: 29px; }
+  .gl-lead { font-size: 16.5px; }
+  .gl-form { max-width: none; }
+  .gi-grid { grid-template-columns: 1fr; gap: 16px; }
+  .gi-book { max-width: 132px; }
+  .gi-art { padding: 2px 0 16px; }
+}
+
 /* ---- Touch targets ----
    A finger needs about 44px and the phone-sized controls were under it: the
    language switch buttons were 27px tall, the nav and card buttons 34-40px,

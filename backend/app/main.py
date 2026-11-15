@@ -14,6 +14,7 @@ from app.modules.campaigns.router import router as campaigns_router
 from app.modules.contracts.router import router as contracts_router
 from app.modules.deliverables.router import router as deliverables_router
 from app.modules.discovery.router import router as discovery_router
+from app.modules.guides.router import router as guides_router
 from app.modules.messaging.router import router as messaging_router
 from app.modules.notifications.router import router as notifications_router
 from app.modules.payments.gateway_router import router as payments_gateway_router
@@ -170,5 +171,29 @@ app.include_router(payments_gateway_router, prefix="/payments", tags=["payments"
 # Anything that joins this list needs its own answer to "what stands in for the
 # token", written down where somebody auditing the route table will find it.
 app.include_router(payment_webhooks_router, prefix="/webhooks", tags=["webhooks"])
+# THE THIRD AND FOURTH MEMBERS OF THE LIST THE COMMENT ABOVE KEEPS, and they
+# are the only ones a human being arrives at with no account anywhere in the
+# picture. POST /guides/request takes an address off a landing page and mails
+# an ebook link to it; POST /guides/unsubscribe takes that address back off
+# the list. Neither requires a token and neither creates an account, because a
+# free ebook read by somebody who has not signed up is the entire point of it.
+#
+# WHAT STANDS IN FOR THE TOKEN, since the comment above asks every arrival on
+# this list to say so:
+#
+#   * /guides/request: a per-IP ceiling and a Turnstile challenge, the same
+#     pair the four auth endpoints carry. A form that sends mail to whatever
+#     address is typed into it is a spam cannon otherwise, and the challenge
+#     is the half that asks whether there is a browser there at all.
+#   * /guides/unsubscribe: an HMAC of the address under the application
+#     secret, which the reader's own mail carried to them, plus a ceiling.
+#     Deliberately NO challenge: it is reached by clicking a link in an email,
+#     often by a mail client's own preview fetch, and a widget standing
+#     between somebody and the unsubscribe they asked for is how a sender
+#     earns a spam complaint instead of an opt-out.
+#
+# Both are argued in full in guides/router.py, which is where somebody
+# changing them will be standing.
+app.include_router(guides_router, prefix="/guides", tags=["guides"])
 app.include_router(trust_safety_router, prefix="/trust-safety", tags=["trust_safety"])
 app.include_router(admin_router, prefix="/admin", tags=["admin"])

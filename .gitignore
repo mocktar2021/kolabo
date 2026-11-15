@@ -24,6 +24,34 @@ Thumbs.db
 .vscode/
 .idea/
 
+# App signing credentials. THIS REPOSITORY IS PUBLIC.
+#
+# `eas credentials` writes credentials.json and the keystore into mobile/ when
+# you download them, so the gap between having them on disk and committing
+# them by accident is one `git add -A`. None of these names was matched by any
+# pattern in this file before.
+#
+# credentials.json is the dangerous one to overlook. The keystore on its own
+# is a locked box; credentials.json beside it holds the store password, the
+# key alias and the key password, so the pair is the entire upload identity.
+#
+# Kolabo ships through Play App Signing, so a leaked UPLOAD key is
+# recoverable, Google can reset it. It still costs: that key's SHA-1 is the
+# Android OAuth client's registered fingerprint, so a reset means registering
+# a new fingerprint and Google sign in is broken on Android until it is done.
+#
+# The Apple entries are here before anything has downloaded them, because a
+# .p8 push key cannot be downloaded from Apple a second time. It can only be
+# revoked and replaced.
+credentials.json
+*.jks
+*.keystore
+*.p8
+*.p12
+*.cer
+*.certSigningRequest
+*.mobileprovision
+
 # Deploy: everything in here is per box and none of it belongs in git.
 #
 # THIS SECTION EXISTS BECAUSE OF WHAT WAS FOUND SITTING IN deploy/ ON THE DEV

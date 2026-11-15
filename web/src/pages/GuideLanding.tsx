@@ -49,7 +49,7 @@ import NotFound from "./NotFound";
    box on a lead form is somebody deciding not to bother. slug, language and
    source are sent by the page, not asked of the reader. */
 
-type GuideLandingPage = {
+export type GuideLandingPage = {
   slug: string;
   /* The i18n sub-group inside guideLanding, so a key stays greppable from
      either end: "tiktokBrands" plus "title" is guideLanding.tiktokBrands.title
@@ -58,11 +58,39 @@ type GuideLandingPage = {
   ns: string;
 };
 
-export const GUIDE_LANDINGS: readonly GuideLandingPage[] = [
+export const GUIDE_LANDINGS = [
   { slug: "tiktok-brands", ns: "tiktokBrands" },
   { slug: "campaign-playbook", ns: "campaignPlaybook" },
   { slug: "creator-profile", ns: "creatorProfile" }
-];
+] as const satisfies readonly GuideLandingPage[];
+
+/* THE THREE SLUGS AS A TYPE, which is what makes a link to a guide checkable
+   rather than hopeful. `satisfies` above keeps the table validated against
+   GuideLandingPage while `as const` keeps each slug its own literal, so this
+   union is the table and cannot drift from it. pages/MarketingPage.tsx
+   declares its guide blocks with it: a mistyped slug in one of those outlines
+   is a build failure instead of a link that renders NotFound, which is the
+   kind of mistake nobody on this side ever sees. */
+export type GuideSlug = (typeof GUIDE_LANDINGS)[number]["slug"];
+
+/* The table entry for a slug, or undefined for a slug this app does not
+   publish. The component below uses it to choose between a form and NotFound;
+   pages/MarketingPage.tsx uses it to label a link with the guide's own title.
+   Exported rather than inlined so that "which guides exist" is answered in
+   one place, here. */
+export function findGuideLanding(slug: string): GuideLandingPage | undefined {
+  return GUIDE_LANDINGS.find((candidate) => candidate.slug === slug);
+}
+
+/* The i18n key holding one of a guide's own sentences. The guideLanding.*
+   prefix is written once, here, and the three pages that name a guide
+   (this one, pages/GuidesIndex.tsx and the guide blocks on the positioning
+   pages) all go through it, so a guide is titled identically everywhere it
+   appears and identically to the mail subject the server composes from
+   app/modules/guides/assets.py. */
+export function guideKey(page: GuideLandingPage, name: string): string {
+  return `guideLanding.${page.ns}.${name}`;
+}
 
 /* What the request row records as the page that produced the address. Free
    text the backend stores and never renders, bounded to 64 characters there.
@@ -89,7 +117,7 @@ export default function GuideLanding() {
   const [challenge, setChallenge] = useState<string | null>(null);
   const [challengeRound, setChallengeRound] = useState(0);
 
-  const page = GUIDE_LANDINGS.find((candidate) => candidate.slug === slug);
+  const page = findGuideLanding(slug);
   if (!page) return <NotFound />;
 
   /* NARROWED TO THE TWO THE BACKEND PUBLISHES, and not passed through raw.
@@ -134,7 +162,7 @@ export default function GuideLanding() {
     }
   }
 
-  const key = (name: string) => `guideLanding.${page.ns}.${name}`;
+  const key = (name: string) => guideKey(page, name);
 
   return (
     <Layout>

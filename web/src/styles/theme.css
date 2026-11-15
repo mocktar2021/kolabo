@@ -791,11 +791,12 @@ a.pp-chip:hover { border-color: var(--indigo-600); text-decoration: none; }
    puts the object on the right and the reasons on the left, which is the one
    arrangement that answers "what am I getting" before it asks for anything.
 
-   THE COVER IS THE ONLY IMAGE ON EITHER PAGE and that is a budget, not an
-   oversight. This audience is on a phone on mobile data; the glow, the spine,
-   the shadow and the tilt are all painted by the compositor from rules in
-   this file, so the whole redesign costs one 17 to 27 KB WebP over the
-   previous version of the page.
+   THERE IS NO IMAGE ON EITHER PAGE and that is a budget, not an oversight.
+   This audience is on a phone on mobile data; the glow, the spine, the
+   shadow, the tilt and now the cover itself are all painted from rules in
+   this file, so the whole redesign costs nothing over the previous version
+   of the page. The cover was a 17 to 27 KB WebP per guide per language until
+   the block at the end of this section replaced it.
 
    MOTION IS DECORATION HERE TOO, exactly as it is on the landing page, so it
    is all collected in the prefers-reduced-motion block at the end of this
@@ -810,8 +811,8 @@ a.pp-chip:hover { border-color: var(--indigo-600); text-decoration: none; }
 /* Two columns above 860px, one below, and below 860 the cover is first. A
    reader scrolling a phone should meet the object before the ask: `order` on
    the art moves it visually without moving it in the document, where it is
-   after the copy because it is decorative (see the empty alt in
-   pages/GuideLanding.tsx). */
+   after the copy because it is decorative (see the aria-hidden on the cover
+   in pages/GuideLanding.tsx). */
 .gl-hero {
   display: grid;
   grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
@@ -890,7 +891,6 @@ a.pp-chip:hover { border-color: var(--indigo-600); text-decoration: none; }
     0 1px 0 rgba(255, 255, 255, 0.5) inset;
   animation: gl-float 6s ease-in-out infinite;
 }
-.gl-book img { display: block; width: 100%; height: auto; border-radius: inherit; }
 /* The bound edge. An overlay rather than a border, so it darkens the artwork
    the way a spine actually does instead of adding a frame around it. */
 .gl-book::after {
@@ -953,7 +953,6 @@ a.pp-chip:hover { border-color: var(--indigo-600); text-decoration: none; }
   box-shadow: 0 18px 34px rgba(21, 24, 36, 0.24), 0 5px 12px rgba(21, 24, 36, 0.14);
   transition: transform 0.18s ease;
 }
-.gi-book img { display: block; width: 100%; height: auto; border-radius: inherit; }
 .gi-book::after {
   content: ""; position: absolute; inset: 0 auto 0 0; width: 9px; border-radius: inherit;
   pointer-events: none;
@@ -968,6 +967,187 @@ a.pp-chip:hover { border-color: var(--indigo-600); text-decoration: none; }
    inside an anchor is a nested target. It reads as the affordance and is not
    one. */
 .gi-go { font-size: 14px; font-weight: 600; color: var(--indigo-600); }
+
+/* ---- The cover itself, drawn, inside either book ----
+
+   WHAT THIS IS. Both pages above show a real cover rather than a picture of
+   one. Six WebP files rendered from page 1 of each PDF used to sit in
+   web/public/guides/covers/ and be named from the page table; these rules
+   draw that same artwork out of a gradient, two outlined circles, a rule and
+   four pieces of text. pages/GuideLanding.tsx assembles the markup as
+   GuideCover and both pages drop it into .gl-book or .gi-book unchanged, so
+   the tilt, the spine, the shadow, the glow and the float above are untouched
+   by any of this and still own the presentation.
+
+   WHY IT IS WORTH THE RULES. Nothing crosses the network, on an audience's
+   mobile data. It is sharp at every size, where a 560px bitmap was resampled
+   down to 214 on a phone and stretched past its own resolution on any screen
+   drawing the 318px hero at 2x. And the words are the page's own i18n
+   strings, so a cover cannot be left showing a title the guide no longer
+   has.
+
+   EVERY LENGTH IS A FRACTION OF THE COVER'S OWN WIDTH, which is the one
+   thing that lets a single set of rules be right at the 318px of the hero,
+   the 214 of the hero on a phone, and the 162 and 132 of a shelf card. The
+   builder that produced the printed covers laid them out on a 120 by 190 mm
+   page in mm and pt. Each unit is converted once, here, into a multiple of
+   --gc-u, which is one percent of this cover's width:
+
+     1mm = 0.8333 units, because 100 / 120
+     1pt = 0.2940 units, because 100 / 120 x 0.35278
+
+   so the printed cover's 27pt title is 27 x 0.2940 = 7.938 units below, its
+   13mm side margin is 10.83, and nothing in this block is a number chosen by
+   eye. Read any calc() back through those two lines and it is the PDF.
+
+   --gc-u IS A CONTAINER QUERY UNIT, WITH PIXELS BEHIND IT. 1cqw is one
+   percent of the container's inline size, so the cover scales with whatever
+   box it is given and neither page passes a size in. container-type has been
+   in every engine since February 2023 (Chrome 105, Safari 16, Firefox 110),
+   which is not the same claim as every phone that opens this site: a
+   years-old Android browser is exactly the reader this product is written
+   for. The @supports block at the end fills --gc-u in with plain pixels for
+   those, at the four widths the two wrappers actually give this element, so
+   the cover is exact at those widths and approximate between them. That is
+   the right way for it to fail.
+
+   WHY NOT AN SVG, which would scale with no units at all: SVG text does not
+   wrap. These titles come from i18n, they run from 29 characters to 54, the
+   French ones are the long ones, and every line break would have to be
+   chosen by hand per guide per language and chosen again whenever a title
+   was edited. That is precisely the drift this change exists to remove.
+
+   THE ELEMENT CARRIES ITS OWN BOX. aspect-ratio does the job the <img> width
+   and height pair used to: the hero is the right shape from the first frame,
+   so it cannot shove the copy down the screen late and cost somebody a tap. */
+.gc {
+  container-type: inline-size;
+  --gc-u: 1cqw;
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 120 / 190;
+  border-radius: inherit;
+  background: linear-gradient(142deg, var(--indigo) 0%, #1b4a8a 52%, var(--teal) 100%);
+  color: #fff;
+  /* Inter, which is what the printed cover is set in, and not the display
+     face the headings use. The app loads 400, 500 and 600 of it (index.html)
+     so 700 here is served by 600 and the cover is a hair lighter than the
+     PDF. A seventh face fetched for one decorative element would cost more
+     than the WebP this replaced. */
+  font-family: var(--font-body);
+  /* It reads as artwork and it is hidden from a screen reader, so it should
+     not turn up in a selection either: a reader dragging across the hero to
+     copy the lead would otherwise collect the title twice and a URL. Written
+     unprefixed: WebKit before 17.4 wants -webkit-user-select and esbuild
+     emits that line into the bundle on its own, which was checked in the
+     built stylesheet rather than assumed. */
+  user-select: none;
+}
+
+/* The two outlined circles, each hanging off a corner and cut off by the
+   overflow above, which is where the printed cover gets its depth from. */
+.gc-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: calc(var(--gc-u) * 0.647) solid rgba(255, 255, 255, 0.17);
+}
+.gc-ring-top {
+  width: calc(var(--gc-u) * 63.33); height: calc(var(--gc-u) * 63.33);
+  top: calc(var(--gc-u) * -21.67); right: calc(var(--gc-u) * -21.67);
+}
+.gc-ring-bottom {
+  width: calc(var(--gc-u) * 53.33); height: calc(var(--gc-u) * 53.33);
+  bottom: calc(var(--gc-u) * -28.33); left: calc(var(--gc-u) * -16.67);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+/* The printed area: the page's margins and the three blocks stacked down it.
+   A child of .gc rather than .gc itself because an element cannot ask for a
+   fraction of its own inline size. .gc is the container, so every cqw length
+   has to sit on something inside it, and that is the only reason this
+   element exists. */
+.gc-page {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--gc-u) * 15) calc(var(--gc-u) * 10.83) calc(var(--gc-u) * 11.67);
+}
+
+.gc-head { display: flex; flex-direction: column; align-items: flex-start; }
+.gc-wordmark {
+  font-weight: 700; font-size: calc(var(--gc-u) * 3.822);
+  letter-spacing: 0.09em; text-transform: uppercase; line-height: 1.2;
+}
+/* The amber full stop, which is the one the brand mark carries as a node
+   (components/Logo.tsx paints the same colour at the joint of the K). */
+.gc-stop { color: var(--amber); }
+/* The kicker, "Guide gratuit" or "Free guide", as the badge the printed
+   cover wears under the wordmark.
+
+   THE 1.2 LEADING HERE, ON THE WORDMARK AND ON THE FOOT, is the one number
+   in this block that is not converted from the builder: those three lines
+   were set at the browser default, which is about 1.2 for Inter and is not
+   the same number for the face a browser falls back to when a webfont does
+   not arrive. Writing it down is what makes the badge land where it lands on
+   the printed cover (measured: the wordmark and this pill sit within a pixel
+   of the rendered PDF at 560px wide) instead of moving with whatever face is
+   available. The title and the sentence below carry the builder's own
+   leading, 1.1 and 1.48. */
+.gc-pill {
+  margin-top: calc(var(--gc-u) * 3.33);
+  padding: calc(var(--gc-u) * 1.25) calc(var(--gc-u) * 3.33);
+  font-size: calc(var(--gc-u) * 2.234); font-weight: 600;
+  letter-spacing: 0.12em; text-transform: uppercase; line-height: 1.2;
+  border: calc(var(--gc-u) * 0.323) solid rgba(255, 255, 255, 0.5);
+  border-radius: calc(var(--gc-u) * 11.76);
+}
+
+/* The title block sits between two automatic margins, which is what holds it
+   just below the middle of the page whether the title runs to two lines or
+   four. Both margins are needed: one on its own would push the block to an
+   edge instead of balancing it. */
+.gc-body { margin-top: auto; }
+.gc-title {
+  margin: 0; font-weight: 700;
+  font-size: calc(var(--gc-u) * 7.938);
+  line-height: 1.1; letter-spacing: -0.025em;
+}
+.gc-rule {
+  display: block; background: var(--amber);
+  width: calc(var(--gc-u) * 18.33);
+  height: calc(var(--gc-u) * 0.882);
+  border-radius: calc(var(--gc-u) * 0.588);
+  margin: calc(var(--gc-u) * 4.17) 0;
+}
+.gc-sub {
+  margin: 0; font-size: calc(var(--gc-u) * 3.057);
+  line-height: 1.48; color: rgba(255, 255, 255, 0.93);
+}
+
+/* Who it is from on the left, where it lives on the right. */
+.gc-foot {
+  margin-top: auto;
+  display: flex; justify-content: space-between;
+  font-size: calc(var(--gc-u) * 2.469); line-height: 1.2;
+  letter-spacing: 0.05em; color: rgba(255, 255, 255, 0.78);
+}
+
+/* The pixel fallback, for a browser that has custom properties but not
+   container queries. One percent of each of the four widths the wrappers
+   above give this cover, written out, so the type is exact at those four and
+   drifts only between them. All of it is inside @supports, so a browser that
+   does have container queries never sees a pixel here and no later rule in
+   this file can put one back. */
+@supports not (container-type: inline-size) {
+  .gl-book .gc { --gc-u: 3.18px; }  /* the hero, 318px */
+  .gi-book .gc { --gc-u: 1.62px; }  /* a shelf card, 162px */
+  @media (max-width: 860px) {
+    .gl-book .gc { --gc-u: 2.14px; }  /* the hero on a phone, 214px */
+    .gi-book .gc { --gc-u: 1.32px; }  /* a shelf card on a phone, 132px */
+  }
+}
 
 @media (prefers-reduced-motion: reduce) {
   /* The entrance has to be undone, not merely stopped: see the note at the

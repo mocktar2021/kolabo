@@ -29,24 +29,26 @@ import NotFound from "./NotFound";
    backend/tests/test_guides.py, which opens web/public/guides/ and fails if a
    catalogued file is not there.
 
-   THE COVER IMAGE IS NOT AN EXCEPTION TO THE PARAGRAPH ABOVE, and it is
-   worth a sentence because it looks like one. The covers in
-   web/public/guides/covers/ are web assets: they are rendered from page 1 of
-   each PDF, they are shipped by the web build, they are referenced from the
-   table below, and no mail ever names one. The PDFs are the other kind of
-   thing, owned by app/modules/guides/assets.py and named only in the mail it
-   composes, and that is still true: nothing on this page builds a .pdf URL
-   and nothing here can link to or drift from a file the backend chose.
+   AND IT NOW NAMES NO FILE AT ALL, which until this change was not quite
+   true. The hero showed the real cover as one of six WebP files under
+   web/public/guides/covers/, rendered from page 1 of each PDF, one per guide
+   per language. Those are gone and GuideCover below draws the same cover out
+   of a gradient, two circles and four pieces of text. The page is better for
+   it on four counts, and the fourth is the one that matters here:
 
-   The one honest wrinkle is that a cover's filename carries the same ten hex
-   characters as its PDF, because they were rendered as a pair and a name that
-   does not match is a name nobody can audit. So a determined reader of the
-   page source can work out the PDF URL without leaving an address. That costs
-   nothing we were charging for: assets.py says at length that the suffix
-   makes the URL unguessable rather than secret, that these are free ebooks
-   whose purpose is to be passed around, and that forwarding is a feature. If
-   that ever stops being true, the gate has to move to the bytes and these six
-   filenames become the smallest part of the problem.
+   It ships no image at all, where the hero used to cost a 17 to 27 KB file
+   on the mobile data this audience reads it on. It is sharp at every size,
+   where a 560px-wide bitmap was resampled down to 214 on a phone and drawn
+   past its own resolution on any screen rendering the hero at 2x. It
+   cannot go stale, because the title printed on it IS the title in the h1,
+   resolved from the same key rather than re-rendered by hand and
+   remembered about. And the covers were the one place a filename carrying
+   a PDF's ten hex characters was written into this app, which meant a
+   reader of the page source could work the PDF URL out without leaving an
+   address. That was defensible (assets.py argues at length that the suffix
+   makes a URL unguessable rather than secret, that these are free ebooks
+   meant to be passed around, and that forwarding is a feature) but it is
+   simply no longer a thing anybody has to defend.
 
    THE PDF AND THIS PAGE SHARE A PATH PREFIX AND THAT IS FINE. The mail links
    to /guides/<unguessable>.pdf, which is a real file in web/public/, and this
@@ -80,56 +82,13 @@ export type GuideLandingPage = {
      in lib/guideLandingStrings.ts. Camel case rather than the slug itself
      because a hyphen cannot be a bare key in that object literal. */
   ns: string;
-  /* The cover file for each language, under COVER_DIR. Per language and not
-     per guide because the cover IS the title page: a French reader shown the
-     English cover has been told the French edition might not exist, which is
-     the same mistake the language narrowing further down exists to prevent,
-     made in a picture instead of a payload.
-
-     Required for both, by the type, so adding a guide without its two covers
-     is a build failure rather than a hero with a hole in it. */
-  cover: Record<GuideLanguage, string>;
 };
 
-/* Where the covers sit under the web root. One constant, so the directory is
-   written once and a move is one edit. */
-const COVER_DIR = "/guides/covers";
-
 export const GUIDE_LANDINGS = [
-  {
-    slug: "tiktok-brands",
-    ns: "tiktokBrands",
-    cover: {
-      fr: "tiktok-brands-fr-8faebc4902.webp",
-      en: "tiktok-brands-en-99d05f7296.webp"
-    }
-  },
-  {
-    slug: "campaign-playbook",
-    ns: "campaignPlaybook",
-    cover: {
-      fr: "campaign-playbook-fr-e3bb40f04f.webp",
-      en: "campaign-playbook-en-78b0daec09.webp"
-    }
-  },
-  {
-    slug: "creator-profile",
-    ns: "creatorProfile",
-    cover: {
-      fr: "creator-profile-fr-74e6b4f949.webp",
-      en: "creator-profile-en-c68ac9adfe.webp"
-    }
-  }
+  { slug: "tiktok-brands", ns: "tiktokBrands" },
+  { slug: "campaign-playbook", ns: "campaignPlaybook" },
+  { slug: "creator-profile", ns: "creatorProfile" }
 ] as const satisfies readonly GuideLandingPage[];
-
-/* The covers are all rendered from page 1 of their PDF at one size, so the
-   intrinsic dimensions are a property of the batch rather than of a file.
-   They are passed to every <img> as width and height: a cover that arrives
-   after the text would otherwise shove the whole hero down the screen as it
-   decodes, and these readers are on mobile data where that gap is long enough
-   to mis-tap. The CSS sizes the element; these only fix the ratio. */
-export const COVER_W = 560;
-export const COVER_H = 888;
 
 /* THE FIVE BULLET INDICES, IN ORDER, and a constant rather than a literal
    array inside the render so the count is stated once. i18next resolves an
@@ -140,13 +99,6 @@ export const COVER_H = 888;
    lib/guideLandingStrings.ts states the same rule from its end and explains
    why the number is five. */
 const BULLET_KEYS = [0, 1, 2, 3, 4] as const;
-
-/* The src for one guide's cover in one language. A function rather than a
-   field so that the directory above cannot be spelled differently by the two
-   pages that render a cover (this one and pages/GuidesIndex.tsx). */
-export function guideCoverSrc(page: GuideLandingPage, language: GuideLanguage): string {
-  return `${COVER_DIR}/${page.cover[language]}`;
-}
 
 /* THE THREE SLUGS AS A TYPE, which is what makes a link to a guide checkable
    rather than hopeful. `satisfies` above keeps the table validated against
@@ -174,6 +126,83 @@ export function findGuideLanding(slug: string): GuideLandingPage | undefined {
    app/modules/guides/assets.py. */
 export function guideKey(page: GuideLandingPage, name: string): string {
   return `guideLanding.${page.ns}.${name}`;
+}
+
+/* THE COVER, DRAWN RATHER THAN DOWNLOADED. What goes inside .gl-book on this
+   page and inside .gi-book on pages/GuidesIndex.tsx. The wrapper owns the
+   tilt, the spine, the shadow and the glow behind it; this owns what is
+   printed on the paper, and theme.css draws all of it.
+
+   IT IS THE PRINTED COVER, REBUILT. The proportions, the gradient, the two
+   outlined circles, the amber rule and every type size are the ones the PDF
+   builder used, converted from the mm and pt of a 120 by 190 mm page into
+   percentages of whatever box this lands in. theme.css carries the
+   conversion and explains it. So the cover a reader is shown here is the
+   cover of the file that arrives in their mail, which is the whole job: an
+   invented cover would be a promise about a document nobody has read yet.
+
+   THE WORDS ARE THE PAGE'S OWN WORDS, resolved from the same keys rather
+   than copied. The title is what the h1 renders, the sentence under the rule
+   is what the lead paragraph renders, and the pill is the kicker, which
+   already says "Guide gratuit" in one language and "Free guide" in the
+   other. A re-titled guide re-titles its cover, in both languages, with no
+   second place to remember.
+
+   IT TAKES NO LANGUAGE, and that is the point rather than an omission. The
+   old covers were files chosen per language, which is why both pages had to
+   narrow i18n.language before they could show one: a French reader handed
+   the English title page has been told, in a picture, that the French
+   edition might not exist. i18next resolves these keys in whatever language
+   the page is being read in, so the cover now IS the edition on screen and
+   cannot be the other one. GuideLanding still narrows, further down, because
+   the request body is a different question: what the server must be asked
+   for, which is not a free choice among whatever tags a browser might carry.
+
+   ARIA-HIDDEN, WHERE THE IMAGE CARRIED AN EMPTY ALT, for exactly the reason
+   that empty alt existed: every word here is already on the page, the title
+   loudest of all, two elements away in an h1, and a screen reader reading
+   the title page out would be reading the title twice. An empty alt hid one
+   element; this is several elements of real text, so the subtree has to be
+   hidden as a whole. Nothing in it is the only copy of anything. */
+export function GuideCover({ page }: { page: GuideLandingPage }) {
+  const { t } = useTranslation();
+  return (
+    <div className="gc" aria-hidden="true">
+      {/* The two outlined circles, which hang off the top right and the
+          bottom left corners and are cut off by the cover's own overflow.
+          Empty elements rather than the cover's ::before and ::after, which
+          are free: a pseudo-element of the element that IS the query
+          container is a corner of the container query spec, and two circles
+          are not worth standing on it. theme.css positions both. */}
+      <span className="gc-ring gc-ring-top" />
+      <span className="gc-ring gc-ring-bottom" />
+      <div className="gc-page">
+        <div className="gc-head">
+          {/* The wordmark, with the amber full stop the brand mark carries
+              (components/Logo.tsx paints the same amber node). Not the Logo
+              component: that is a 48px chevron with a wordmark beside it at
+              an absolute size, and this is a printed cover whose every
+              dimension is a fraction of the paper. */}
+          <span className="gc-wordmark">
+            Kolabo<span className="gc-stop">.</span>
+          </span>
+          <span className="gc-pill">{t("guideLanding.kicker")}</span>
+        </div>
+        <div className="gc-body">
+          <p className="gc-title">{t(guideKey(page, "title"))}</p>
+          <span className="gc-rule" />
+          <p className="gc-sub">{t(guideKey(page, "body1"))}</p>
+        </div>
+        <div className="gc-foot">
+          <span>{t("guideLanding.coverFrom")}</span>
+          {/* The site, as a reader would type it. A literal because it is the
+              address of this site rather than a sentence to translate, which
+              is how components/Layout.tsx writes the brand in its footer. */}
+          <span>kolaboafrica.com</span>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 /* What the request row records as the page that produced the address. Free
@@ -255,7 +284,7 @@ export default function GuideLanding() {
             Two columns above 860px, one below, and below 860 the cover is
             lifted above the copy by CSS `order` so a reader scrolling a phone
             meets the thing before the ask. The document order is copy first
-            because the cover is decorative: see the empty alt below. */}
+            because the cover is decorative: see the aria-hidden on it. */}
         <div className="gl-hero">
           <div className="gl-copy">
             <span className="gl-kicker gl-reveal gl-r1">{t("guideLanding.kicker")}</span>
@@ -350,22 +379,15 @@ export default function GuideLanding() {
           </div>
 
           {/* THE COVER, PRESENTED AS A BOOK. The tilt, the spine, the shadow
-              and the glow behind it are all in theme.css, so the only thing
-              that crosses the network is one WebP of 17 to 27 KB.
-
-              ALT IS EMPTY ON PURPOSE. The cover is the guide's title page, so
-              everything legible on it is the h1 two elements away. A screen
-              reader announcing the title again, through an image, would read
-              as a duplicate and tell nobody anything. The decorative wrapper
-              carries the presentation; the image carries the artwork. */}
+              and the glow behind it are all in theme.css, and so is the cover
+              itself now, so nothing at all crosses the network for this. It
+              holds its own box before a single byte of CSS-painted artwork
+              exists: the aspect ratio is on the element, where the intrinsic
+              width and height of an <img> used to be, so the hero cannot
+              shove itself down the screen late and mis-aim a tap. */}
           <div className="gl-art gl-reveal gl-r2">
             <div className="gl-book">
-              <img
-                src={guideCoverSrc(page, language)}
-                width={COVER_W}
-                height={COVER_H}
-                alt=""
-              />
+              <GuideCover page={page} />
             </div>
           </div>
         </div>

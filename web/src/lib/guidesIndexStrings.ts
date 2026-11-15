@@ -52,6 +52,13 @@ import i18n from "../i18n";
 
 const fr = {
   title: "Guides gratuits",
+  /* The line at the foot of each card. It is the card's affordance, so it has
+     to be a verb, and it has to be the verb the next page actually offers:
+     clicking does not open a PDF, it opens a page with one field on it that
+     sends you one. "Ouvrir le guide" would be a small lie told three times.
+     Not "Guide gratuit" either, which this page has already said in its own
+     title and again in the line under it. */
+  cta: "Recevoir ce guide",
   /* What the page is, in one line, and it has to carry the three facts
      somebody wants before clicking: how many, what format, and what happens
      on the page they are about to open. */
@@ -64,6 +71,7 @@ const fr = {
 
 const en = {
   title: "Free guides",
+  cta: "Get this guide",
   sub: "Three free guides, each one PDF file that reads on a phone. Open the one that applies to you, leave your email address, and the link is sent to you.",
 
   tiktokBrands: "Which TikTok brand tools work in Benin, Togo, Cote d'Ivoire and Senegal, which ones do not, and how to price and brief a creator there.",

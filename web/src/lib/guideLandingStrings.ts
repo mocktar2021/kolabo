@@ -51,6 +51,22 @@
    the page says which edition is about to be sent and where the switch is,
    because the only way to change it is the FR/EN control in the header.
 
+   THE BULLETS ARE THE EBOOK'S OWN CONTENTS LIST, NOT A COPYWRITER'S. Each
+   guide ships with a "what you will learn" list in its source front matter
+   (ebooks/kol174, kol175, kol176), and the five bullets per guide below are
+   five of those entries, shortened to fit a line and nothing more. That is a
+   rule rather than a preference: a landing page promising something the PDF
+   does not deliver is the one marketing lie a reader finds out about, and
+   they find out after spending the address. Shortening may drop a clause; it
+   may not add a claim. Five rather than all seven or ten because the list is
+   read standing up on a phone, and the sixth bullet is the one nobody reads.
+
+   FIVE PER GUIDE, ALWAYS, which is what lets pages/GuideLanding.tsx render
+   them from a fixed list of keys instead of counting. A guide with four good
+   bullets and one weak one should have the weak one rewritten from its own
+   contents list, not dropped: a page with four and a page with five side by
+   side on /guides look like one of them is unfinished.
+
    NO EM DASH AND NO EN DASH, like every other bundle: punctuation.test.ts
    walks web/src and reads the string literals.
 
@@ -62,7 +78,13 @@ import i18n from "../i18n";
 
 const fr = {
   /* The form, and the words around it. Shared by all three landing pages:
-     only the title and the two sentences above the form change per guide. */
+     only the title, the two sentences and the five bullets change per guide. */
+  /* The kicker over the title. Two words, because it is read as a label and
+     not as a sentence, and it says the one thing that decides whether the
+     rest of the page gets read at all. The longer version of the same promise
+     is `free` below, under the form, where somebody about to type an address
+     wants the detail. */
+  kicker: "Guide gratuit",
   free: "Guide gratuit. Un fichier PDF, lisible sur téléphone.",
   languageNote: "Vous lisez cette page en français, et c'est la version française du guide qui vous sera envoyée. Pour l'anglais, choisissez EN en haut de la page.",
   emailLabel: "Votre adresse e-mail",
@@ -81,19 +103,40 @@ const fr = {
   tiktokBrands: {
     title: "TikTok pour les marques en Afrique de l'Ouest",
     body1: "Comment une marque travaille sur TikTok dans la région : ce qui s'y regarde, ce qu'un créateur local sait produire, et ce qu'il faut préparer avant de lancer.",
-    body2: "Écrit pour une marque qui n'a jamais commandé de contenu TikTok et qui veut savoir quoi demander, et à qui."
+    body2: "Écrit pour une marque qui n'a jamais commandé de contenu TikTok et qui veut savoir quoi demander, et à qui.",
+    bullets: [
+      "Quels outils TikTok pour les marques fonctionnent dans ces quatre pays, et lesquels non",
+      "Comment rédiger un brief à partir duquel un créateur peut réellement tourner",
+      "Comment fixer un prix juste en FCFA quand aucun barème public n'existe",
+      "Comment reconnaître une audience achetée avec un simple profil public",
+      "Comment fonctionnent le contrat, le séquestre et le versement Mobile Money sur Kolabo"
+    ]
   },
 
   campaignPlaybook: {
     title: "Réussir une campagne d'influence en Afrique de l'Ouest",
     body1: "Le déroulé complet d'une campagne, du brief au paiement : fixer un objectif, choisir les créateurs, écrire noir sur blanc ce qui est attendu, puis vérifier le travail livré.",
-    body2: "Les points où une campagne déraille le plus souvent sont traités un par un : un brief trop vague, un prix négocié à l'oral, un délai que personne n'a écrit."
+    body2: "Les points où une campagne déraille le plus souvent sont traités un par un : un brief trop vague, un prix négocié à l'oral, un délai que personne n'a écrit.",
+    bullets: [
+      "Fixer un objectif que vous pourrez vérifier, au lieu d'un objectif qui fait plaisir",
+      "Écrire un brief qu'un créateur peut chiffrer sans vous rappeler trois fois",
+      "Construire un budget en francs CFA quand aucun barème public n'existe",
+      "Mettre par écrit les sept points à régler avant que quiconque commence",
+      "Mesurer le résultat avec les chiffres dont vous disposez vraiment"
+    ]
   },
 
   creatorProfile: {
     title: "Le profil qu'une marque réserve",
     body1: "Ce qu'une marque regarde vraiment sur un profil de créateur, et comment présenter votre audience, vos contenus et vos tarifs pour être retenu.",
-    body2: "Écrit pour un créateur qui reçoit peu de propositions et qui veut comprendre ce qui manque à son profil."
+    body2: "Écrit pour un créateur qui reçoit peu de propositions et qui veut comprendre ce qui manque à son profil.",
+    bullets: [
+      "Ce qu'une marque voit exactement en ouvrant votre vitrine, et dans quel ordre",
+      "Les trois conditions qui décident si vous apparaissez dans la recherche",
+      "Comment écrire un titre et une bio que les filtres des marques retrouvent",
+      "Comment construire vos trois premières offres, avec le prix plancher qui s'applique",
+      "Ce que connecter un compte Facebook ou TikTok prouve, et ce qu'il ne prouve pas"
+    ]
   },
 
   unsub: {
@@ -117,6 +160,7 @@ const fr = {
 };
 
 const en = {
+  kicker: "Free guide",
   free: "A free guide. One PDF file, and it reads on a phone.",
   languageNote: "You are reading this page in English, so the English edition is the one you will be sent. For French, choose FR at the top of the page.",
   emailLabel: "Your email address",
@@ -130,19 +174,40 @@ const en = {
   tiktokBrands: {
     title: "TikTok for Brands in West Africa",
     body1: "How a brand works on TikTok in this region: what gets watched, what a local creator can actually produce, and what to prepare before launching.",
-    body2: "Written for a brand that has never commissioned TikTok content and wants to know what to ask for, and who to ask."
+    body2: "Written for a brand that has never commissioned TikTok content and wants to know what to ask for, and who to ask.",
+    bullets: [
+      "Which TikTok brand tools work in these four countries, and which do not",
+      "How to write a brief a creator can actually shoot from",
+      "How to arrive at a fair price in XOF when no public rate card exists",
+      "How to spot a bought audience from a public profile alone",
+      "How a contract, an escrow and a Mobile Money payout work on Kolabo"
+    ]
   },
 
   campaignPlaybook: {
     title: "How to Run an Outstanding Influencer Campaign",
     body1: "A campaign from brief to payment: setting one objective, choosing the creators, writing down exactly what is expected, then checking the work that comes back.",
-    body2: "It takes the places a campaign usually comes apart one at a time: a vague brief, a price agreed out loud, a deadline nobody wrote down."
+    body2: "It takes the places a campaign usually comes apart one at a time: a vague brief, a price agreed out loud, a deadline nobody wrote down.",
+    bullets: [
+      "How to set one objective you can actually check, instead of three you cannot",
+      "How to write a brief a creator can price without ringing you back",
+      "How to build a budget in CFA francs when no public rate card exists",
+      "The seven things to agree in writing before anyone starts work",
+      "How to tell afterwards whether it worked, from numbers you already have"
+    ]
   },
 
   creatorProfile: {
     title: "The Profile a Brand Will Book",
     body1: "What a brand really looks at on a creator profile, and how to present your audience, your work and your rates so that you get booked.",
-    body2: "Written for a creator who gets few offers and wants to understand what their profile is missing."
+    body2: "Written for a creator who gets few offers and wants to understand what their profile is missing.",
+    bullets: [
+      "Exactly what a brand sees when it opens your storefront, and in what order",
+      "The three things that decide whether you appear in search at all",
+      "How to write a headline and a bio a brand's filters can actually find",
+      "How to build your first three packages, with the price floor that applies",
+      "What connecting a Facebook or TikTok account proves, and what it does not"
+    ]
   },
 
   unsub: {

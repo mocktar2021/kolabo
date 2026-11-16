@@ -61,12 +61,17 @@ INK = "#151824"
 OFFWHITE = "#fbfaf8"
 EASE = "cubic-bezier(.22,.9,.3,1)"
 
-NNBSP = " "   # narrow no-break space: French spacing before % and :
-# Written as an escape and not as the character itself, deliberately. The
-# sibling script campaign-video/build.py carried a literal U+00A0 that was
-# silently flattened to a plain space in transit, leaving the file one byte
-# short; it was caught by comparing blob hashes, not by reading the diff.
-# An escape is plain ASCII and cannot be flattened.
+# Narrow no-break space: French spacing before % and :
+#
+# Built from its code point, the same way DASHES is further down, and for a
+# sharper version of the same reason. campaign-video/build.py carried a literal
+# U+00A0 that was silently flattened to a plain space in transit, leaving the
+# file one byte short. The obvious fix, a backslash-u escape in a string,
+# does not survive either: this file reaches the repository as JSON, and a JSON
+# parser reads that escape and hands back the character, so the literal comes
+# straight back. chr() has no escape in it for anything to interpret, which is
+# what makes it the form that actually travels.
+NNBSP = chr(0x202F)
 
 
 def A(name, dur_ms, delay_s, ease=EASE):

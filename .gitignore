@@ -78,3 +78,7 @@ deploy/docker-compose.local.yml
 # the import glob in deploy/Caddyfile always matches at least one file.
 deploy/caddy-extra/*.caddy
 !deploy/caddy-extra/00-placeholder.caddy
+
+# Marketing voiceover takes: binary, regenerated or recorded, not source.
+web/marketing/voiceover/fr/
+web/marketing/voiceover/shorts/

@@ -27,6 +27,13 @@ class RegisterRequest(BaseModel):
     number collected at signup is a number nothing verifies, on a form whose
     only job is to get somebody into the product; the settings screen asks for
     one later, when there is a reason to.
+
+    THE COUNTRY IS REQUIRED AND HAS NO DEFAULT, here or on any client. It is
+    the market the account sells in, it is the only country discovery searches
+    on, and until AccountPatch learned to carry it there was no way to correct
+    it afterwards. A client that pre-selected one on the user's behalf was
+    quietly answering a question only they can answer; see
+    app.modules.auth.market for what that cost.
     """
 
     email: str
@@ -194,6 +201,12 @@ class MeOut(BaseModel):
     # here is looking at an account that predates the change, not at a bug.
     email: str | None = None
     role: str
+    # THE MARKET THIS ACCOUNT SELLS IN, which is more than a display value and
+    # is the reason a settings screen has to show it. It is the only country
+    # discovery filters on, so it decides whether a brand searching Senegal
+    # finds this creator at all, and the creator's own city on their profile
+    # has no bearing on that. See app.modules.auth.market, and note that
+    # AccountPatch below can now change it.
     country_code: str
     is_verified: bool
     # WHETHER THIS ACCOUNT MAY REACH THE ADMIN SURFACE, and the reason it is
@@ -262,12 +275,20 @@ class MeOut(BaseModel):
 
 
 class AccountPatch(BaseModel):
-    """A change to the account itself: the login email, the phone, the password.
+    """A change to the account itself: the email, the phone, the password, the market.
 
-    BOTH COLUMNS STAY WRITABLE HERE even though only one of them is now an
-    identity. The email because it is the identity, and the phone because it
+    BOTH CONTACT COLUMNS STAY WRITABLE HERE even though only one of them is now
+    an identity. The email because it is the identity, and the phone because it
     is the contact detail registration stopped collecting, which means this
     patch is the ONLY way an account ever acquires one.
+
+    AND SO IS THE COUNTRY, WHICH NOTHING COULD CHANGE AT ALL until it was added
+    here. users.country_code is the market an account sells in and the only
+    country discovery searches on, and a creator who arrived in the wrong one
+    had no way back: not through this patch, not through the profile, not
+    anywhere. This is now the only route that column has. The rules it is
+    subject to, and why this product has three separate country fields that
+    are each right about a different question, are in app.modules.auth.market.
 
     PROOF OF OWNERSHIP IS REQUIRED, in one of its two forms, and the form is
     what is optional rather than the proof. Every one of these changes
@@ -311,6 +332,19 @@ class AccountPatch(BaseModel):
     # would answer a mistyped address with an untranslated 422 instead of the
     # sentence auth_email_invalid exists to say.
     email: str | None = None
+    # THE MARKET: where this account sells. NOT the creator's city, which is
+    # free text inside InfluencerProfile.location and has no bearing on
+    # search, and NOT the country a party contracts from, which
+    # profiles/party_details.py deliberately does not check against
+    # COUNTRY_CONFIG at all. app.modules.auth.market holds the difference
+    # between the three, and validates this one against get_enabled_countries
+    # exactly as registration validates it.
+    #
+    # The same two character bound RegisterRequest puts on it, and for the
+    # same reason: a shape check here is not the rule, it only stops a twenty
+    # character string reaching the rule and coming back as an untranslated
+    # 422 instead of a sentence.
+    country_code: str | None = Field(default=None, min_length=2, max_length=2)
     # Same floor as registration, on purpose. See MIN_PASSWORD_LENGTH.
     new_password: str | None = Field(
         default=None, min_length=MIN_PASSWORD_LENGTH, max_length=MAX_PASSWORD_LENGTH

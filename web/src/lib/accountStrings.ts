@@ -27,7 +27,13 @@
    destination. A creator who believed the old copy saved no payout method, so
    their first release landed in awaiting_method and the money sat there. The
    guide said the opposite in three places. Copy that tells somebody there is
-   nothing to do is the one kind of stale sentence that costs them money. */
+   nothing to do is the one kind of stale sentence that costs them money.
+
+   nav.account is deep-merged into the nav group i18n.ts owns.
+   addResourceBundle is called with deep=true and overwrite=true and main.tsx
+   imports this file after "./i18n", so the key joins the existing menu rather
+   than replacing it. One key is not a group, and giving the account link its
+   own namespace would put it somewhere nobody would look for a nav label. */
 import i18n from "../i18n";
 
 const fr = {

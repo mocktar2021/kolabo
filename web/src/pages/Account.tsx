@@ -8,6 +8,7 @@ import { BlockedAccounts } from "../components/BlockedAccounts";
 import { api } from "../lib/api";
 import { errorText } from "../lib/errorMessages";
 import { useAuth } from "../lib/auth";
+import { COUNTRIES } from "../lib/countries";
 import { googleConfigured } from "../lib/googleSignIn";
 
 /* Mirrors MIN_PASSWORD_LENGTH in backend/app/modules/auth/schemas.py. Checked
@@ -343,6 +344,109 @@ function PhoneForm({ me, onChanged }: { me: AccountOut; onChanged: (next: Accoun
   );
 }
 
+/* THE MARKET THIS ACCOUNT SELLS IN, which until now nothing could change.
+
+   users.country_code is the only country discovery filters on, and there was
+   no route to it: not this screen, not the profile, not anywhere. A creator
+   who arrived in the wrong market was in the wrong market permanently. The
+   register form opened on "BJ", so that was anybody who never touched the
+   picker. backend/app/modules/auth/market.py has the whole account.
+
+   THIS IS NOT THE CITY ON THE PROFILE, and the copy has to say so, because
+   two fields drawn under the word "Country" is what made the bug invisible.
+   The profile's picker writes InfluencerProfile.location, a free-text
+   "City, CC" string that no search reads. This one is what a brand's country
+   filter means. Somebody who corrects the first and not the second is still
+   missing from the results they expected to be in.
+
+   A SINGLE SELECT RATHER THAN THE CURRENT/NEW PAIR the email and phone forms
+   use. Those pair a read-only box with an input because an address and a
+   number are typed, so showing the old one is the only way to know what you
+   are replacing. A droplist already shows the current value as its selection;
+   a second box beside it saying the same word would be furniture.
+
+   PROOF, FOR THE REASON THE PHONE NEEDS IT RATHER THAN THE REASON THE EMAIL
+   DOES. Nobody signs in with this and no code is sent to it, so a stolen
+   session cannot take the account with it. What it can do is move where a
+   creator is found, and, for a creator with no payout method saved, where
+   their money would route. Neither is something a device left open should
+   rewrite quietly. */
+function CountryForm({ me, onChanged }: { me: AccountOut; onChanged: (next: AccountOut) => void }) {
+  const { t } = useTranslation();
+  const { token } = useAuth();
+  const [country, setCountry] = useState(me.country_code);
+  const [proof, setProof] = useState<Proof | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [done, setDone] = useState(false);
+
+  const changed = country !== "" && country !== me.country_code;
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    if (!changed || !proof) return;
+    setBusy(true);
+    setError(null);
+    setDone(false);
+    try {
+      // The response is the account as it now stands, like the two forms
+      // above: the select re-renders from me.country_code, so taking the
+      // answer is what keeps the control and the server in step without a
+      // refetch.
+      const updated = await api<AccountOut>("/auth/me", {
+        method: "PATCH",
+        token,
+        body: { ...patchProof(proof), country_code: country }
+      });
+      onChanged(updated);
+      setProof(null);
+      setDone(true);
+    } catch (err) {
+      /* auth_country_unavailable for a market that is not open, which is the
+         same code registration raises for the same rule, so errorMessages.ts
+         already has the sentence in both languages. Nothing new is written
+         here. The select only offers open markets, so reaching it means a
+         market closed while this page was sitting open, which is exactly the
+         case the server has to answer rather than the client. */
+      setError(errorText(err, t));
+      // Left as the creator chose it rather than snapped back to the stored
+      // value. They are being told why it was refused; resetting the control
+      // under that sentence would make the sentence look like it was about
+      // something else.
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="card" style={{ marginTop: 16 }}>
+      <h3 style={{ marginTop: 0 }}>{t("account.countryTitle")}</h3>
+      <p className="muted" style={{ fontSize: 13.5, marginTop: -4 }}>{t("account.countryWhy")}</p>
+      {error && <div className="alert alert-error">{error}</div>}
+      {done && <div className="alert alert-success">{t("account.countrySaved")}</div>}
+      <form onSubmit={submit}>
+        <div className="field">
+          <label className="label" htmlFor="acc-country">{t("auth.country")}</label>
+          <select id="acc-country" className="select" value={country}
+            onChange={(e) => setCountry(e.target.value)}>
+            {/* NO EMPTY OPTION, unlike the register form. An account always
+                has a country, so there is no unanswered state to represent
+                here, and offering one would be offering to unset it. */}
+            {COUNTRIES.map((c) => (
+              <option key={c.code} value={c.code}>{c.name}</option>
+            ))}
+          </select>
+        </div>
+        <ProofField id="acc-country-password" me={me} passwordLabel={t("account.passwordCurrent")}
+          value={proof} onChange={setProof} />
+        <button className="btn btn-primary" type="submit" disabled={busy || !changed || !proof}>
+          {busy ? t("auth.working") : t("account.countrySave")}
+        </button>
+      </form>
+    </div>
+  );
+}
+
 /* Changing the password, from the inside. Proof is required for the same
    reason it is on the two forms above and for a second one: this is the change
    a stolen session would make first.
@@ -630,6 +734,11 @@ export default function AccountPage() {
             <>
               <EmailForm me={me} onChanged={setMe} />
               <PhoneForm me={me} onChanged={setMe} />
+              {/* After the two contact details and before the password. It is
+                  a fact about the account rather than a credential, and the
+                  password form below is the one a stolen session would reach
+                  for first, so it stays nearest the bottom of the group. */}
+              <CountryForm me={me} onChanged={setMe} />
               <PasswordForm me={me} />
               {/* Last on the tab, under the two credentials it is about. It is
                   a statement rather than a control, so it must not sit above

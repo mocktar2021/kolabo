@@ -193,7 +193,11 @@ function PasswordReset({ onDone, onCancel }: { onDone: () => void; onCancel: () 
    THE ROLE AND THE COUNTRY ARE THE REGISTER FORM'S, deliberately: ROLES comes
    from lib/auth and COUNTRIES from lib/countries, which are the same two lists
    Register.tsx draws from. A second set would be a second place for a market
-   to open in and a role to be added. */
+   to open in and a role to be added.
+
+   AND THIS PANEL IS THE ONLY WAY A BRAND-NEW ACCOUNT IS CREATED WITHOUT THE
+   REGISTER FORM, which is why the country default mattered here as much as it
+   did there. See the comment on the field below. */
 function GoogleQuestions({
   busy,
   error,
@@ -207,7 +211,17 @@ function GoogleQuestions({
 }) {
   const { t } = useTranslation();
   const [role, setRole] = useState<Role>("influencer");
-  const [country, setCountry] = useState("BJ");
+  /* EMPTY, AND THIS USED TO BE "BJ", exactly as it was on the register form.
+
+     users.country_code is THE MARKET and the only country discovery filters
+     on (backend/app/modules/auth/market.py). A default here filed somebody in
+     Benin on a screen whose whole purpose is to ask them two questions they
+     have not been asked, which is the one place a default is least defensible.
+
+     The role above keeps its default because the segment control SHOWS the
+     selection. A collapsed droplist shows one option and hides that it was
+     ever a question. */
+  const [country, setCountry] = useState("");
 
   const roleLabel: Record<Role, { t: string; d: string }> = {
     influencer: { t: t("auth.roleInfluencer"), d: t("auth.roleInfluencerD") },
@@ -242,12 +256,18 @@ function GoogleQuestions({
         <label className="label" htmlFor="google-country">{t("auth.country")}</label>
         <select id="google-country" className="select" value={country}
           onChange={(e) => setCountry(e.target.value)}>
+          {/* The field's own label as the empty option, which is what
+              ProfileSetup and Onboarding already do for their location
+              pickers, so this needs no new string in either language. There is
+              no `required` to lean on here because this panel is not a form:
+              the button below carries the guard instead. */}
+          <option value="">{t("auth.country")}</option>
           {COUNTRIES.map((c) => (
             <option key={c.code} value={c.code}>{c.name}</option>
           ))}
         </select>
       </div>
-      <button className="btn btn-primary btn-block" type="button" disabled={busy}
+      <button className="btn btn-primary btn-block" type="button" disabled={busy || !country}
         onClick={() => onSubmit(role, country)}>
         {busy ? t("auth.working") : t("auth.googleAskSubmit")}
       </button>

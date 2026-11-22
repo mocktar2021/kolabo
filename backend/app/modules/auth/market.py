@@ -45,37 +45,32 @@ something that was never exposed. A creator with NO method does fall back to
 this column, and moving it is then the correct outcome rather than a hazard:
 it is where they have just told us they are.
 
-THE CURRENCY IS GUARDED, AND TODAY THE GUARD CANNOT FIRE. All four open
-markets are XOF, so a move between any two of them cannot change what a
-package is priced in. It is here for the day Ghana, Cameroon or Nigeria opens,
-when it would: Package.currency is a stored string on every package a creator
-sells, nothing in the product rewrites it, and an account sitting in a GHS
-market behind a shelf of XOF prices is a storefront whose numbers mean
-nothing to the brand reading them. The creator is asked to reprice first
-instead of being moved into that state quietly. There is a test for it rather
-than a hope, because a rule that has never run in production is a rule nobody
-has seen work.
+THERE IS NO CURRENCY GUARD HERE EITHER, AND THAT ONE IS A DEBT RATHER THAN A
+DECISION. READ THIS BEFORE OPENING A NON-XOF MARKET.
+
+All four open markets are XOF, so no move this function can make today changes
+what a package is priced in, and a rule that cannot fire is a rule nobody has
+seen work. The day GH, CM or NG opens, it can fire, and it has teeth:
+Package.currency is a stored string on every package a creator sells, nothing
+in the product rewrites it, and an account sitting in a GHS market behind a
+shelf of XOF prices is a storefront whose numbers mean nothing to the brand
+reading them. Opening a market is already a deliberate change in four places
+(see core/country_config.py, which lists them); this is the fifth, and it
+belongs in that commit rather than in this one:
+
+    refuse a move whose new currency differs from any currency this creator
+    already has a package priced in, active or not, and tell them to reprice
+    first. It needs a new error code, which means a French and an English
+    sentence in BOTH web/src/lib/errorMessages.ts and
+    mobile/src/lib/errorMessages.ts, because the two errorMessages tests read
+    this file and will fail without them.
 """
 from fastapi import status
 from sqlalchemy.orm import Session
 
-from app.core.country_config import get_country_config, get_enabled_countries
+from app.core.country_config import get_enabled_countries
 from app.core.errors import AppError
 from app.modules.auth.models import User
-from app.modules.profiles.models import Package
-
-
-def _package_currencies(db: Session, user_id: str) -> set[str]:
-    """Every currency this account has a package priced in.
-
-    ALL packages, not only the active ones. An inactive package is one the
-    creator switched off, not one they threw away, and switching it back on is
-    a single tap: a price that would be wrong the moment they did is wrong
-    now. Reading only the active ones would let somebody move markets and then
-    reactivate a shelf of prices in a currency nobody there pays in.
-    """
-    rows = db.query(Package.currency).filter(Package.user_id == user_id).distinct().all()
-    return {currency for (currency,) in rows if currency}
 
 
 def apply_country_change(db: Session, user: User, raw: str) -> None:
@@ -92,8 +87,13 @@ def apply_country_change(db: Session, user: User, raw: str) -> None:
 
     A NO-OP IS NOT AN ERROR. A client that posts the whole settings form every
     time, and so sends the country the account already has, is not making a
-    mistake and must not be told it is. That check sits before the currency
-    read as well as before the write, so an unchanged country costs no query.
+    mistake and must not be told it is.
+
+    Takes the session although it does not currently use it. That is for the
+    currency rule the module docstring describes, which needs to read this
+    creator's packages: a signature change on the day a market opens would
+    mean editing update_me as well, which is exactly the kind of extra step
+    that gets skipped.
     """
     country = raw.strip().upper()
 
@@ -106,25 +106,20 @@ def apply_country_change(db: Session, user: User, raw: str) -> None:
     if country not in get_enabled_countries():
         raise AppError(
             status.HTTP_400_BAD_REQUEST,
-            code="auth_country_not_open",
-            detail="Kolabo is not open in that country yet. Choose a country from the list.",
+            # THE SAME CODE REGISTRATION RAISES for the same rule, and that is
+            # this codebase's convention rather than a shortcut:
+            # errorMessages.ts says a code names the RULE and not the module,
+            # and lists the codes whose prefixes came off when a rule turned
+            # out to be enforced in two places. auth.service.register refuses
+            # GH, CM, NG and an unknown code with this one. A second code
+            # would be a second sentence in two languages saying the same
+            # thing, in two catalogues: four things to keep in step where
+            # there were two.
+            code="auth_country_unavailable",
+            detail="Country is not available yet",
         )
 
     if country == user.country_code:
         return
-
-    currency = get_country_config(country)["currency"]
-    priced_in = _package_currencies(db, user.id)
-    wrong = sorted(priced_in - {currency})
-    if wrong:
-        raise AppError(
-            status.HTTP_409_CONFLICT,
-            code="auth_country_currency_mismatch",
-            detail=(
-                f"Your packages are priced in {', '.join(wrong)} and that country pays in "
-                f"{currency}. Change your package prices first, then change your country."
-            ),
-            values={"currency": currency, "package_currency": ", ".join(wrong)},
-        )
 
     user.country_code = country

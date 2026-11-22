@@ -11,19 +11,15 @@ Tested against account.update_me rather than through the router, like
 test_me_is_admin beside it: the rule lives in the service and nothing about
 HTTP changes which refusals it makes.
 
-THE CURRENCY GUARD IS TESTED WITH GHANA SWITCHED ON, because it cannot fire
-otherwise: all four open markets are XOF, so no move between any two of them
-changes a package's currency. Opening GH for the length of one test is the
-only honest way to exercise a rule that is dormant until a market with
-another currency opens, and a rule that has never been seen to work is a rule
-nobody should trust on the day it finally runs.
+THERE IS NO CURRENCY TEST HERE because there is no currency rule yet, and the
+module docstring says what the day a non-XOF market opens has to add. The last
+test in this file pins the one guard people keep wanting to add and should not.
 """
 import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
-from app.core import country_config
 from app.core.db import Base
 from app.core.errors import AppError
 from app.core.security import hash_password
@@ -133,11 +129,16 @@ def test_sending_the_country_the_account_already_has_is_not_an_error(db):
 def test_a_closed_market_is_refused(db):
     """Ghana is in COUNTRY_CONFIG with enabled: False, because
     default_language needs it for a party contracting from there. It is not a
-    market anybody may move into through the settings screen."""
+    market anybody may move into through the settings screen.
+
+    THE SAME CODE REGISTRATION RAISES, asserted here on purpose. test_auth
+    checks that register refuses GH, CM and NG with auth_country_unavailable;
+    one rule enforced in two places shares one code, so the settings screen
+    cannot drift into saying something different about the same country."""
     user = _creator(db, country="BJ")
     with pytest.raises(AppError) as refused:
         account.update_me(db, user.id, _patch(country_code="GH"))
-    assert refused.value.code == "auth_country_not_open"
+    assert refused.value.code == "auth_country_unavailable"
     db.refresh(user)
     assert user.country_code == "BJ"
 
@@ -146,7 +147,7 @@ def test_a_country_nobody_has_heard_of_is_refused(db):
     user = _creator(db, country="BJ")
     with pytest.raises(AppError) as refused:
         account.update_me(db, user.id, _patch(country_code="ZZ"))
-    assert refused.value.code == "auth_country_not_open"
+    assert refused.value.code == "auth_country_unavailable"
 
 
 def test_a_wrong_password_moves_nothing(db):
@@ -173,55 +174,17 @@ def test_no_proof_at_all_moves_nothing(db):
     assert user.country_code == "BJ"
 
 
-# ------------------------------------------------------- the currency guard
+# -------------------------------------------------- the four open markets
 
 
-@pytest.fixture()
-def ghana_open(monkeypatch):
-    """Ghana, for the length of one test.
+def test_a_creator_can_reach_every_open_market(db):
+    """All four, in turn, with a package on the profile.
 
-    The guard below is unreachable while every open market is XOF, and that
-    is the whole reason it needs a fixture rather than a comment: the day GH
-    opens this becomes a live rule, and it should already have been seen to
-    work. monkeypatch.setitem on the dict rather than on the function,
-    because get_enabled_countries and get_country_config both read
-    COUNTRY_CONFIG at call time.
+    They are all XOF today, which is why there is no currency rule to trip
+    over. The day one of them is not, read the note in
+    app.modules.auth.market: this is the test that would start failing, and it
+    should, rather than a creator's prices quietly ceasing to mean anything.
     """
-    monkeypatch.setitem(country_config.COUNTRY_CONFIG["GH"], "enabled", True)
-    assert "GH" in country_config.get_enabled_countries()
-
-
-def test_a_move_that_would_strand_the_prices_is_refused(db, ghana_open):
-    """XOF packages and a GHS market is a storefront whose numbers mean
-    nothing to the brand reading them. The creator reprices first."""
-    user = _creator(db, country="BJ")
-    _package(db, user.id, currency="XOF")
-    with pytest.raises(AppError) as refused:
-        account.update_me(db, user.id, _patch(country_code="GH"))
-    assert refused.value.code == "auth_country_currency_mismatch"
-    assert refused.value.values["currency"] == "GHS"
-    db.refresh(user)
-    assert user.country_code == "BJ"
-
-
-def test_an_inactive_package_still_counts(db, ghana_open):
-    """A package switched off is one tap from being switched back on, so a
-    price that would be wrong the moment it was is wrong now."""
-    user = _creator(db, country="BJ")
-    _package(db, user.id, currency="XOF", is_active=False)
-    with pytest.raises(AppError) as refused:
-        account.update_me(db, user.id, _patch(country_code="GH"))
-    assert refused.value.code == "auth_country_currency_mismatch"
-
-
-def test_a_creator_with_no_packages_can_move_anywhere_open(db, ghana_open):
-    """Nothing to strand. A business account is this case permanently."""
-    user = _creator(db, country="BJ")
-    assert account.update_me(db, user.id, _patch(country_code="GH"))["country_code"] == "GH"
-
-
-def test_a_move_within_one_currency_is_never_blocked_by_the_guard(db):
-    """The four open markets today. All XOF, so the guard is silent."""
     user = _creator(db, country="BJ")
     _package(db, user.id, currency="XOF")
     for code in ("TG", "CI", "SN", "BJ"):

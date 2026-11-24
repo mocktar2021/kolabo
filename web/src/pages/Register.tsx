@@ -23,7 +23,28 @@ export default function Register() {
   const referralCode = params.get("ref");
 
   const [role, setRole] = useState<Role>(ROLES.includes(initialRole) ? initialRole : "influencer");
-  const [country, setCountry] = useState("BJ");
+  /* EMPTY, AND THIS USED TO BE "BJ". That default was the whole of a bug that
+     nobody could see from either side.
+
+     users.country_code is THE MARKET: it is the only country discovery filters
+     on (see backend/app/modules/auth/market.py). A creator who never touched
+     this field was filed in Benin without choosing it. They then set their
+     city on their profile and were shown "Abidjan, CI" back, because
+     InfluencerProfile.location is free text they can edit. A brand filtering
+     by Cote d'Ivoire did not find them, and until this branch there was no
+     code path in the product that could move the market country, so it was
+     permanent.
+
+     The role above keeps its default on purpose: the segment control SHOWS
+     which one is selected, so a person who leaves it alone has seen the
+     answer. A collapsed droplist shows one option and hides the fact that it
+     is a choice at all.
+
+     NO GEOLOCATION GUESS EITHER. An IP lookup would be the same mistake with
+     better manners: it would still be the product answering, and it would be
+     wrong for every creator on a VPN or a roaming SIM, which in these markets
+     is not an edge case. */
+  const [country, setCountry] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -138,7 +159,15 @@ export default function Register() {
               </div>
               <div className="field">
                 <label className="label" htmlFor="country">{t("auth.country")}</label>
-                <select id="country" className="select" value={country} onChange={(e) => setCountry(e.target.value)}>
+                <select id="country" className="select" value={country} required
+                  onChange={(e) => setCountry(e.target.value)}>
+                  {/* THE FIELD'S OWN LABEL AS THE EMPTY OPTION, which is what
+                      ProfileSetup and Onboarding already do for their location
+                      pickers, so this needs no new string in either language.
+                      With `required` beside it the browser refuses the submit
+                      in the reader's own language, which no copy of ours would
+                      match. */}
+                  <option value="">{t("auth.country")}</option>
                   {COUNTRIES.map((c) => (
                     <option key={c.code} value={c.code}>{c.name}</option>
                   ))}
@@ -164,9 +193,19 @@ export default function Register() {
                 and the country this button sends are collected in the fields
                 above it, so a button at the top of the card would sign people
                 up as whatever the defaults happen to say. Both draw nothing at
-                all when VITE_GOOGLE_CLIENT_ID is unset. */}
+                all when VITE_GOOGLE_CLIENT_ID is unset.
+
+                AND THE BUTTON WAITS FOR THE COUNTRY, now that there is no
+                default to fall back on. `required` on the select guards the
+                form submit; nothing guards this path, because it does not go
+                through the form at all. A button that posted country_code: ""
+                would be refused by the backend as an unavailable country,
+                which is a true sentence about the wrong thing: the person did
+                not choose a closed market, they have not chosen yet. The hint
+                below says the button uses the answers above, which is also why
+                it is still drawn while the button is not. */}
             <GoogleDivider />
-            <GoogleSignInButton onCredential={onGoogle} text="signup_with" />
+            {country && <GoogleSignInButton onCredential={onGoogle} text="signup_with" />}
             {googleConfigured() && (
               <div className="hint" style={{ textAlign: "center" }}>{t("auth.googleUsesAbove")}</div>
             )}

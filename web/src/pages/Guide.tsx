@@ -282,6 +282,22 @@ const SECTIONS: readonly GuideSection[] = [
           { kind: "para", key: "countries2" }
         ]
       },
+      /* NEXT TO THE COUNTRIES ENTRY AND NOT FOLDED INTO IT, because they are
+         two questions. That one answers where Kolabo operates, which a
+         visitor asks before signing up; this one answers "mine is wrong",
+         which a creator asks after discovering they are missing from a
+         search. Its own id is the point: support can send somebody straight
+         to it, which is the whole reason this page is a numbered document
+         rather than the accordion on the landing page. */
+      {
+        id: "change-country",
+        titleKey: "countryChangeTitle",
+        blocks: [
+          { kind: "para", key: "countryChange1" },
+          { kind: "para", key: "countryChange2" },
+          { kind: "note", key: "countryChangeNote" }
+        ]
+      },
       {
         id: "payout-timing",
         titleKey: "timelineTitle",

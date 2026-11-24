@@ -4,9 +4,14 @@ import { useTranslation } from "react-i18next";
 import { api, type MeOut } from "../lib/api";
 import { errorText } from "../lib/errorMessages";
 import { useAuth } from "../lib/auth";
+import { COUNTRIES, countryName } from "../lib/countries";
 import { deleteProof, googleConfigured, patchProof, type Proof } from "../lib/googleSignIn";
 /* FOR ITS SIDE EFFECT. See the same import in LoginScreen. */
 import "../lib/googleStrings";
+/* FOR ITS SIDE EFFECT TOO, and this screen is the only module that needs it.
+   The four acct.country* keys live in their own bundle rather than in the
+   60 KB strings.ts. See lib/countryStrings.ts. */
+import "../lib/countryStrings";
 import { GoogleSignInButton } from "../components/GoogleSignInButton";
 /* The way out for a linked account on a build with no Google button. See
    ProofField below for when it is offered, and the component itself for why
@@ -28,6 +33,7 @@ import {
   PrimaryButton,
   Screen,
   SectionTitle,
+  Select,
   Subtitle,
 } from "../components/ui";
 import { family, font, colors, space } from "../theme";
@@ -85,10 +91,10 @@ const NOTIFY_KEYS = [
    on iOS even for an account that really is linked, because Google is not on
    offer there, so this field falls back to the password. For an account created
    through Google that password does not exist, and the field would be a dead
-   end on every form that uses it: the address, the number, the password itself
-   and deleting the account. `canSetPassword` is that case, and it puts one
-   plain button beside the field that leads to a password rather than to
-   nothing. See components/SetPasswordByEmail.tsx.
+   end on every form that uses it: the address, the number, the market, the
+   password itself and deleting the account. `canSetPassword` is that case, and
+   it puts one plain button beside the field that leads to a password rather
+   than to nothing. See components/SetPasswordByEmail.tsx.
 
    IT IS AN ESCAPE BESIDE THE FIELD AND NOT A REPLACEMENT FOR IT, because
    google_linked cannot tell an account created through Google, which has no
@@ -198,24 +204,35 @@ function ProofField({
 }
 
 /* The account itself: the address somebody signs in with, the number they can
-   be reached on, their password, the app's language, and the way out. Web's
-   /account, minus the notification email toggles (there is no GET for their
-   current state yet — flagged in the gap report) and plus the language
-   switch, which web keeps in its nav.
+   be reached on, the market they sell in, their password, the app's language,
+   and the way out. Web's /account, minus the notification email toggles (there
+   is no GET for their current state yet — flagged in the gap report) and plus
+   the language switch, which web keeps in its nav.
 
    THE EMAIL LEADS because it is the identity. The phone under it is a contact
    detail that registration no longer asks for, which makes this screen the
    only place an account ever acquires one; for anybody who signed up after
    the flip it starts empty, and the copy says so rather than rendering a gap.
 
+   THE COUNTRY IS THE THIRD, and it is the one this screen did not have. It is
+   users.country_code, the market, and the only country a brand's search
+   filters on: until the backend change in this pull request it was set once at
+   registration and could never be corrected, so a creator who chose wrong or
+   who moved was simply absent from the results they expected to be in. It sits
+   under the phone and above the password because web puts it there, and
+   because it is a thing about the account rather than a way into it.
+
    Every credential change REQUIRES PROOF OF OWNERSHIP, in one of its two
    forms: the backend's rule, said before the form. A bearer token proves a
-   session exists, not that the holder is the owner. Deleting requires it too,
-   and hard-deletes only an account with no contract or escrow history
-   (otherwise the catalog's auth_account_has_history sentence points at
-   support). See ProofField for which form is offered to whom. */
+   session exists, not that the holder is the owner. The market is held to the
+   same rule, which is not merely consistency: moving an account into another
+   market is how somebody would move a creator out of the searches their
+   clients use. Deleting requires it too, and hard-deletes only an account with
+   no contract or escrow history (otherwise the catalog's
+   auth_account_has_history sentence points at support). See ProofField for
+   which form is offered to whom. */
 export default function AccountScreen(_props: AppScreenProps<"Account">) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { token, logout } = useAuth();
 
   const [me, setMe] = useState<MeOut | null>(null);
@@ -234,6 +251,15 @@ export default function AccountScreen(_props: AppScreenProps<"Account">) {
   const [phoneBusy, setPhoneBusy] = useState(false);
   const [phoneError, setPhoneError] = useState<string | null>(null);
   const [phoneSaved, setPhoneSaved] = useState(false);
+
+  /* Country section: the market, not a contact detail and not a way in.
+     Seeded from /auth/me below rather than started empty, because this field
+     always has a value: registration cannot create an account without one. */
+  const [country, setCountry] = useState("");
+  const [countryProof, setCountryProof] = useState<Proof | null>(null);
+  const [countryBusy, setCountryBusy] = useState(false);
+  const [countryError, setCountryError] = useState<string | null>(null);
+  const [countrySaved, setCountrySaved] = useState(false);
 
   // Password section
   const [pwProof, setPwProof] = useState<Proof | null>(null);
@@ -261,7 +287,12 @@ export default function AccountScreen(_props: AppScreenProps<"Account">) {
   useEffect(() => {
     if (!token) return;
     api<MeOut>("/auth/me", { token })
-      .then(setMe)
+      .then((loaded) => {
+        setMe(loaded);
+        /* The select opens on the market the account is actually in, so the
+           screen answers "which one am I in" before it offers to change it. */
+        setCountry(loaded.country_code);
+      })
       .catch((e) => setLoadError(errorText(e, t)));
   }, [token, t]);
 
@@ -306,6 +337,34 @@ export default function AccountScreen(_props: AppScreenProps<"Account">) {
       setPhoneError(errorText(e, t));
     } finally {
       setPhoneBusy(false);
+    }
+  }
+
+  /* Nothing to do when the choice is the market already on the account. The
+     backend returns early in that case rather than refusing, so this is not a
+     correctness guard: it is to stop somebody spending a password or a Google
+     round trip on a request that changes nothing. */
+  const countryChanged = country !== "" && country !== (me?.country_code ?? "");
+
+  async function saveCountry() {
+    if (!countryChanged || !countryProof) return;
+    setCountryBusy(true);
+    setCountryError(null);
+    setCountrySaved(false);
+    try {
+      const updated = await api<MeOut>("/auth/me", {
+        method: "PATCH",
+        token,
+        body: { ...patchProof(countryProof), country_code: country },
+      });
+      setMe(updated);
+      setCountry(updated.country_code);
+      setCountryProof(null);
+      setCountrySaved(true);
+    } catch (e) {
+      setCountryError(errorText(e, t));
+    } finally {
+      setCountryBusy(false);
     }
   }
 
@@ -436,6 +495,44 @@ export default function AccountScreen(_props: AppScreenProps<"Account">) {
           onPress={() => void savePhone()}
           loading={phoneBusy}
           disabled={!newPhone.trim() || !phoneProof}
+        />
+      </Card>
+
+      {/* THE MARKET, AND THE FIELD THIS SCREEN DID NOT HAVE. No current value
+          is printed above the select the way the two cards above print theirs,
+          because the select IS the current value: it opens on the market the
+          account is in. The two fields above cannot do that, since both can be
+          null and neither is a closed list.
+
+          The label on the select is auth.country, which the register screen
+          already draws, so the copy for this card is four keys rather than
+          five. */}
+      <View style={{ height: space(4) }} />
+      <Card>
+        <SectionTitle>{t("acct.countryTitle")}</SectionTitle>
+        <Hint>{t("acct.countryWhy")}</Hint>
+        <View style={{ height: space(3) }} />
+        {countryError ? <Banner kind="error">{countryError}</Banner> : null}
+        {countrySaved ? <Banner kind="success">{t("acct.countrySaved")}</Banner> : null}
+        <Select
+          label={t("auth.country")}
+          value={country}
+          options={COUNTRIES.map((c) => ({ value: c.code, label: countryName(c, i18n.language) }))}
+          onChange={setCountry}
+        />
+        <ProofField
+          linked={canUseGoogle}
+          canSetPassword={canSetPassword}
+          email={me?.email ?? null}
+          passwordLabel={t("acct.passwordCurrent")}
+          value={countryProof}
+          onChange={setCountryProof}
+        />
+        <PrimaryButton
+          title={countryBusy ? t("common.working") : t("acct.countrySave")}
+          onPress={() => void saveCountry()}
+          loading={countryBusy}
+          disabled={!countryChanged || !countryProof}
         />
       </Card>
 

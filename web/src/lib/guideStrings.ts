@@ -71,6 +71,17 @@
    code it has to change here, and the guide section that carries it is named
    in the test that guards the catalogue.
 
+   THE PROFILE'S COUNTRY IS NOT THE MARKET, and profile2 used to say it was.
+   There are three country fields in this product and only users.country_code
+   is ever searched: discovery filters on it and on nothing else. The profile's
+   own picker composes a free-text "City, CC" into InfluencerProfile.location,
+   which reaches no filter at all, and party_details.country is a third thing
+   again. So a creator who read the old step corrected their city, stayed
+   missing from a brand's country filter, and had nothing on any screen to tell
+   them why. backend/app/modules/auth/market.py sets out all three; profile2
+   now says which one it is, and faq.countryChange answers the question the old
+   step provoked.
+
    NO EM DASH AND NO EN DASH, like every other bundle: punctuation.test.ts
    walks web/src and reads the string literals.
 
@@ -103,7 +114,7 @@ const fr = {
     profileTitle: "Votre profil",
     profileIntro: "Votre profil est votre vitrine. C'est ce qu'une marque lit avant de vous écrire, et c'est sur lui que s'appuient ses filtres de recherche.",
     profile1: "Votre nom public et une courte présentation.",
-    profile2: "Votre pays et votre ville.",
+    profile2: "Votre ville, et le pays qui la situe. Ce pays n'est pas votre marché, et le marché se change dans les réglages de votre compte.",
     profile3: "Vos catégories, par exemple Mode, Beauté, Tech ou Cuisine.",
     profile4: "Votre photo de profil.",
     profile5: "Votre portfolio, c'est à dire les contenus que vous montrez en premier.",
@@ -227,6 +238,11 @@ const fr = {
     countries1: "Kolabo est ouvert au Bénin, au Togo, en Côte d'Ivoire et au Sénégal. D'autres pays s'ajouteront à mesure que les paiements y deviennent possibles.",
     countries2: "Les paiements et les versements passent par Mobile Money, et les réseaux disponibles dépendent du pays.",
 
+    countryChangeTitle: "Mon pays est faux",
+    countryChange1: "Il y a deux pays sur Kolabo et ils ne servent pas à la même chose. Celui de votre compte est votre marché, et c'est le seul que lisent les filtres d'une marque qui cherche un créateur. Celui de votre profil situe votre ville et n'entre dans aucune recherche.",
+    countryChange2: "Pour corriger votre marché, ouvrez les réglages de votre compte, onglet Détails, et changez le pays. Votre mot de passe actuel est demandé, comme pour votre adresse e-mail et votre numéro.",
+    countryChangeNote: "Seuls les pays ouverts sont proposés. Changer de marché ne touche pas votre moyen de versement, qui garde son propre pays et son propre numéro.",
+
     timelineTitle: "Quand suis-je payé",
     timeline1: "Le jour où la marque valide votre livrable, ou au plus tard 4 jours après votre remise si elle ne répond pas. Le versement part ensuite vers le numéro Mobile Money de votre moyen de versement.",
     timeline2: "Si ce moyen de versement est vide, l'argent est à vous mais il attend. Renseignez-le pour que le versement puisse partir.",
@@ -260,7 +276,7 @@ const en = {
     profileTitle: "Your profile",
     profileIntro: "Your profile is your storefront. It is what a brand reads before writing to you, and it is what their search filters work on.",
     profile1: "Your public name and a short introduction.",
-    profile2: "Your country and your city.",
+    profile2: "Your city, and the country that places it. That country is not your market, and the market is changed in your account settings.",
     profile3: "Your categories, for instance Fashion, Beauty, Tech or Food.",
     profile4: "Your profile photo.",
     profile5: "Your portfolio, meaning the work you want seen first.",
@@ -383,6 +399,11 @@ const en = {
     countriesTitle: "Countries and payment methods",
     countries1: "Kolabo is open in Benin, Togo, Cote d'Ivoire and Senegal. Other countries are added as payments become possible there.",
     countries2: "Payments and payouts run on Mobile Money, and the available networks depend on the country.",
+
+    countryChangeTitle: "My country is wrong",
+    countryChange1: "There are two countries on Kolabo and they do different jobs. The one on your account is your market, and it is the only one a brand's filters read when they search for a creator. The one on your profile places your city and reaches no search at all.",
+    countryChange2: "To correct your market, open your account settings, the Details tab, and change the country. Your current password is asked for, the same as for your email address and your number.",
+    countryChangeNote: "Only open countries are offered. Changing your market does not touch your payout method, which keeps its own country and its own number.",
 
     timelineTitle: "When do I get paid",
     timeline1: "The day the brand approves your deliverable, or at the latest 4 days after you submitted it if they do not answer. The payout then goes to the Mobile Money number on your payout method.",

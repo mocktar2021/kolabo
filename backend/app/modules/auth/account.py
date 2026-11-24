@@ -38,7 +38,7 @@ from app.core.config import settings
 from app.core.emails import normalized_email
 from app.core.errors import AppError
 from app.core.security import hash_password, verify_password
-from app.modules.auth import apple, google, otp
+from app.modules.auth import apple, google, market, otp
 from app.modules.auth.models import PasswordResetToken, User, utcnow
 from app.modules.auth.schemas import (
     AccountPatch,
@@ -334,7 +334,7 @@ def get_me(db: Session, user_id: str) -> dict:
 
 
 def update_me(db: Session, user_id: str, payload: AccountPatch) -> dict:
-    """Change the email, the phone, the password — at the price of the password.
+    """Change the email, the phone, the password, the market — at the price of the password.
 
     THE EMAIL IS THE LOGIN IDENTITY, so changing it must cost the password.
     Anyone holding a live bearer token could otherwise point the account at a
@@ -370,7 +370,21 @@ def update_me(db: Session, user_id: str, payload: AccountPatch) -> dict:
     taken, and the unique index would then turn a clear 409 into a 500 on the
     write that found out.
 
-    NOTHING HERE CAN TOUCH is_admin. AccountPatch has four fields and that is
+    THE COUNTRY IS NEW ON THIS PATCH AND IT USED TO BE UNREACHABLE. Nothing in
+    the product could change users.country_code, which is the only country
+    discovery searches on, so a creator who signed up in the wrong market was
+    in the wrong market for good. The web signup form opened on "BJ", so that
+    was not a hypothetical: it was anybody who never touched the picker. The
+    rules the change has to satisfy are in app.modules.auth.market, which also
+    writes down why the three different country fields in this product are
+    three fields and not a mistake.
+
+    It keeps the price for the same reason the phone does, one step removed.
+    Where a creator sells is what a brand filters on and, for a creator with
+    no payout method on file, what their money would route to. A stolen
+    session should not be able to move either quietly.
+
+    NOTHING HERE CAN TOUCH is_admin. AccountPatch has five fields and that is
     not one of them, and pydantic drops unknown keys rather than refusing
     them, so a client posting it gets a 200 and no privilege. The flag comes
     from deployment configuration only — see app.modules.auth.admins, which
@@ -382,11 +396,15 @@ def update_me(db: Session, user_id: str, payload: AccountPatch) -> dict:
     new_phone = data.get("phone")
     new_email = data.get("email")
     new_password = data.get("new_password")
-    if new_phone is None and new_email is None and new_password is None:
+    new_country = data.get("country_code")
+    if new_phone is None and new_email is None and new_password is None and new_country is None:
         raise AppError(
             status.HTTP_400_BAD_REQUEST,
             code="auth_account_nothing_to_change",
-            detail="Send a new phone number, a new email address, a new password, or any combination of them.",
+            detail=(
+                "Send a new phone number, a new email address, a new password, "
+                "a new country, or any combination of them."
+            ),
         )
 
     # Checked before anything is looked up or written, and before the 409 on a
@@ -444,6 +462,14 @@ def update_me(db: Session, user_id: str, payload: AccountPatch) -> dict:
                     detail="That email address is already on another account.",
                 )
             user.email = email
+
+    if new_country is not None:
+        # Every rule, every refusal and the whole argument for them is in
+        # app.modules.auth.market. It is one line here on purpose: the country
+        # has refusal reasons that have nothing to do with the three fields
+        # above it, and inlining them would bury a market rule in a settings
+        # handler, where the next person to open a market would never find it.
+        market.apply_country_change(db, user, new_country)
 
     if new_password is not None:
         user.password_hash = hash_password(new_password)

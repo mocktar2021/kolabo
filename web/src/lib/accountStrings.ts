@@ -65,6 +65,22 @@ const fr = {
   phoneSave: "Enregistrer le numéro",
   phoneSaved: "Numéro mis à jour. C'est celui que nous utiliserons pour vos versements.",
 
+  countryTitle: "Votre pays",
+  /* ONE SENTENCE WITH THREE JOBS: say what this field decides, say what it is
+     not, and say why it asks for a proof. The middle one is the whole reason
+     the copy exists. A creator who changed the city on their profile and was
+     still absent from a brand's search had no way to find out that the two
+     were different fields, because both were labelled Pays.
+
+     NO PROOF VARIANT, unlike emailWhyProof and phoneWhyProof in
+     googleStrings.ts. Those exist because the original sentences named the
+     password specifically, so an account that has never had one needed its
+     own wording. "Une preuve que c'est bien vous" is true for both doors, so
+     one sentence serves, and ProofField decides which door it shows. */
+  countryWhy: "C'est votre marché, le pays sur lequel les marques vous filtrent quand elles cherchent un créateur. Ce n'est pas la ville indiquée sur votre profil, qui n'entre dans aucune recherche. Le modifier demande une preuve que c'est bien vous.",
+  countrySave: "Enregistrer le pays",
+  countrySaved: "Pays mis à jour. C'est désormais celui sur lequel les marques vous trouvent.",
+
   passwordTitle: "Mot de passe",
   passwordCurrent: "Mot de passe actuel",
   passwordNew: "Nouveau mot de passe",
@@ -128,6 +144,11 @@ const en = {
   phoneNew: "New number",
   phoneSave: "Save the number",
   phoneSaved: "Number updated. This is the one we will use for your payouts.",
+
+  countryTitle: "Your country",
+  countryWhy: "This is your market, the country brands filter on when they search for a creator. It is not the city on your profile, which reaches no search at all. Changing it costs proof that it is you.",
+  countrySave: "Save the country",
+  countrySaved: "Country updated. This is the one brands find you in now.",
 
   passwordTitle: "Password",
   passwordCurrent: "Current password",

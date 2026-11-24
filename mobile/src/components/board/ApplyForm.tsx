@@ -5,10 +5,9 @@ import { api } from "../../lib/api";
 import { errorText } from "../../lib/errorMessages";
 import { useAuth } from "../../lib/auth";
 import { NOTE_MAX_LENGTH, type OpenBrief } from "../../lib/boardTypes";
+import { CURRENCIES } from "../../lib/currencies";
 import { Banner, ChoiceGroup, Field, PrimaryButton, type Choice } from "../ui";
 import { space } from "../../theme";
-
-const CURRENCIES = ["XOF", "XAF", "GHS", "NGN"];
 
 /* An application IS a proposal: the same rate, currency, timeline and optional
    note an invited creator sends, landing on the same version chain the brand

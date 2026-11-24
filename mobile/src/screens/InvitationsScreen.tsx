@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { api } from "../lib/api";
 import { errorText } from "../lib/errorMessages";
 import { useAuth } from "../lib/auth";
+import { CURRENCIES } from "../lib/currencies";
 import { formatDate } from "../lib/dates";
 import { licenceTermsFor } from "../lib/licenceTerms";
 import { directOrderOf } from "../lib/orders";
@@ -16,7 +17,6 @@ import { Banner, Field, GhostButton, Hint, PrimaryButton, Screen, Subtitle, Titl
 import { colors, family, font, radius, space } from "../theme";
 import type { AppScreenProps } from "../navigation/types";
 
-const CURRENCIES = ["XOF", "XAF", "GHS", "NGN"];
 const NOTE_MAX_LENGTH = 2000;
 
 /* The campaign states that take no more answers.
@@ -43,7 +43,7 @@ function ProposalForm({ campaignId, onDone }: { campaignId: string; onDone: () =
   const { t } = useTranslation();
   const { token } = useAuth();
   const [rate, setRate] = useState("");
-  const [currency, setCurrency] = useState("XOF");
+  const [currency, setCurrency] = useState(CURRENCIES[0]);
   const [days, setDays] = useState("");
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);

@@ -16,13 +16,18 @@
    settings screen that still calls the number an identifiant is how somebody
    ends up changing the wrong field and locking themselves out.
 
-   AND THE COUNTRY IS THE THIRD FIELD WITH THAT PROBLEM, which is the newest
-   copy in here. It is the market the account sells in and the only country a
-   brand's search filters on, and it is NOT the city on the creator's profile,
-   which is free text and reaches no search at all. Both were drawn under the
-   word Country and nothing said which was which, so a creator corrected the
-   one that changes nothing and stayed missing from the results they expected
-   to be in. countryWhy exists to say that in one sentence.
+   THE PAYMENT PANEL DESCRIBED A PRODUCT THAT NO LONGER EXISTS, and it was the
+   most expensive sentence in this file. It said payout details would "arrive
+   with the payment provider integration" and that there was "nothing on this
+   page to fill in", and it said payouts were triggered manually to the number
+   on the account. All three were true once. Today /settings/payouts is a real
+   route, payouts.set_payout_method validates and stores a country, a network
+   and a number, run_pending_payouts sends and retries without anybody
+   triggering anything, and users.phone is nullable and was never the payout
+   destination. A creator who believed the old copy saved no payout method, so
+   their first release landed in awaiting_method and the money sat there. The
+   guide said the opposite in three places. Copy that tells somebody there is
+   nothing to do is the one kind of stale sentence that costs them money.
 
    nav.account is deep-merged into the nav group i18n.ts owns.
    addResourceBundle is called with deep=true and overwrite=true and main.tsx
@@ -87,12 +92,12 @@ const fr = {
 
   paymentTitle: "Comment vous êtes payé",
   paymentBody: "Les paiements passent par Mobile Money. L'argent d'une commande est bloqué en séquestre à la commande, puis libéré vers vous à la livraison. C'est ce séquestre qui vous protège d'un client qui disparaît, et le client d'une livraison qui n'arrive pas.",
-  /* Why there is no form here. Nothing in this system stores an instrument de
-     paiement, aucun endpoint n'en accepte, et un formulaire qui collecte des
-     coordonnées que personne ne lit est pire que la phrase honnête : il
-     promet un versement automatique qui n'existe pas encore. */
-  paymentPending: "Les coordonnées de versement (opérateur et numéro de retrait) arriveront avec l'intégration du prestataire de paiement. Tant qu'aucun versement ne part d'ici, il n'y a rien à saisir sur cette page.",
-  paymentMeanwhile: "D'ici là, les versements sont déclenchés manuellement vers le numéro de votre compte.",
+  /* NAMES THE SCREEN AND NOT A LINK, because this panel is role-blind by
+     design and /settings/payouts is CreatorOnly. A brand reads this tab too,
+     and sending it to a route it cannot open would be a worse sentence than
+     the one being replaced. The conditional opening is the price of that. */
+  paymentPending: "Si vous êtes créateur, vos coordonnées de versement se renseignent sur l'écran Versements, qui demande votre pays, votre réseau Mobile Money et le numéro qui recevra l'argent.",
+  paymentMeanwhile: "Renseignez-les avant la fin d'un travail. Sans elles, l'argent qui vous est libéré est bien à vous et reste bloqué, faute de destination.",
 
   notifTitle: "Ce que nous vous envoyons",
   notifIntro: "Les événements qui déclenchent une notification aujourd'hui :",
@@ -156,8 +161,8 @@ const en = {
 
   paymentTitle: "How you get paid",
   paymentBody: "Payments run on Mobile Money. An order's money is held in escrow when it is placed and released to you on delivery. That escrow is what protects you from a client who disappears, and the client from a delivery that never arrives.",
-  paymentPending: "Payout details (operator and withdrawal number) arrive with the payment provider integration. While no payout leaves from here, there is nothing on this page to fill in.",
-  paymentMeanwhile: "Until then, payouts are triggered manually to the number on your account.",
+  paymentPending: "If you are a creator, your payout details are filled in on the Payouts screen, which asks for your country, your Mobile Money network and the number that will receive the money.",
+  paymentMeanwhile: "Fill them in before a job ends. Without them, money released to you is genuinely yours and stays put, because there is nowhere to send it.",
 
   notifTitle: "What we send you",
   notifIntro: "The events that trigger a notification today:",

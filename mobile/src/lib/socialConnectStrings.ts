@@ -8,7 +8,7 @@ import i18n from "../i18n";
    SocialsSection imports this module for its side effect. Anything that
    outgrows one section's worth of copy belongs back in strings.ts.
 
-   THREE GROUPS NOW, AND THE THIRD IS READ BY A SECOND SCREEN.
+   FOUR GROUPS NOW, AND THE FOURTH IS THE WAY BACK OUT.
    socialConnect* is the handshake. socialPage* is the question that follows
    it for a creator who administers more than one Facebook Page: the
    connection worked perfectly, and the backend recorded no follower count on
@@ -22,6 +22,11 @@ import i18n from "../i18n";
    stay in this bundle rather than moving to strings.ts because they are the
    same feature as the two groups above, and splitting one feature's copy
    across two files is how half of it ends up translated.
+
+   socialDelete* is the fourth, and it is the sentence that was missing
+   altogether. Web has asked before disconnecting since the feature existed;
+   this screen removed an account on one tap of a red word with nothing in
+   between. The copy sits here for the same reason as the rest of the section.
 
    "pending" AND "verified" KEEP THE KEYS THEY ALREADY HAD, profile.pending
    and profile.verified in strings.ts. Only the two states that had no copy
@@ -39,6 +44,10 @@ import i18n from "../i18n";
    nowhere to land. Writing a second sentence for any of them here would put
    two translations of one refusal in the app with nothing to say which is
    current.
+
+   THAT COVERS THE REFUSED DELETE TOO. The DELETE this section now surfaces
+   answers with backend codes errorText already translates, so the only new
+   copy below is the question asked beforehand.
 
    oauth_page_not_found ARRIVES WITH THE ENDPOINTS, not ahead of them. The
    backend PR that adds the two routes adds that code to both catalogues in
@@ -121,6 +130,20 @@ const fr = {
   /* Le titre de la section sur la page publique, là où une marque lit ces
      chiffres avant de dépenser. */
   socialAudienceTitle: "Audience par plateforme",
+
+  /* LA QUESTION POSÉE AVANT DE DÉCONNECTER, et la raison tient en une phrase :
+     c'est irréversible du côté du créateur. profiles.service
+     delete_social_account supprime le SocialToken avant le compte, donc
+     revenir en arrière veut dire repasser tout l'écran de consentement de la
+     plateforme.
+
+     LA PHRASE NOMME CE QUI EST PERDU plutôt que de demander « êtes-vous
+     sûr ? », que tout le monde valide sans lire. Ce qui part, c'est le compte
+     ET le chiffre confirmé, et le second est le seul argument que ce créateur
+     a devant une marque. */
+  socialDeleteTitle: "Déconnecter {{platform}} ?",
+  socialDeleteConfirm:
+    "Le compte et son nombre d'abonnés confirmé seront retirés de votre profil. Pour revenir en arrière, il faudra reconnecter le compte et repasser par {{platform}}.",
 };
 
 const en = {
@@ -150,6 +173,10 @@ const en = {
   socialFollowersSelf: "The creator's own figure, not checked",
 
   socialAudienceTitle: "Audience by platform",
+
+  socialDeleteTitle: "Disconnect {{platform}}?",
+  socialDeleteConfirm:
+    "The account and its confirmed follower count come off your profile. Getting it back means connecting again and going through {{platform}} a second time.",
 };
 
 i18n.addResourceBundle("fr", "translation", { profile: fr }, true, true);

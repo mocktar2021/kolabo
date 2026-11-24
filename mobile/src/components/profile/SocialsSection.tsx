@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import * as WebBrowser from "expo-web-browser";
 import { api } from "../../lib/api";
@@ -23,9 +23,9 @@ import {
 } from "../ui";
 import { colors, family, font, radius, space } from "../../theme";
 /* Imported for its side effect, the way PackagesSection imports
-   packageStrings: the module registers the profile.socialConnect* and
-   profile.socialPage* keys on i18n, and without this line every one of them
-   renders as its own key. */
+   packageStrings: the module registers the profile.socialConnect*,
+   profile.socialPage* and profile.socialDelete* keys on i18n, and without
+   this line every one of them renders as its own key. */
 import "../../lib/socialConnectStrings";
 
 /* The state chip on one row: four states now, not two.
@@ -109,6 +109,9 @@ function SourceLine({ account }: { account: SocialAccount }) {
    connect time, and needsPageChoice reads exactly that. A creator with none
    gets the sheet's empty sentence rather than an empty sheet.
 
+   DISCONNECTING is the fourth, and it is the one that was quietly broken.
+   See remove() below.
+
    If the manual connect response says it enriched, the parent reloads so the
    auto-filled profile fields show at once. */
 export function SocialsSection({
@@ -142,6 +145,9 @@ export function SocialsSection({
      that was tapped rather than on the whole section. */
   const [loadingPagesFor, setLoadingPagesFor] = useState<string | null>(null);
   const [pageNote, setPageNote] = useState<string | null>(null);
+  /* The account being disconnected, for the same reason loadingPagesFor is a
+     row id and not a boolean: one row is waiting, not the section. */
+  const [removing, setRemoving] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -334,13 +340,68 @@ export function SocialsSection({
     }
   }
 
-  async function remove(id: string) {
+  /* DISCONNECT, WHICH USED TO SWALLOW EVERY FAILURE AND ASK NOTHING.
+
+     THE SWALLOW IS THE BUG THE WEB COPY OF THIS FUNCTION ALREADY CARRIES A
+     COMMENT ABOUT. It was `catch {}` followed by load(), which repaints the
+     same list, so a refused DELETE was indistinguishable from a button that
+     does nothing: no error, no spinner, no change, nothing to tell support.
+     That is precisely how a 500 on disconnecting a connected account lived in
+     production until a creator found it by hand, and web was fixed for it
+     while this copy kept the swallow. The refusal now goes to the same
+     setError every other failure in this component uses.
+
+     AND IT ASKS FIRST. Web has always asked; this removed an account on one
+     tap of a red word. Disconnecting is irreversible from the creator's side,
+     because profiles.service.delete_social_account deletes the stored
+     SocialToken before the account, so undoing it means running the
+     platform's whole consent screen again. What goes with it includes the
+     confirmed follower count, which is the single number a brand reads before
+     it spends.
+
+     Alert rather than the ChoiceSheet in this file: this is a yes or no about
+     one destructive act, which is what the platform dialog is for, and the
+     sheet is already spoken for by the Page picker.
+
+     THE PROMISE RESOLVES ON DISMISS AS WELL AS ON EITHER BUTTON. Android
+     closes this dialog on a tap outside it, and without that branch the await
+     never settles: the row would keep its busy label forever and the account
+     could never be removed or retried.
+
+     onChanged() ON SUCCESS, the way connect() and choosePage() both do.
+     Taking a connected account off a profile changes the follower picture the
+     parent screen renders, and leaving the parent stale is how a creator sees
+     a count for an account that is no longer there. */
+  async function remove(account: SocialAccount) {
+    if (removing !== null) return;
+    const label = PLATFORM_LABELS[account.platform] ?? account.platform;
+    const confirmed = await new Promise<boolean>((resolve) => {
+      Alert.alert(
+        t("profile.socialDeleteTitle", { platform: label }),
+        t("profile.socialDeleteConfirm", { platform: label }),
+        [
+          { text: t("common.cancel"), style: "cancel", onPress: () => resolve(false) },
+          { text: t("profile.remove"), style: "destructive", onPress: () => resolve(true) },
+        ],
+        { cancelable: true, onDismiss: () => resolve(false) }
+      );
+    });
+    if (!confirmed) return;
+
+    setRemoving(account.id);
+    setError(null);
     try {
-      await api(`/profiles/${userId}/social-accounts/${id}`, { method: "DELETE", token });
-    } catch {
-      // ignore; the list reload below reflects the true state
+      await api(`/profiles/${userId}/social-accounts/${account.id}`, {
+        method: "DELETE",
+        token,
+      });
+      await load();
+      await onChanged();
+    } catch (e) {
+      setError(errorText(e, t));
+    } finally {
+      setRemoving(null);
     }
-    void load();
   }
 
   return (
@@ -388,8 +449,16 @@ export function SocialsSection({
               </View>
               <View style={{ flexDirection: "row", alignItems: "center", gap: space(2) }}>
                 <StatusChip status={a.status} />
-                <Text style={styles.remove} onPress={() => remove(a.id)}>
-                  {t("profile.remove")}
+                {/* Dimmed while ANY row is being removed, not just this one,
+                    because remove() refuses a second call while one is in
+                    flight and a control that looks live but does nothing is
+                    the defect this whole change is about. */}
+                <Text
+                  style={[styles.remove, removing !== null ? styles.removeBusy : null]}
+                  onPress={() => void remove(a)}
+                  accessibilityRole="button"
+                >
+                  {removing === a.id ? t("common.working") : t("profile.remove")}
                 </Text>
               </View>
             </View>
@@ -515,6 +584,9 @@ const styles = StyleSheet.create({
   chipMuted: { backgroundColor: colors.surface2, color: colors.muted },
   chipBad: { backgroundColor: "#fbeaea", color: colors.danger },
   remove: { fontSize: font.small, color: colors.danger, fontFamily: family.bodySemi },
+  /* Dimmed rather than hidden: the row must not change height while a delete
+     is in flight, or the list jumps under the finger that tapped it. */
+  removeBusy: { opacity: 0.45 },
   addLabel: { fontSize: font.small, fontFamily: family.bodySemi, color: colors.ink, marginBottom: space(2) },
   tiles: { flexDirection: "row", flexWrap: "wrap", gap: space(2) },
   tile: {

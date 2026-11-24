@@ -43,11 +43,13 @@ function LanguageSwitch({ className }: { className?: string }) {
   );
 }
 
-/* Click-toggled dropdown listing what the product does today. Every entry
-   links to a live route: payments point at the pricing page where the escrow
-   model is explained, and messaging now points at the inbox rather than at
-   campaigns, because conversations finally have a screen of their own.
-   Nothing here advertises a feature that does not exist yet. */
+/* Click-toggled dropdown listing what the product does today, written for a
+   reader who does not have an account yet. The sentence that used to sit here
+   said every entry links to a live route, and that was the mistake: three of
+   them did link to live routes, which resolved, and which then sent that
+   reader to the login form. "Live route" is the wrong test. The test is
+   whether the page can be read without an account, and the note on the table
+   below keeps it. Nothing here advertises a feature that does not exist. */
 function FeaturesMenu() {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -64,12 +66,36 @@ function FeaturesMenu() {
     return () => document.removeEventListener("mousedown", onDocClick);
   }, [open]);
 
+  /* EVERY TARGET HERE HAS TO BE READABLE WITHOUT AN ACCOUNT, and three of
+     them were not. This menu lives in MarketingNav, which renders only while
+     somebody is signed out, so the audience for every link in it is by
+     construction a person who has no account. Campagnes pointed at
+     /campaigns, Contrats at /contracts and Messagerie at /messages: all three
+     are app screens that send a signed-out visitor to the login form. A
+     visitor reading a features menu and landing on a password field has been
+     told the feature does not exist, which is the opposite of what a features
+     menu is for, and it was the first thing a prospect clicked.
+
+     They point at the pages that describe those three features to somebody
+     deciding whether to sign up. /for-brands carries all three: how1 and how2
+     are the brief and the invitations, how3 is the signature, and why4 is the
+     messages and deliverables sitting in one place with their dates.
+
+     THE RIGHT VERSION OF THIS MENU DEEP-LINKS THE WORKFLOW TABS. pages/
+     Landing.tsx renders six of them and they map one to one onto these six
+     items, in this order. That needs Landing to take the selected tab from
+     the URL, so it is a component change rather than a link fix, and the
+     hash-scroll effect that already serves #faq is the pattern for it.
+
+     lib/navLinks.test.ts holds every link in this file against the routes
+     App.tsx declares, and holds this menu against the signed-out allowlist,
+     so the next person to add an item here cannot reintroduce a login wall. */
   const items = [
     { to: "/discover", title: t("featuresMenu.searchT"), desc: t("featuresMenu.searchD") },
-    { to: "/campaigns", title: t("featuresMenu.campaignsT"), desc: t("featuresMenu.campaignsD") },
-    { to: "/contracts", title: t("featuresMenu.contractsT"), desc: t("featuresMenu.contractsD") },
+    { to: "/for-brands", title: t("featuresMenu.campaignsT"), desc: t("featuresMenu.campaignsD") },
+    { to: "/for-brands", title: t("featuresMenu.contractsT"), desc: t("featuresMenu.contractsD") },
     { to: "/pricing", title: t("featuresMenu.paymentsT"), desc: t("featuresMenu.paymentsD") },
-    { to: "/messages", title: t("featuresMenu.messagingT"), desc: t("featuresMenu.messagingD") },
+    { to: "/for-brands", title: t("featuresMenu.messagingT"), desc: t("featuresMenu.messagingD") },
     { to: "/discover", title: t("featuresMenu.reviewsT"), desc: t("featuresMenu.reviewsD") }
   ];
 

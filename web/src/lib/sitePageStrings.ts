@@ -28,6 +28,34 @@
    uses, so the example cannot drift from the rate above it or from what the
    server would actually do.
 
+   THE PILOT SENTENCE WAS HERE, IN TWO PLACES, LONG AFTER IT STOPPED BEING
+   TRUE. where1 and pricingPage.pay2 both said the pilot starts in Benin and
+   Togo with five countries to follow. marketingStrings.ts records faq3a going
+   stale in exactly that way and being rewritten so it could not; this file
+   was written afterwards and reintroduced it. It understated the footprint by
+   half, because Cote d'Ivoire and Senegal are open, and it promised Ghana,
+   Cameroon and Nigeria, which sit outside the gateway's BCEAO licence and are
+   a second gateway rather than a configuration change (docs/
+   PAYMENTS_FEDAPAY.md). Both now carry the wording faq3a and guideStrings use:
+   a country is open when money can move there. Three places, one sentence,
+   and nothing to update when the fourth market changes.
+
+   WHAT THE BRAND PAYS IS NOT WHAT THE BRAND IS CHARGED, and this file said it
+   was. fee1 promised no markup at checkout and fee2 promised the payment
+   provider's fees were ours and not theirs. On 31 October a brand funded a
+   500 XOF escrow and 509 left their Mobile Money wallet: FeexPay adds its
+   collection fee on top of the requested amount and charges it to the payer
+   (KOL-153). spendHonesty.test.ts exists for that sentence and reads
+   spendStrings, guideStrings, paymentStrings and Checkout; it did not read
+   this file, so the claim lived on the two pages a brand reads before
+   deciding. The brand-facing copy now says what the funding screen and the
+   guide already say.
+
+   THE CREATOR SIDE IS DIFFERENT AND IS LEFT ALONE. forCreators.fee3 is about
+   the payout leg, where the gateway fee is recorded on the Payout row as a
+   cost to Kolabo and the creator receives the released amount. Collapsing the
+   two legs into one sentence is what made the brand-facing claim wrong.
+
    WHAT THIS COPY DELIBERATELY DOES NOT SAY. It does not promise that the
    rate in force at signature governs a contract signed before a change. That
    is a sensible commitment and it is not mine to publish: it is a founder
@@ -44,9 +72,14 @@
    section says how many there are, who they are for and what arrives; the
    links say which.
 
-   No em dash and no en dash, like every other bundle. The no-break spaces
-   before French colons and percent signs are written as escapes so they are
-   visible in a diff. */
+   No em dash and no en dash, like every other bundle.
+
+   THE CLAIM ABOUT NO-BREAK SPACES THAT USED TO BE HERE WAS FALSE. It said the
+   spaces before French colons and percent signs are written as escapes so
+   they are visible in a diff. There are none: every one of them in this file
+   is a plain ASCII space, and there are no escapes. guideStrings.ts carries
+   the same correction about itself, for the same reason: a comment describing
+   something that is not there sends the next person looking for it. */
 import i18n from "../i18n";
 
 const frBrands = {
@@ -67,11 +100,11 @@ const frBrands = {
   how4: "Le créateur livre. Vous validez, et le paiement part. Sans réponse de votre part sous 4 jours, le séquestre est libéré automatiquement.",
 
   feeTitle: "Ce que cela vous coûte",
-  fee1: "Rien de plus que le prix convenu avec le créateur. Pas d'abonnement, pas de frais par campagne, pas de majoration à la commande.",
-  fee2: "Kolabo prélève {{pct}} % sur le montant libéré au créateur, et les frais du prestataire de paiement sont à notre charge, pas à la vôtre.",
+  fee1: "Rien de plus que le prix convenu avec le créateur, côté Kolabo. Pas d'abonnement, pas de frais par campagne, et aucune commission ajoutée à votre paiement.",
+  fee2: "Kolabo prélève {{pct}} % sur le montant libéré au créateur, jamais sur ce que vous payez. Votre opérateur Mobile Money ajoute en revanche ses propres frais au moment du paiement : ils lui reviennent et non à Kolabo, donc le total débité de votre portefeuille est un peu plus élevé que le montant du contrat.",
 
   whereTitle: "Où Kolabo fonctionne",
-  where1: "Le pilote démarre au Bénin et au Togo. Côte d'Ivoire, Ghana, Sénégal, Cameroun et Nigeria suivront.",
+  where1: "Kolabo est ouvert au Bénin, au Togo, en Côte d'Ivoire et au Sénégal. D'autres pays s'ajouteront à mesure que les paiements y deviennent possibles.",
   where2: "Les paiements passent par Mobile Money, et les réseaux disponibles dépendent du pays.",
 
   guidesTitle: "Guides gratuits",
@@ -90,18 +123,18 @@ const frCreators = {
   why5: "Les avis que vous recevez restent sur votre profil et servent la collaboration suivante.",
 
   howTitle: "Comment ça marche",
-  how1: "Créez votre profil : votre présentation, vos catégories, votre pays, votre photo et votre portfolio.",
+  how1: "Créez votre profil : votre présentation, vos catégories, votre ville, votre photo et votre portfolio.",
   how2: "Déclarez vos réseaux sociaux, et connectez Facebook si vous en avez un, ce qui lit votre nombre d'abonnés directement depuis le réseau.",
   how3: "Publiez vos offres, avec un titre, un prix et un délai.",
   how4: "Répondez aux demandes et aux briefs ouverts, signez le contrat, livrez, et soyez payé.",
 
   feeTitle: "Ce que cela vous coûte",
   fee1: "Créer un compte, publier un profil et publier vos offres est gratuit. Kolabo ne gagne quelque chose que lorsqu'une collaboration aboutit.",
-  fee2: "La commission est de {{pct}} %, prélevée sur le montant libéré au moment où l'argent vous est versé, jamais avant. Le relevé de vos gains montre le brut, la commission et le net pour chaque ligne.",
-  fee3: "Les frais du prestataire de paiement sont à la charge de Kolabo. Ils ne sont pas déduits de ce que vous recevez.",
+  fee2: "La commission est de {{pct}} %, prélevée sur le montant libéré au moment où l'argent vous est versé, jamais avant. Le relevé de vos gains montre le brut, la commission et le net pour chaque ligne.",
+  fee3: "Les frais du prestataire de versement sont à la charge de Kolabo. Ils ne sont pas déduits de ce que vous recevez.",
 
   payoutTitle: "Comment vous êtes payé",
-  payout1: "Sur votre numéro Mobile Money. Les réseaux proposés dépendent de votre pays : MTN Mobile Money, Moov Money, Celtiis Cash, T-Money, Wave et Orange Money.",
+  payout1: "Sur votre numéro Mobile Money. Les réseaux proposés dépendent de votre pays : MTN Mobile Money, Moov Money, Celtiis Cash, T-Money, Wave et Orange Money.",
   payout2: "Renseignez ce numéro avant la fin du travail. Sans lui, l'argent est à vous mais il attend.",
 
   guidesTitle: "Guide gratuit",
@@ -119,15 +152,15 @@ const frPricing = {
   free4: "Publier un brief et négocier un prix.",
 
   feeTitle: "La commission",
-  fee1: "Kolabo prélève {{pct}} % sur le montant libéré au créateur. Rien n'est ajouté au prix que paie la marque : la marque paie le prix convenu, et la commission sort de la part du créateur.",
-  fee2: "Il n'y a pas d'abonnement, pas de frais de publication et pas de frais par campagne. Les frais du prestataire de paiement sont à la charge de Kolabo.",
+  fee1: "Kolabo prélève {{pct}} % sur le montant libéré au créateur. Rien n'est ajouté au prix que paie la marque : la marque paie le prix convenu, et la commission sort de la part du créateur.",
+  fee2: "Il n'y a pas d'abonnement, pas de frais de publication et pas de frais par campagne. Les frais du prestataire de versement, côté créateur, sont à la charge de Kolabo. L'opérateur Mobile Money, lui, ajoute ses propres frais quand une marque paie, et ces frais reviennent à l'opérateur.",
 
   exampleTitle: "Un exemple",
   exampleAgreed: "Prix convenu avec le créateur",
   examplePaid: "Payé par la marque",
   exampleCommission: "Commission Kolabo",
   exampleNet: "Reçu par le créateur",
-  exampleNote: "Les montants sont arrondis au franc, et le reste de l'arrondi va au créateur.",
+  exampleNote: "Les montants sont arrondis au franc, et le reste de l'arrondi va au créateur. Les frais de l'opérateur Mobile Money ne figurent pas dans ce tableau : ils s'ajoutent au moment du paiement et reviennent à l'opérateur.",
 
   whenTitle: "Quand elle est prélevée",
   when1: "À la libération du séquestre, c'est à dire au moment où l'argent part vers le créateur. Pas à la commande, et pas quand la marque dépose les fonds.",
@@ -136,7 +169,7 @@ const frPricing = {
 
   payTitle: "Moyens de paiement",
   pay1: "Les paiements et les versements passent par Mobile Money. Les réseaux disponibles dépendent du pays, et les paiements en ligne ne sont pas encore ouverts partout.",
-  pay2: "Le pilote démarre au Bénin et au Togo. Côte d'Ivoire, Ghana, Sénégal, Cameroun et Nigeria suivront."
+  pay2: "Kolabo est ouvert au Bénin, au Togo, en Côte d'Ivoire et au Sénégal. D'autres pays s'ajouteront à mesure que les paiements y deviennent possibles."
 };
 
 const enBrands = {
@@ -157,11 +190,11 @@ const enBrands = {
   how4: "The creator delivers. You approve, and the payment goes out. With no answer from you within 4 days the escrow is released automatically.",
 
   feeTitle: "What it costs you",
-  fee1: "Nothing beyond the price you agreed with the creator. No subscription, no per campaign fee, no markup at checkout.",
-  fee2: "Kolabo takes {{pct}}% of the amount released to the creator, and the payment provider's fees are ours to carry, not yours.",
+  fee1: "Nothing beyond the price you agreed with the creator, on the Kolabo side. No subscription, no per campaign fee, and no commission added to your payment.",
+  fee2: "Kolabo takes {{pct}}% of the amount released to the creator, never out of what you pay. Your Mobile Money operator does add its own fee when you pay: it goes to them and not to Kolabo, so the total taken from your wallet is slightly higher than the contract amount.",
 
   whereTitle: "Where Kolabo works",
-  where1: "The pilot starts in Benin and Togo. Cote d'Ivoire, Ghana, Senegal, Cameroon and Nigeria follow.",
+  where1: "Kolabo is open in Benin, Togo, Cote d'Ivoire and Senegal. Other countries are added as payments become possible there.",
   where2: "Payments run on Mobile Money, and the available networks depend on the country.",
 
   guidesTitle: "Free guides",
@@ -180,7 +213,7 @@ const enCreators = {
   why5: "The reviews you earn stay on your profile and work for the next collaboration.",
 
   howTitle: "How it works",
-  how1: "Build your profile: your introduction, your categories, your country, your photo and your portfolio.",
+  how1: "Build your profile: your introduction, your categories, your city, your photo and your portfolio.",
   how2: "Declare your social accounts, and connect Facebook if you have one, which reads your follower count from the network itself.",
   how3: "Publish your packages, each with a title, a price and a delivery time.",
   how4: "Answer requests and open briefs, sign the contract, deliver, and get paid.",
@@ -188,7 +221,7 @@ const enCreators = {
   feeTitle: "What it costs you",
   fee1: "Creating an account, publishing a profile and publishing your packages are free. Kolabo earns something only when a collaboration completes.",
   fee2: "The commission is {{pct}}%, taken from the released amount at the moment the money is paid out to you, never before. Your earnings statement shows gross, commission and net on every line.",
-  fee3: "The payment provider's fees are Kolabo's to carry. They are not deducted from what you receive.",
+  fee3: "The payout provider's fees are Kolabo's to carry. They are not deducted from what you receive.",
 
   payoutTitle: "How you are paid",
   payout1: "To your Mobile Money number. The networks on offer depend on your country: MTN Mobile Money, Moov Money, Celtiis Cash, T-Money, Wave and Orange Money.",
@@ -210,14 +243,14 @@ const enPricing = {
 
   feeTitle: "The commission",
   fee1: "Kolabo takes {{pct}}% of the amount released to the creator. Nothing is added to the price the brand pays: the brand pays the agreed price, and the commission comes out of the creator's share.",
-  fee2: "There is no subscription, no listing fee and no per campaign fee. The payment provider's fees are Kolabo's to carry.",
+  fee2: "There is no subscription, no listing fee and no per campaign fee. The payout provider's fees on the creator's side are Kolabo's to carry. The Mobile Money operator, though, adds its own fee when a brand pays, and that fee goes to the operator.",
 
   exampleTitle: "An example",
   exampleAgreed: "Price agreed with the creator",
   examplePaid: "Paid by the brand",
   exampleCommission: "Kolabo commission",
   exampleNet: "Received by the creator",
-  exampleNote: "Amounts are rounded to the franc, and the rounding remainder goes to the creator.",
+  exampleNote: "Amounts are rounded to the franc, and the rounding remainder goes to the creator. The Mobile Money operator's fee is not in this table: it is added when the brand pays and it goes to the operator.",
 
   whenTitle: "When it is taken",
   when1: "At the release of the escrow, meaning the moment the money goes to the creator. Not at the order, and not when the brand deposits the funds.",
@@ -226,7 +259,7 @@ const enPricing = {
 
   payTitle: "Payment methods",
   pay1: "Payments and payouts run on Mobile Money. The available networks depend on the country, and online payments are not open everywhere yet.",
-  pay2: "The pilot starts in Benin and Togo. Cote d'Ivoire, Ghana, Senegal, Cameroon and Nigeria follow."
+  pay2: "Kolabo is open in Benin, Togo, Cote d'Ivoire and Senegal. Other countries are added as payments become possible there."
 };
 
 i18n.addResourceBundle("fr", "translation", { forBrands: frBrands }, true, true);

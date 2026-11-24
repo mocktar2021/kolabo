@@ -3,6 +3,7 @@ import { StyleSheet, Switch, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { api } from "../../lib/api";
 import { errorText } from "../../lib/errorMessages";
+import { CURRENCIES } from "../../lib/currencies";
 import { SELLABLE_PLATFORMS, deliverableLabel, deliverablesFor } from "../../lib/platforms";
 import { MIN_LIVE_PACKAGES, deactivationHidesProfile, minPrice } from "../../lib/pricing";
 import type { Package, PackageInput, SocialAccount } from "../../lib/profileTypes";
@@ -14,7 +15,6 @@ import { colors, family, font, radius, space } from "../../theme";
    see lib/packageStrings.ts for why the keys live outside strings.ts. */
 import "../../lib/packageStrings";
 
-const CURRENCIES = ["XOF", "XAF", "GHS", "NGN"];
 const UNIT_OPTIONS: Choice[] = [
   { value: "seconds", label: "s" },
   { value: "minutes", label: "min" },
@@ -26,7 +26,7 @@ const emptyForm = {
   deliverable_type: "ugc_video",
   title: "",
   price: "",
-  currency: "XOF",
+  currency: CURRENCIES[0],
   quantity: "1",
   durationValue: "",
   durationUnit: "",

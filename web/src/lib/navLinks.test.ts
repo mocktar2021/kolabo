@@ -58,7 +58,11 @@ function declaredRoutes(): string[] {
 /* Both spellings Layout uses: `to="/x"` written straight into the JSX, and
    `to: "/x"` inside the menu tables that a map renders. Dynamic targets
    (to={it.to}, to={`/u/${id}`}) are not matched on purpose: there is no
-   literal to check, and the tables they read from are. */
+   literal to check, and the tables they read from are.
+
+   RETURNS A SET, which is the detail the first version of the menu test
+   below got wrong. Two entries pointing at the same page are one target
+   here, so the length of this is never a count of the menu. */
 function linkTargets(source: string): string[] {
   const found = new Set<string>();
   const re = /\bto[=:]\s*"([^"]+)"/g;
@@ -108,7 +112,7 @@ describe("the links in the chrome", () => {
     const routes = new Set(declaredRoutes());
     const internal = linkTargets(LAYOUT).filter((t) => t.startsWith("/"));
     // Worth asserting: a regex that quietly matched nothing would make every
-    // other expectation in this file vacuously true.
+    // other expectation in this file vacuously true. 28 today.
     expect(internal.length).toBeGreaterThan(15);
     for (const target of internal) {
       expect(routes.has(pathOf(target)), `${target} is not a declared route`).toBe(true);
@@ -133,11 +137,26 @@ describe("the menu a signed-out visitor reads", () => {
   it("points every item at a page readable without an account", () => {
     const allowed = new Set(PUBLIC_ROUTES);
     const targets = linkTargets(featuresMenuSource()).filter((t) => t.startsWith("/"));
-    expect(targets.length).toBeGreaterThan(3);
+    /* NON-VACUITY ONLY, AND DELIBERATELY NOT A COUNT OF THE MENU. The six
+       items carry three distinct targets, because two point at /discover and
+       three at /for-brands, and linkTargets returns a set.
+
+       The first version of this line asserted more than three, which is the
+       mistake worth leaving written down: the broken menu's six items carried
+       five distinct paths, so that bound was GREEN ON THE BUG AND RED ON THE
+       FIX. A guard that passes before the repair and fails after it is worse
+       than no guard, and this one was written with the real count of three
+       already measured and on screen. The two assertions below are the
+       check; this line only stops the loop being vacuous. */
+    expect(targets.length).toBeGreaterThan(0);
+    /* The three that were actually wrong, named rather than inferred. Without
+       this, widening PUBLIC_ROUTES would be enough to make the loop below
+       pass again, which is the easiest way to "fix" a red test and the one
+       that puts the login wall straight back. */
+    for (const walled of ["/campaigns", "/contracts", "/messages"]) {
+      expect(targets, `${walled} is behind the login form`).not.toContain(walled);
+    }
     for (const target of targets) {
-      // /campaigns, /contracts and /messages are declared routes that resolve
-      // and still fail here, which is the whole point: they send a visitor
-      // with no account to the login form.
       expect(allowed.has(pathOf(target)), `${target} needs an account`).toBe(true);
     }
   });

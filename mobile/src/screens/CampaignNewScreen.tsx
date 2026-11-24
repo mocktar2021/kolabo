@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { api } from "../lib/api";
 import { errorText } from "../lib/errorMessages";
 import { useAuth } from "../lib/auth";
+import { CURRENCIES } from "../lib/currencies";
 import { formatDate, toIsoDay } from "../lib/dates";
 import { PLATFORM_LABELS, deliverableLabel } from "../lib/platforms";
 import { EMPTY_TARGETING, targetingBody, type Campaign, type Deliverable, type Targeting } from "../lib/campaignTypes";
@@ -27,7 +28,6 @@ import {
 import { colors, family, font, radius, space } from "../theme";
 import type { AppScreenProps } from "../navigation/types";
 
-const CURRENCIES = ["XOF", "XAF", "GHS", "NGN"];
 const MAX_DESCRIPTION_LENGTH = 5000;
 
 function StatusChip({ status }: { status: string }) {
@@ -47,7 +47,7 @@ export default function CampaignNewScreen({ navigation }: AppScreenProps<"Campai
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [budget, setBudget] = useState("");
-  const [currency, setCurrency] = useState("XOF");
+  const [currency, setCurrency] = useState(CURRENCIES[0]);
   const [deadline, setDeadline] = useState("");
   const [deliverables, setDeliverables] = useState<Deliverable[]>([emptyDeliverable()]);
   const [targeting, setTargeting] = useState<Targeting>(EMPTY_TARGETING);
@@ -120,7 +120,7 @@ export default function CampaignNewScreen({ navigation }: AppScreenProps<"Campai
     setTitle("");
     setDescription("");
     setBudget("");
-    setCurrency("XOF");
+    setCurrency(CURRENCIES[0]);
     setDeadline("");
     setDeliverables([emptyDeliverable()]);
     setTargeting(EMPTY_TARGETING);

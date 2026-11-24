@@ -39,7 +39,18 @@ export default function RegisterScreen({ navigation, route }: AuthScreenProps<"R
   const [role, setRole] = useState<Role>(
     preset === "business" || preset === "agency" || preset === "influencer" ? preset : "influencer"
   );
-  const [country, setCountry] = useState("BJ");
+  /* EMPTY, AND IT USED TO BE "BJ". A default on this field is not a
+     convenience, it is a guess the product then treats as an answer:
+     users.country_code is the ONLY country discovery.search_influencers
+     filters on, and until the account screen below it existed there was no
+     way to change it. A creator in Dakar who did not open the dropdown was
+     registered as Benin and then invisible to every brand searching Senegal,
+     with nothing on screen saying why.
+
+     Benin is also the most plausible wrong answer rather than the least, since
+     it is where most of the early creators are, so the mistake looked like
+     data instead of looking like a bug. */
+  const [country, setCountry] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -57,9 +68,20 @@ export default function RegisterScreen({ navigation, route }: AuthScreenProps<"R
     };
     return ROLES.map((r) => ({ value: r, label: label[r].t, description: label[r].d }));
   }, [t]);
-  const countryOptions: Choice[] = COUNTRIES.map((c) => ({ value: c.code, label: countryName(c, i18n.language) }));
+  /* The empty entry first, carrying the field's own label, which is the
+     pattern the web select uses and the reason this change adds no string to
+     either bundle. It stays in the list after a choice is made: re-selecting
+     it clears the answer and disables submit again, which is honest, rather
+     than trapping somebody who opened the dropdown by accident. */
+  const countryOptions: Choice[] = [
+    { value: "", label: t("auth.country") },
+    ...COUNTRIES.map((c) => ({ value: c.code, label: countryName(c, i18n.language) })),
+  ];
 
-  const canSubmit = EMAIL_SHAPE.test(email.trim()) && password.length >= 8;
+  /* country is part of this now. On web the select is marked required and the
+     browser enforces it; a React Native form has no such thing, so the gate is
+     the button. */
+  const canSubmit = EMAIL_SHAPE.test(email.trim()) && password.length >= 8 && country !== "";
 
   async function onSubmit() {
     if (!canSubmit) return;
@@ -92,6 +114,12 @@ export default function RegisterScreen({ navigation, route }: AuthScreenProps<"R
      it would mean these two fields had stopped being sent, and a silent
      recovery would hide that.
 
+     THE EARLY RETURN IS NOT BELT AND BRACES. Now that country starts empty,
+     this path is the one that could post country_code: "" and create exactly
+     the account the change above exists to prevent. The button below is
+     disabled while the field is empty, and this guards the case where it is
+     pressed anyway.
+
      NO REFERRAL CODE, and that is not an omission of this change. This form
      has never collected one: web reads it from a ?ref query parameter and the
      phone has no equivalent entry point yet. signInWithGoogle takes one so the
@@ -101,6 +129,7 @@ export default function RegisterScreen({ navigation, route }: AuthScreenProps<"R
      busy is NOT cleared on the success path: login() flips the root navigator
      and this screen unmounts. */
   async function onGoogle(credential: string) {
+    if (!country) return;
     setError(null);
     setBusy(true);
     try {
@@ -139,8 +168,9 @@ export default function RegisterScreen({ navigation, route }: AuthScreenProps<"R
           <ChoiceGroup options={roleOptions} value={role} onChange={(v) => setRole(v as Role)} />
         </View>
 
-        {/* A dropdown, not a chip grid: seven countries as chips ate half the
-            screen and pushed the form below the fold. */}
+        {/* A dropdown, not a chip grid. The markets as chips ate half the
+            screen and pushed the form below the fold, and that was with seven
+            of them; lib/countries.ts holds the four that can be paid. */}
         <Select label={t("auth.country")} value={country} options={countryOptions} onChange={setCountry} />
 
         <Field
@@ -172,9 +202,15 @@ export default function RegisterScreen({ navigation, route }: AuthScreenProps<"R
             country this button sends are collected in the fields above it, so
             a button at the top of the card would sign people up as whatever
             the defaults happen to say. All three of these draw nothing at all
-            when no Google web client id is configured. */}
+            when no Google web client id is configured.
+
+            DISABLED UNTIL A COUNTRY IS CHOSEN, for the same reason the submit
+            button is: this path posts country_code on the first call. Web hides
+            its button instead. Disabling is steadier on a phone, where a
+            control that appears and disappears under a thumb is worse than one
+            that is visibly not ready yet. */}
         <GoogleDivider />
-        <GoogleSignInButton onCredential={(credential) => void onGoogle(credential)} disabled={busy} />
+        <GoogleSignInButton onCredential={(credential) => void onGoogle(credential)} disabled={busy || !country} />
         {googleConfigured() ? <Hint>{t("auth.googleUsesAbove")}</Hint> : null}
       </Card>
       <View style={{ marginTop: space(4), alignItems: "center" }}>

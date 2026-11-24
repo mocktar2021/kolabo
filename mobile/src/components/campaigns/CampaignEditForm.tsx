@@ -11,13 +11,13 @@ import {
   type Deliverable,
   type Targeting,
 } from "../../lib/campaignTypes";
+import { CURRENCIES } from "../../lib/currencies";
 import { DeliverableRows } from "./DeliverableRows";
 import { fromIsoDay, toIsoDay } from "../../lib/dates";
 import { TargetingFields } from "./TargetingFields";
 import { Banner, ChoiceGroup, Field, GhostButton, Hint, PrimaryButton } from "../ui";
 import { colors, family, font, space } from "../../theme";
 
-const CURRENCIES = ["XOF", "XAF", "GHS", "NGN"];
 const MAX_DESCRIPTION_LENGTH = 5000;
 
 /* Correcting a brief in place, within what the people looking at it allow.
@@ -46,7 +46,7 @@ export function CampaignEditForm({ campaign, locked, onSaved, onClose }: {
   const [title, setTitle] = useState(campaign.title);
   const [description, setDescription] = useState(campaign.description ?? "");
   const [budget, setBudget] = useState(campaign.budget_amount ? String(campaign.budget_amount) : "");
-  const [currency, setCurrency] = useState(campaign.budget_currency ?? "XOF");
+  const [currency, setCurrency] = useState(campaign.budget_currency ?? CURRENCIES[0]);
   const [deadline, setDeadline] = useState(fromIsoDay(campaign.deadline ?? ""));
   const [deliverables, setDeliverables] = useState<Deliverable[]>(campaign.deliverables);
   const [targeting, setTargeting] = useState<Targeting>(targetingOf(campaign));

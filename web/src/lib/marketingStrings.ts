@@ -11,7 +11,20 @@
    opened four markets, because nothing connects a sentence on this page to
    the list in lib/countries.ts. Phrase it so it survives: a country is open
    when money can move there, which is the real rule, rather than naming a
-   pilot that ends. */
+   pilot that ends.
+
+   AND THEN faq4a WENT STALE THE SAME WAY, for the whole of the launch. It
+   said the payment provider was still being selected, a month after that
+   provider went live in production and real money had moved through the full
+   loop, and while the user guide three clicks away described the payer's four
+   steps against it by name. A creator reading the public site was told the
+   payment rail was not chosen yet, which is the single answer most likely to
+   decide whether they bother signing up.
+
+   THE FIX IS NOT TO NAME THE PROVIDER. That is what faq3a already taught: a
+   sentence pinned to a specific thing goes stale the day the thing changes,
+   and nothing on this page names any of our other suppliers either. Describe
+   what the creator experiences, which stays true across a gateway swap. */
 import i18n from "../i18n";
 
 const fr = {
@@ -115,7 +128,7 @@ const fr = {
     faq1q: "La recherche est-elle gratuite?", faq1a: "Oui. Parcourir et rechercher des créateurs ne demande aucun compte. Un compte est nécessaire pour enregistrer un créateur ou lancer une collaboration.",
     faq2q: "Comment fonctionne le paiement?", faq2a: "Les fonds sont bloqués en séquestre dès la signature du contrat, puis libérés au créateur une fois la livraison validée. Une commission plateforme est prélevée à la libération.",
     faq3q: "Quels pays sont couverts?", faq3a: "Kolabo est ouvert au Bénin, au Togo, en Côte d'Ivoire et au Sénégal. D'autres pays s'ajouteront à mesure que les paiements y deviennent possibles.",
-    faq4q: "Comment suis-je payé?", faq4a: "Par Mobile Money, dans votre devise locale. Le fournisseur est en cours de sélection pour le lancement.",
+    faq4q: "Comment suis-je payé?", faq4a: "Par Mobile Money, dans votre devise locale. Le versement part vers le numéro de votre moyen de versement dès que la marque valide votre livrable.",
     /* Closing band. */
     closeA: "Votre prochaine collaboration est à",
     closeAccent: "trois minutes",
@@ -226,7 +239,7 @@ const en = {
     faq1q: "Is searching free?", faq1a: "Yes. Browsing and searching creators needs no account. An account is needed to save a creator or start a collaboration.",
     faq2q: "How does payment work?", faq2a: "Funds are held in escrow once the contract is signed, then released to the creator after you approve delivery. A platform commission is taken at release.",
     faq3q: "Which countries are covered?", faq3a: "Kolabo is open in Benin, Togo, Cote d'Ivoire and Senegal. Other countries are added as payments become possible there.",
-    faq4q: "How do I get paid?", faq4a: "By Mobile Money, in your local currency. The provider is being selected for launch.",
+    faq4q: "How do I get paid?", faq4a: "By Mobile Money, in your local currency. The payout goes to the number on your payout method as soon as the brand approves your deliverable.",
     /* Closing band. */
     closeA: "Your next collaboration is",
     closeAccent: "three minutes",

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  The pages worth landing on from a search result, and only those.
+
+  NINE OF THE FIFTEEN PUBLIC ROUTES. The six that are left out are left out
+  on purpose, and web/src/lib/sitemap.test.ts holds each exclusion so that
+  nobody has to rediscover the reasoning:
+
+    /login, /register   reachable without an account, but a form is not a
+                        landing page and ranking one would waste the crawl
+                        on a page that answers no question.
+    /verify             a one-time link from an email, meaningless without
+                        its token.
+    /unsubscribe        same, and advertising it to a crawler is how an
+                        unsubscribe page ends up indexed.
+    /u/:userId          every creator profile, and the single biggest
+                        long-tail opportunity the product has. They cannot
+                        be listed by hand and they carry no per-page title
+                        or card yet, so listing them now would advertise
+                        pages that all look identical to a crawler. They
+                        want slugs and prerendering, which is its own piece
+                        of work.
+    /guides/:slug       the free guides, same shape of problem and the
+                        easier of the two to solve: the slugs exist in
+                        source and could be generated into this file.
+
+  NO lastmod, changefreq OR priority. Google has said for years that it
+  ignores changefreq and priority outright, and discounts lastmod when it
+  looks generated rather than real. All three would have to be kept true by
+  hand on every copy change, and a date that quietly stops being true is
+  exactly the failure this repository keeps finding in its own sentences.
+  A list of URLs is what a sitemap is actually for.
+
+  THE HOST IS HARDCODED. A sitemap's URLs have to be absolute, and vite
+  copies public/ verbatim into every build, so this file names production
+  whichever box it is served from. That is safe because robots.txt on the
+  dev box answers Disallow and never points here: see web/Dockerfile.
+-->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://kolaboafrica.com/</loc></url>
+  <url><loc>https://kolaboafrica.com/discover</loc></url>
+  <url><loc>https://kolaboafrica.com/for-brands</loc></url>
+  <url><loc>https://kolaboafrica.com/for-creators</loc></url>
+  <url><loc>https://kolaboafrica.com/pricing</loc></url>
+  <url><loc>https://kolaboafrica.com/guide</loc></url>
+  <url><loc>https://kolaboafrica.com/guides</loc></url>
+  <url><loc>https://kolaboafrica.com/legal/privacy</loc></url>
+  <url><loc>https://kolaboafrica.com/legal/terms</loc></url>
+</urlset>

@@ -31,7 +31,68 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
-    <title>Kolabo</title>
+
+    <!-- WHAT A CRAWLER THAT RUNS NO JAVASCRIPT SEES, which is every social
+         crawler there is. WhatsApp, Facebook, LinkedIn and X fetch this file
+         and read the head; none of them executes the bundle. The build is
+         `tsc && vite build` with no prerender step, so this static head is
+         the whole of what they get, and until now it was a one word title.
+         A shared Kolabo link arrived as a naked URL.
+
+         THIS HEAD IS THE SAME ON EVERY ROUTE, which is the limit of what can
+         be done here. nginx serves this one file for /, /for-brands,
+         /pricing and every creator profile alike, so the card below is the
+         site's card rather than the page's. Per-page metadata needs the
+         router and lands separately.
+
+         WHICH IS ALSO WHY THERE IS NO og:url AND NO rel=canonical. Either
+         one, written here, would tell a crawler that every page on the site
+         IS the homepage: canonical would collapse the lot into one result,
+         and og:url would re-point every share at /. Leaving og:url out makes
+         a crawler attribute the card to the URL it actually fetched, which
+         is the correct answer for all of them.
+
+         og:image IS ABSOLUTE BECAUSE THE SPEC REQUIRES IT. A relative path
+         is not resolved by these crawlers. It therefore names the production
+         host even in a development build, which is harmless: the dev box
+         serves robots.txt with Disallow, and nothing links to it.
+
+         THE WIDTH AND HEIGHT ARE NOT DECORATION. Given them, a crawler can
+         lay the card out before it has finished fetching the image, which is
+         the difference between a preview that appears with the message and
+         one that appears a second later or not at all on a slow connection.
+         That matters more here than in most places. -->
+    <title>Kolabo, le marketing d'influence en Afrique</title>
+    <meta
+      name="description"
+      content="Trouvez des créateurs au Bénin, au Togo, en Côte d'Ivoire et au Sénégal. Contrats bilingues, paiement bloqué en séquestre, versement par Mobile Money."
+    />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Kolabo" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta property="og:title" content="Kolabo, le marketing d'influence en Afrique" />
+    <meta
+      property="og:description"
+      content="Trouvez des créateurs au Bénin, au Togo, en Côte d'Ivoire et au Sénégal. Contrats bilingues, paiement bloqué en séquestre, versement par Mobile Money."
+    />
+    <meta property="og:image" content="https://kolaboafrica.com/og-image.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Kolabo, le marketing d'influence en Afrique, de la recherche au paiement."
+    />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Kolabo, le marketing d'influence en Afrique" />
+    <meta
+      name="twitter:description"
+      content="Trouvez des créateurs au Bénin, au Togo, en Côte d'Ivoire et au Sénégal. Contrats bilingues, paiement bloqué en séquestre, versement par Mobile Money."
+    />
+    <meta name="twitter:image" content="https://kolaboafrica.com/og-image.jpg" />
   </head>
   <body>
     <div id="root"></div>

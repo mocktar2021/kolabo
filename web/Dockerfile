@@ -73,9 +73,16 @@ COPY nginx.conf /etc/nginx/conf.d/default.conf
 #
 # It is served because it is a real file: nginx.conf tries $uri before falling
 # back to index.html, so this is answered directly rather than by the SPA.
+#
+# THE SITEMAP LINE IS ON THE PRODUCTION BRANCH ONLY, and the asymmetry is the
+# point. public/sitemap.xml ships in both images because vite copies public/
+# verbatim, but announcing it from a host that has just said Disallow is a
+# file arguing with itself, and the dev box's sitemap would advertise
+# production URLs anyway. A crawler that is told to stay out has no business
+# being handed a list of pages.
 ARG VITE_KOLABO_ENV
 RUN if [ "$VITE_KOLABO_ENV" = "production" ]; then \
-      printf 'User-agent: *\nAllow: /\n' > /usr/share/nginx/html/robots.txt; \
+      printf 'User-agent: *\nAllow: /\n\nSitemap: https://kolaboafrica.com/sitemap.xml\n' > /usr/share/nginx/html/robots.txt; \
     else \
       printf 'User-agent: *\nDisallow: /\n' > /usr/share/nginx/html/robots.txt; \
     fi

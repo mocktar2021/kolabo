@@ -82,7 +82,7 @@ describe("the sitemap", () => {
     for (const path of ["/login", "/register", "/verify", "/unsubscribe"]) {
       expect(listed.has(path), `${path} is not a landing page and should not be advertised`).toBe(false);
     }
-    /* The two parameterized families. A literal ":" in a sitemap would be a
+    /* The two parameterized families. A literal colon in a sitemap would be a
        route pattern published as though it were a URL. */
     for (const path of paths()) {
       expect(path.includes(":"), `${path} is a route pattern, not a URL`).toBe(false);
@@ -90,12 +90,31 @@ describe("the sitemap", () => {
   });
 
   it("is announced by robots.txt on production only", () => {
-    expect(DOCKERFILE).toContain(`Sitemap: ${ORIGIN}/sitemap.xml`);
-    /* The development branch still says Disallow, and must not also hand out
-       a list of pages. */
-    const devBranch = DOCKERFILE.slice(DOCKERFILE.indexOf("else"));
-    expect(devBranch).toContain("Disallow");
-    expect(devBranch).not.toContain("Sitemap:");
+    /* THE TWO printf STRINGS, MATCHED INDIVIDUALLY AND NAMED.
+
+       The first version of this test sliced the file from indexOf("else")
+       and asserted on what followed. That is the wrong else: the first one
+       in web/Dockerfile belongs to
+       `if [ -f package-lock.json ]; then npm ci; else npm install; fi`, two
+       stages above the robots block, so the slice started near the top of
+       the file and swallowed the production branch. The assertion then
+       failed on the single line it existed to protect, while the Dockerfile
+       was correct from top to bottom.
+
+       Matching each printf string names what is actually being checked, and
+       the count assertion keeps a regex that matched nothing from making the
+       two below vacuous. */
+    const printfs = [...DOCKERFILE.matchAll(/printf '([^']*)'/g)].map((m) => m[1]);
+    expect(printfs.length, "expected one printf per robots.txt branch").toBe(2);
+    const [production, development] = printfs;
+
+    expect(production).toContain("Allow: /");
+    expect(production).toContain(`Sitemap: ${ORIGIN}/sitemap.xml`);
+
+    /* A host that has just told a crawler to stay out has no business
+       handing it a list of pages. */
+    expect(development).toContain("Disallow: /");
+    expect(development).not.toContain("Sitemap:");
   });
 });
 
@@ -147,11 +166,22 @@ describe("the head a social crawler reads", () => {
   it("writes no em dash or en dash into any meta content", () => {
     /* The house rule, scoped to the attributes a reader sees. The favicon
        comment above them has carried an em dash since it was written, so a
-       whole-file check would fail on prose nobody reads. */
+       whole-file check would fail on prose nobody reads.
+
+       THE TWO CHARACTERS ARE BUILT FROM CHAR CODES RATHER THAN WRITTEN
+       DOWN, and that is not fussiness. The first version of this test
+       spelled them inside a regex as unicode escapes; the encoding on the
+       way into the commit turned those escapes back into the real
+       characters, and punctuation.test.ts duly reported an em dash and an en
+       dash inside the one test whose job is to forbid them. A char code
+       cannot be decoded into the thing it describes. */
+    const dashes = [0x2014, 0x2013].map((code) => String.fromCharCode(code));
     const contents = [...INDEX.matchAll(/content="([^"]*)"/g)].map((m) => m[1]);
     expect(contents.length).toBeGreaterThan(5);
     for (const value of contents) {
-      expect(/[—–]/.test(value), `em or en dash in: ${value}`).toBe(false);
+      for (const dash of dashes) {
+        expect(value.includes(dash), `dash in: ${value}`).toBe(false);
+      }
     }
   });
 });

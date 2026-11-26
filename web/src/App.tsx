@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { getStoredRole, isBusinessLike, useAuth } from "./lib/auth";
 import { useMe } from "./lib/me";
 import { CartProvider } from "./lib/cart";
+import PageMeta from "./lib/pageMeta";
 import Landing from "./pages/Landing";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
@@ -135,6 +136,17 @@ export default function App() {
        exists to support. */
     <CartProvider>
       <BrowserRouter>
+        {/* Renders nothing. It sets the title, the description, the canonical
+            and html lang from the current route, which is the only way this
+            app can have per-page metadata at all: one static index.html is
+            served for every URL, so the head that ships has to be generic.
+
+            INSIDE THE ROUTER AND ABOVE Routes. It needs useLocation, so it
+            cannot sit beside CartProvider, and putting it above Routes rather
+            than inside each page means one mount instead of forty, with no
+            page able to forget it. See lib/pageMeta.ts for why the og: tags
+            are deliberately NOT set here. */}
+        <PageMeta />
         <Routes>
           <Route path="/" element={<Landing />} />
           <Route path="/login" element={<Login />} />

@@ -21,12 +21,13 @@
    punctuation, marketClaims, currencies and sitemap tests already cross.
    PUBLIC_ROUTES is maintained by hand for reasons its own header gives, and
    a second copy here would be a second thing to forget. */
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 import { PAGE_META, SITE, languageOf, metaFor, pathOf } from "./pageMeta";
+import { COMMISSION_BPS } from "./pricing";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const WEB = resolve(HERE, "..", "..");
@@ -157,25 +158,30 @@ describe("the claims inside that copy", () => {
     }
   });
 
-  it("quotes a commission figure the rest of the site also quotes", () => {
-    /* A number in a description is a promise made before anybody reaches the
-       page that would correct it. Changing the rate in one place and not the
-       other ships two different answers to the same reader. */
+  it("quotes the commission rate the money is actually calculated with", () => {
+    /* A rate in a description is a price quoted to somebody who has not
+       reached the page that would correct it, so it has to be tied to the
+       real number rather than to another sentence.
+
+       THE FIRST VERSION OF THIS SEARCHED web/src/lib FOR THE LITERAL "15%"
+       AND FAILED, correctly and for an instructive reason: the rate is not
+       written as a string anywhere. pricing.ts holds COMMISSION_BPS = 1500,
+       mirroring settings.commission_bps, and the pricing page interpolates
+       from it. A string search would only ever have proved that two
+       sentences agreed with each other. This compares the figure a searcher
+       reads against the constant the money is calculated with, so moving the
+       rate to 12.5% fails the description that still says 15. */
     const quoted = new Set(
-      allMeta().flatMap((m) => [...m.description.matchAll(/(\d+)%/g)].map((x) => x[1]))
+      allMeta().flatMap((m) => [...m.description.matchAll(/(\d+(?:[.,]\d+)?)%/g)].map((x) => x[1]))
     );
-    expect(quoted.size, "expected at least one commission figure in the copy").toBeGreaterThan(0);
+    expect(quoted.size, "expected a commission figure somewhere in the copy").toBeGreaterThan(0);
 
-    const bundles = readdirSync(HERE)
-      .filter((f) => f.endsWith(".ts") && !f.includes("pageMeta"))
-      .map((f) => readFileSync(resolve(HERE, f), "utf8"))
-      .join("\n");
-
+    const actual = COMMISSION_BPS / 100;
     for (const figure of quoted) {
       expect(
-        bundles.includes(`${figure}%`) || bundles.includes(`${figure} %`),
-        `${figure}% appears in the page copy but nowhere else in web/src/lib`
-      ).toBe(true);
+        Number(figure.replace(",", ".")),
+        `the copy quotes ${figure}% where the commission is ${actual}%`
+      ).toBe(actual);
     }
   });
 

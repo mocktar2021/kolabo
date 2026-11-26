@@ -46,7 +46,7 @@ export const SITE: Entry = {
   fr: {
     title: "Kolabo, le marketing d'influence en Afrique",
     description:
-      "Trouvez des createurs au Benin, au Togo, en Cote d'Ivoire et au Senegal. Contrats bilingues, paiement bloque en sequestre, versement par Mobile Money.",
+      "Trouvez des créateurs au Bénin, au Togo, en Côte d'Ivoire et au Sénégal. Contrats bilingues, paiement bloqué en séquestre, versement par Mobile Money.",
   },
   en: {
     title: "Kolabo, influencer marketing for Africa",
@@ -68,9 +68,9 @@ export const PAGE_META: Record<string, Entry> = {
 
   "/discover": {
     fr: {
-      title: "Trouver des createurs | Kolabo",
+      title: "Trouver des créateurs | Kolabo",
       description:
-        "Parcourez les createurs par pays, plateforme et niche. Les tarifs sont affiches sur chaque fiche, et la recherche est gratuite, sans compte.",
+        "Parcourez les créateurs par pays, plateforme et niche. Les tarifs sont affichés sur chaque fiche, et la recherche est gratuite, sans compte.",
     },
     en: {
       title: "Find creators | Kolabo",
@@ -83,7 +83,7 @@ export const PAGE_META: Record<string, Entry> = {
     fr: {
       title: "Pour les marques | Kolabo",
       description:
-        "Publiez un brief, recevez des candidatures, signez un contrat et payez en sequestre. Votre budget reste protege jusqu'a la validation du livrable.",
+        "Publiez un brief, recevez des candidatures, signez un contrat et payez en séquestre. Votre budget reste protégé jusqu'à la validation du livrable.",
     },
     en: {
       title: "For brands | Kolabo",
@@ -94,9 +94,9 @@ export const PAGE_META: Record<string, Entry> = {
 
   "/for-creators": {
     fr: {
-      title: "Pour les createurs | Kolabo",
+      title: "Pour les créateurs | Kolabo",
       description:
-        "Creez votre profil gratuitement, affichez vos tarifs et recevez des offres de marques. Vous etes paye par Mobile Money des la validation.",
+        "Créez votre profil gratuitement, affichez vos tarifs et recevez des offres de marques. Vous êtes payé par Mobile Money dès la validation.",
     },
     en: {
       title: "For creators | Kolabo",
@@ -109,7 +109,7 @@ export const PAGE_META: Record<string, Entry> = {
     fr: {
       title: "Tarifs et commission | Kolabo",
       description:
-        "Une commission unique de 15% prelevee sur le paiement du createur. Aucun abonnement, aucun frais pour la marque, rien a payer a l'avance.",
+        "Une commission unique de 15% prélevée sur le paiement du créateur. Aucun abonnement, aucun frais pour la marque, rien à payer à l'avance.",
     },
     en: {
       title: "Pricing and commission | Kolabo",
@@ -122,7 +122,7 @@ export const PAGE_META: Record<string, Entry> = {
     fr: {
       title: "Guide d'utilisation | Kolabo",
       description:
-        "Comment creer un compte, publier un brief, signer un contrat et etre paye. Le mode d'emploi complet de Kolabo, pour les marques et les createurs.",
+        "Comment créer un compte, publier un brief, signer un contrat et être payé. Le mode d'emploi complet de Kolabo, pour les marques et les créateurs.",
     },
     en: {
       title: "User guide | Kolabo",
@@ -135,7 +135,7 @@ export const PAGE_META: Record<string, Entry> = {
     fr: {
       title: "Guides gratuits | Kolabo",
       description:
-        "Nos guides gratuits sur le marketing d'influence: tarifs, briefs, contrats et collaborations qui fonctionnent. A telecharger sans frais.",
+        "Nos guides gratuits sur le marketing d'influence: tarifs, briefs, contrats et collaborations qui fonctionnent. À télécharger sans frais.",
     },
     en: {
       title: "Free guides | Kolabo",
@@ -146,9 +146,9 @@ export const PAGE_META: Record<string, Entry> = {
 
   "/legal/privacy": {
     fr: {
-      title: "Politique de confidentialite | Kolabo",
+      title: "Politique de confidentialité | Kolabo",
       description:
-        "Les donnees que Kolabo collecte, pourquoi elles le sont, combien de temps elles sont conservees, et comment demander leur suppression.",
+        "Les données que Kolabo collecte, pourquoi elles le sont, combien de temps elles sont conservées, et comment demander leur suppression.",
     },
     en: {
       title: "Privacy policy | Kolabo",
@@ -161,7 +161,7 @@ export const PAGE_META: Record<string, Entry> = {
     fr: {
       title: "Conditions d'utilisation | Kolabo",
       description:
-        "Les regles d'utilisation de Kolabo: comptes, collaborations, paiement en sequestre, commission, litiges et resiliation.",
+        "Les règles d'utilisation de Kolabo: comptes, collaborations, paiement en séquestre, commission, litiges et résiliation.",
     },
     en: {
       title: "Terms of use | Kolabo",
@@ -172,7 +172,7 @@ export const PAGE_META: Record<string, Entry> = {
 };
 
 /* The two parameterized families. Neither can be listed by hand and neither
-   is in the sitemap, but both are public, both get shared, and both are a
+   is in the sitemap, but both are public, both get shared, and both deserve a
    plain fallback rather than nothing.
 
    A CREATOR PROFILE DESERVES BETTER THAN THIS AND WILL GET IT. The real
@@ -185,9 +185,9 @@ const DYNAMIC: Array<{ match: RegExp; entry: Entry }> = [
     match: /^\/u\/[^/]+$/,
     entry: {
       fr: {
-        title: "Profil createur | Kolabo",
+        title: "Profil créateur | Kolabo",
         description:
-          "Le profil d'un createur sur Kolabo: audience, categories, tarifs affiches et offres disponibles. La consultation est gratuite et sans compte.",
+          "Le profil d'un créateur sur Kolabo: audience, catégories, tarifs affichés et offres disponibles. La consultation est gratuite et sans compte.",
       },
       en: {
         title: "Creator profile | Kolabo",
@@ -202,7 +202,7 @@ const DYNAMIC: Array<{ match: RegExp; entry: Entry }> = [
       fr: {
         title: "Guide gratuit | Kolabo",
         description:
-          "Un guide gratuit de Kolabo sur le marketing d'influence en Afrique. A telecharger sans frais, sans compte a creer.",
+          "Un guide gratuit de Kolabo sur le marketing d'influence en Afrique. À télécharger sans frais, sans compte à créer.",
       },
       en: {
         title: "Free guide | Kolabo",

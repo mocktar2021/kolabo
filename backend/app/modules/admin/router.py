@@ -8,13 +8,19 @@ front of moving money.
 
 Role based access control beyond the single is_admin flag is still not built.
 There is one kind of admin and they can do everything on this router.
+
+THAT GAP NOW HAS A COST IT DID NOT HAVE BEFORE, because GET /stats below is
+the first endpoint here whose contents are confidential rather than
+operational. Everything else on this router is work somebody might be hired to
+do; the statistics are the state of the business. Until the roles are split,
+adding an address to the admin list hands over both.
 """
 from fastapi import APIRouter, Body, Depends, status
 from sqlalchemy.orm import Session
 
 from app.core.db import get_db
 from app.core.errors import AppError
-from app.modules.admin import blocked_escrows, disputes, service
+from app.modules.admin import blocked_escrows, disputes, service, stats
 from app.modules.auth.deps import get_current_user_id
 from app.modules.auth.models import User
 from app.modules.campaigns import orders as campaign_orders
@@ -61,6 +67,28 @@ def dashboard_summary(db: Session = Depends(get_db), admin_id: str = Depends(get
     return service.dashboard_summary(db)
 
 
+@router.get("/stats")
+def platform_statistics(db: Session = Depends(get_db), admin_id: str = Depends(get_current_admin)):
+    """Is the marketplace working: money, growth, funnel, trust and safety.
+
+    DELIBERATELY NOT THE SAME ENDPOINT AS /dashboard ABOVE, and the difference
+    is the audience rather than the data. The dashboard answers "what needs
+    doing today" and is read by whoever is working the queues. This answers
+    "is the business working" and is read by whoever owns it. Folding the two
+    together would mean the day a moderator is hired, the only way to let them
+    triage a dispute is to show them the revenue.
+
+    ONE RESPONSE RATHER THAN FOUR because the blocks are read together and as
+    of one moment; see admin/stats.py, which also argues why nothing here is a
+    ratio, why money never crosses a currency, and why none of it is cached.
+
+    Unfiltered and unpaginated on purpose. Every figure is a whole-platform
+    aggregate over pilot-sized tables, and a date filter on this endpoint
+    would be the first step towards an analytics product nobody has asked for.
+    """
+    return stats.platform_stats(db)
+
+
 @router.post("/jobs/run")
 def run_scheduled_jobs(db: Session = Depends(get_db), admin_id: str = Depends(get_current_admin)):
     """Run every time-based job, now, and say what each one did.
@@ -77,6 +105,10 @@ def run_scheduled_jobs(db: Session = Depends(get_db), admin_id: str = Depends(ge
     that an operator or an external cron can hit. `curl -XPOST -H
     'Authorization: Bearer <admin token>' .../admin/jobs/run` is a scheduler,
     for a pilot.
+
+    GET /stats REPORTS THE COST OF NOT CALLING IT. funnel.orders_lapsed_unswept
+    counts direct orders whose window closed while their row still says
+    submitted, which is exactly the backlog this endpoint clears.
 
     IDEMPOTENT BY CONSTRUCTION, which is what makes that safe. Every job
     filters on the state it is about to change — a lapsed order is no longer

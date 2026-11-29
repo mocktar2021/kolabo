@@ -7,6 +7,13 @@ figure that looks reasonable and is false:
   * two currencies stay two numbers and are never added together;
   * commission is counted only where it was actually charged, on a release;
   * an average over no revealed reviews is absent, not zero.
+
+ONE TRAP, WRITTEN DOWN BECAUSE IT CAUGHT THE FIRST VERSION OF THIS FILE. The
+conftest fixture that authenticates an admin request does it by inserting a
+real User row, because get_current_admin loads the account rather than
+trusting the token's subject. Every test here therefore runs against a
+database that already contains one business account in BJ, and the user
+figures are read as a delta rather than asserted as a total.
 """
 import pytest
 from fastapi import FastAPI
@@ -102,16 +109,24 @@ def test_stats_requires_admin(client):
     assert client.get("/admin/stats").status_code == 401
 
 
-def test_empty_database_answers_without_inventing_anything(client, admin_headers):
+def test_a_fresh_database_answers_without_inventing_anything(client, admin_headers):
+    """Nothing has happened yet, and every block says so honestly.
+
+    NOT CALLED "empty", because it is not. The account that authenticates
+    these requests is itself a row in users (conftest.admin_user_id seeds
+    one), and a statistics endpoint counts rows. So the user figures are
+    deliberately not asserted here; the growth test below reads a baseline
+    instead of pretending the table is bare.
+    """
     d = client.get("/admin/stats", headers=admin_headers).json()
     # An empty money list rather than a currency with zeros in it: there is no
     # currency, so there is nothing to name.
     assert d["money"] == []
-    assert d["growth"]["users_total"] == 0
-    assert d["growth"]["users_by_role"] == {}
     assert d["funnel"]["campaigns_total"] == 0
     assert d["funnel"]["campaigns_by_status"] == {}
+    assert d["funnel"]["escrows_total"] == 0
     assert d["trust"]["disputes_total"] == 0
+    assert d["trust"]["reports_total"] == 0
     # The one field that must be absent rather than zero.
     assert d["trust"]["reviews_average_stars"] is None
     assert d["generated_at"]
@@ -175,6 +190,18 @@ def test_a_creator_is_discoverable_only_at_the_real_threshold(client, admin_head
 
 
 def test_users_are_counted_by_role_and_by_country(client, admin_headers):
+    """Three accounts added, three accounts counted, split the right ways.
+
+    READ AS A DELTA AGAINST A BASELINE, because the admin that authenticates
+    the request is a user too. Hardcoding the totals would mean this test
+    encoded the role and the country of somebody else's fixture, and would
+    break the day conftest seeded its admin in Togo instead.
+    """
+    def growth():
+        return client.get("/admin/stats", headers=admin_headers).json()["growth"]
+
+    before = growth()
+
     db = client.session_factory()
     db.add_all([
         _user("a@example.com", "influencer", "BJ"),
@@ -183,13 +210,20 @@ def test_users_are_counted_by_role_and_by_country(client, admin_headers):
     ])
     db.commit(); db.close()
 
-    growth = client.get("/admin/stats", headers=admin_headers).json()["growth"]
-    assert growth["users_total"] == 3
-    assert growth["users_by_role"] == {"influencer": 2, "business": 1}
-    assert growth["users_by_country"] == {"BJ": 2, "TG": 1}
-    assert growth["users_verified"] == 2
-    assert growth["signups"]["last_7_days"] == 3
-    assert growth["signups"]["last_30_days"] == 3
+    after = growth()
+
+    def added(block: str, key: str) -> int:
+        return after[block].get(key, 0) - before[block].get(key, 0)
+
+    assert after["users_total"] - before["users_total"] == 3
+    assert added("users_by_role", "influencer") == 2
+    assert added("users_by_role", "business") == 1
+    assert added("users_by_country", "BJ") == 2
+    assert added("users_by_country", "TG") == 1
+    # Two of the three are verified; the third is deliberately not.
+    assert after["users_verified"] - before["users_verified"] == 2
+    assert after["signups"]["last_7_days"] - before["signups"]["last_7_days"] == 3
+    assert after["signups"]["last_30_days"] - before["signups"]["last_30_days"] == 3
 
 
 def test_a_live_order_a_lapsed_one_and_a_brief_are_told_apart(client, admin_headers):

@@ -31,6 +31,7 @@ import DisputesPage from "./pages/Disputes";
 import DisputeDetailPage from "./pages/DisputeDetail";
 import AdminDisputesPage from "./pages/AdminDisputes";
 import AdminReportsPage from "./pages/AdminReports";
+import AdminStatsPage from "./pages/AdminStats";
 import PublicProfilePage from "./pages/PublicProfile";
 import Onboarding from "./pages/Onboarding";
 import MarketingPage, { BRANDS_PAGE, CREATORS_PAGE, PRICING_PAGE } from "./pages/MarketingPage";
@@ -244,6 +245,22 @@ export default function App() {
               this page makes, and AdminOnly only stops somebody reaching a
               page that would refuse them. */}
           <Route path="/admin/reports" element={<AdminOnly><AdminReportsPage /></AdminOnly>} />
+          {/* THE THIRD ADMIN ROUTE, AND THE ONLY ONE THAT IS NOT A QUEUE. The
+              two above answer "what needs doing today" and are worked by
+              whoever is handling disputes and reports. This one answers "is
+              the marketplace working": revenue, signups, country mix. It is
+              the one admin screen that somebody hired to work disputes has no
+              business reading, which is why GET /admin/stats sits behind the
+              full admin check rather than beside the queue endpoints.
+
+              AdminOnly CANNOT YET EXPRESS THAT DIFFERENCE, and saying so here
+              is the point of this comment. It asks one question, is_admin, so
+              today it guards all three routes identically and the separation
+              is only real on the server. When the moderator split lands, this
+              route keeps the full check and the two above take the weaker one;
+              until then, nobody but the founder is in ADMIN_EMAILS, which is
+              what actually holds the line. */}
+          <Route path="/admin/stats" element={<AdminOnly><AdminStatsPage /></AdminOnly>} />
           <Route path="/u/:userId" element={<PublicProfilePage />} />
           {/* THE THREE POSITIONING PAGES, AND THEY NOW CARRY CONTENT. Each
               took a titleKey and a bodyKey until this change, which was the

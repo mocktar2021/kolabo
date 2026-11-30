@@ -2,6 +2,12 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Layout } from "../components/Layout";
 import { GUIDE_LANDINGS, GuideCover, guideKey } from "./GuideLanding";
+import { INFLUENCEURS_AU_BENIN } from "../content/influenceursAuBenin";
+
+/* The articles, one entry each. A list rather than a table import because
+   there is one today; the slug is read off the article itself so the link
+   cannot disagree with the route. */
+const ARTICLES = [{ article: INFLUENCEURS_AU_BENIN, ns: "influenceursAuBenin" }];
 
 /* THE INDEX OF THE THREE EBOOKS, at /guides.
 
@@ -101,6 +107,24 @@ export default function GuidesIndex() {
                   hover to lift it. Its wording is argued in
                   lib/guidesIndexStrings.ts. */}
               <span className="gi-go">{t("guidesIndex.cta")}</span>
+            </Link>
+          ))}
+        </div>
+
+        {/* THE ARTICLES, under the ebooks. Plain cards with no cover: an
+            article is not a book taken off the shelf, and a drawn cover would
+            promise a download that is not there. The title is the article's
+            own, in French in both languages, because the article is. */}
+        <h2 style={{ fontSize: 22, marginTop: 44 }}>{t("guidesIndex.articlesTitle")}</h2>
+        <p className="muted" style={{ marginTop: -4, lineHeight: 1.65, maxWidth: "44em" }}>
+          {t("guidesIndex.articlesSub")}
+        </p>
+        <div className="gi-grid">
+          {ARTICLES.map(({ article, ns }) => (
+            <Link key={article.slug} className="card gi-card" to={`/guides/${article.slug}`}>
+              <span className="gi-title" lang={article.lang}>{article.title}</span>
+              <p className="gi-desc">{t(`guidesIndex.${ns}`)}</p>
+              <span className="gi-go">{t("guidesIndex.articleCta")}</span>
             </Link>
           ))}
         </div>

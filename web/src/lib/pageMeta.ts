@@ -55,7 +55,7 @@ export const SITE: Entry = {
   },
 };
 
-/* THE NINE PUBLIC PAGES, which are exactly the nine in public/sitemap.xml.
+/* THE TEN PUBLIC PAGES, which are exactly the ten in public/sitemap.xml.
    pageMeta.test.ts holds the two lists against each other, so a page that is
    advertised to Google without its own description fails rather than quietly
    inheriting SITE above.
@@ -144,6 +144,24 @@ export const PAGE_META: Record<string, Entry> = {
     },
   },
 
+  /* THE FIRST ARTICLE. The French title and description are the ones the
+     article was written to rank with, so they lead with the search term. The
+     page is French only, and the English entry says so rather than promising
+     an English read. It names one market where the rule in pageMeta.test.ts
+     is all four or none: the page is about Benin by subject, not a claim
+     about Kolabo's footprint, and that test exempts it by path. */
+  "/guides/influenceurs-au-benin": {
+    fr: {
+      title: "Influenceurs au Bénin : choisir, briefer, payer | Kolabo",
+      description:
+        "Tarifs en XOF, grille de vérification, modèle de brief à copier et mesure des résultats : le guide pratique pour travailler avec un influenceur au Bénin.",
+    },
+    en: {
+      title: "Influencers in Benin, a guide in French | Kolabo",
+      description:
+        "A practical guide, written in French, to choosing, briefing, paying and measuring an influencer in Benin, with observed rates in XOF and a brief to copy.",
+    },
+  },
   "/legal/privacy": {
     fr: {
       title: "Politique de confidentialité | Kolabo",

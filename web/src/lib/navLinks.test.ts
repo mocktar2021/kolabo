@@ -91,6 +91,7 @@ const PUBLIC_ROUTES = [
   "/pricing",
   "/guide",
   "/guides",
+  "/guides/influenceurs-au-benin",
   "/guides/:slug",
   "/unsubscribe",
   "/legal/privacy",

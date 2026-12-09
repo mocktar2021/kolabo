@@ -38,6 +38,8 @@ import MarketingPage, { BRANDS_PAGE, CREATORS_PAGE, PRICING_PAGE } from "./pages
 import Guide from "./pages/Guide";
 import GuideLanding from "./pages/GuideLanding";
 import GuidesIndex from "./pages/GuidesIndex";
+import ArticlePage from "./pages/ArticlePage";
+import { INFLUENCEURS_AU_BENIN } from "./content/influenceursAuBenin";
 import Unsubscribe from "./pages/Unsubscribe";
 import LegalPage, { PRIVACY_DOCUMENT, TERMS_DOCUMENT } from "./pages/LegalPage";
 import NotFound from "./pages/NotFound";
@@ -303,6 +305,14 @@ export default function App() {
               Unwrapped, like the pages it leads to: the entire audience for a
               free ebook is people who do not have an account. */}
           <Route path="/guides" element={<GuidesIndex />} />
+          {/* THE ARTICLES, EACH A STATIC ROUTE UNDER /guides/. Declared above
+              the dynamic ebook route so the ebook table never sees these
+              slugs; react-router v6 would rank a static path first anyway,
+              so the order is for the next reader. An article is read on the
+              page rather than mailed as a PDF, which is the whole difference
+              from the three landings below: see pages/ArticlePage.tsx.
+              Unwrapped for the same reason they are. */}
+          <Route path="/guides/influenceurs-au-benin" element={<ArticlePage article={INFLUENCEURS_AU_BENIN} />} />
           {/* THE THREE EBOOK LANDING PAGES, ON ONE ROUTE. Unwrapped for the
               strongest version of the reason /guide above is: the entire
               audience for a free ebook is people who do not have an account,

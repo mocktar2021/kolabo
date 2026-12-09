@@ -2,7 +2,7 @@
 <!--
   The pages worth landing on from a search result, and only those.
 
-  NINE OF THE FIFTEEN PUBLIC ROUTES. The six that are left out are left out
+  TEN OF THE SIXTEEN PUBLIC ROUTES. The six that are left out are left out
   on purpose, and web/src/lib/sitemap.test.ts holds each exclusion so that
   nobody has to rediscover the reasoning:
 
@@ -44,6 +44,7 @@
   <url><loc>https://kolaboafrica.com/pricing</loc></url>
   <url><loc>https://kolaboafrica.com/guide</loc></url>
   <url><loc>https://kolaboafrica.com/guides</loc></url>
+  <url><loc>https://kolaboafrica.com/guides/influenceurs-au-benin</loc></url>
   <url><loc>https://kolaboafrica.com/legal/privacy</loc></url>
   <url><loc>https://kolaboafrica.com/legal/terms</loc></url>
 </urlset>

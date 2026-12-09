@@ -66,7 +66,14 @@ const fr = {
 
   tiktokBrands: "Quels outils TikTok pour les marques fonctionnent au Bénin, au Togo, en Côte d'Ivoire et au Sénégal, lesquels n'y sont pas accessibles, et comment fixer un prix et briefer un créateur sur place.",
   campaignPlaybook: "Une première campagne d'influence du début à la fin, de l'objectif que vous fixez jusqu'au moment où vous mesurez ce qu'elle a donné.",
-  creatorProfile: "Ce qu'une marque voit en ouvrant votre vitrine, champ par champ, et comment en faire un profil qui donne envie de vous réserver."
+  creatorProfile: "Ce qu'une marque voit en ouvrant votre vitrine, champ par champ, et comment en faire un profil qui donne envie de vous réserver.",
+
+  /* THE ARTICLES, below the ebooks. Read on the page, no address asked, so
+     the affordance is "Lire", not "Recevoir". */
+  articlesTitle: "Articles",
+  articlesSub: "À lire directement sur le site, sans laisser d'adresse.",
+  articleCta: "Lire l'article",
+  influenceursAuBenin: "Tarifs observés en XOF, grille de vérification, modèle de brief à copier et mesure des résultats pour travailler avec un influenceur au Bénin."
 };
 
 const en = {
@@ -76,7 +83,12 @@ const en = {
 
   tiktokBrands: "Which TikTok brand tools work in Benin, Togo, Cote d'Ivoire and Senegal, which ones do not, and how to price and brief a creator there.",
   campaignPlaybook: "A first influencer campaign from end to end, from the objective you set to the moment you measure what it did.",
-  creatorProfile: "What a brand sees when it opens your storefront, field by field, and how to make one worth booking."
+  creatorProfile: "What a brand sees when it opens your storefront, field by field, and how to make one worth booking.",
+
+  articlesTitle: "Articles",
+  articlesSub: "Read them right here on the site, with no address to leave.",
+  articleCta: "Read the article",
+  influenceursAuBenin: "Written in French: observed rates in XOF, a vetting checklist, a brief to copy and how to measure results when working with an influencer in Benin."
 };
 
 i18n.addResourceBundle("fr", "translation", { guidesIndex: fr }, true, true);

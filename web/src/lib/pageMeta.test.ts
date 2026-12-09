@@ -134,8 +134,16 @@ describe("the claims inside that copy", () => {
   };
   const CLOSED = ["Ghana", "Cameroun", "Cameroon", "Nigeria"];
 
+  /* PAGES WHOSE SUBJECT IS ONE COUNTRY. An article about working with
+     creators in Benin names Benin because that is its topic, not because it
+     is stating where Kolabo operates, so it is exempt from the all-or-none
+     rule below by path. Only a named article belongs here; the closed-market
+     check after it still applies to every page. */
+  const SUBJECT_IS_ONE_MARKET = new Set(["/guides/influenceurs-au-benin"]);
+
   it("names all four open markets or none of them", () => {
     for (const meta of allMeta()) {
+      if (SUBJECT_IS_ONE_MARKET.has(meta.path)) continue;
       const named = Object.values(OPEN).filter((spellings) =>
         spellings.some((s) => meta.description.includes(s))
       );

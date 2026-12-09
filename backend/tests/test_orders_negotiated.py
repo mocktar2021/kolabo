@@ -13,7 +13,7 @@ checked here or "negotiate" becomes the way around the price floor.
 A separate file from test_orders.py, which is already long and is about the
 package form.
 """
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 
 import pytest
 from fastapi import FastAPI
@@ -430,7 +430,7 @@ def test_a_brief_proposal_still_has_no_expiry(client):
             "budget_amount": 500000,
             "budget_currency": "XOF",
             "deliverables": [{"platform": "instagram", "type": "post", "quantity": 3}],
-            "deadline": "2026-12-01",
+            "deadline": str(date.today() + timedelta(days=90)),
             "publish": True,
             "is_open": True,
         },

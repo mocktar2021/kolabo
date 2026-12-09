@@ -1,5 +1,5 @@
-/* The iPhone app's place in the App Store, and the words that go with the
-   badge that links to it.
+/* The app's places in the App Store and on Google Play, and the words that
+   go with the two badges that link to them.
 
    OWNS THE appStore.* GROUP OUTRIGHT, so it carries no ordering constraint in
    main.tsx and joins nothing anybody else owns.
@@ -18,12 +18,19 @@ import i18n from "../i18n";
 export const APP_STORE_ID = "6830375189";
 export const APP_STORE_URL = `https://apps.apple.com/app/kolabo-africa/id${APP_STORE_ID}`;
 
+/* The Android app's Google Play listing, by its package name. The same
+   address serves every country, so it needs no storefront either. */
+export const GOOGLE_PLAY_ID = "com.kolaboafrica.app";
+export const GOOGLE_PLAY_URL = `https://play.google.com/store/apps/details?id=${GOOGLE_PLAY_ID}`;
+
 export const appStore_fr = {
-  alt: "Télécharger dans l'App Store"
+  alt: "Télécharger dans l'App Store",
+  playAlt: "Disponible sur Google Play"
 };
 
 export const appStore_en = {
-  alt: "Download on the App Store"
+  alt: "Download on the App Store",
+  playAlt: "Get it on Google Play"
 };
 
 i18n.addResourceBundle("fr", "translation", { appStore: appStore_fr }, true, true);

@@ -13,6 +13,8 @@ change depends entirely on who is already looking at the campaign.
 A separate file from test_campaigns.py, which is about creating a brief and
 running the negotiation on it.
 """
+from datetime import date, timedelta
+
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -86,13 +88,22 @@ DRAFT_BODY = {
     "description": "Rough thoughts",
 }
 
+# Deadlines are counted from today, the way test_campaigns.py and
+# test_board.py already do. A fixed date stops being in the future one day
+# and the API then refuses the brief, which is how these tests went red
+# once Dec 1 2026 had passed, with nothing in the product having changed.
+LIVE_DEADLINE = str(date.today() + timedelta(days=90))
+DRAFT_EDIT_DEADLINE = str(date.today() + timedelta(days=100))
+LIVE_EDIT_DEADLINE = str(date.today() + timedelta(days=110))
+LOCKED_EDIT_DEADLINE = str(date.today() + timedelta(days=120))
+
 PUBLISHED_BODY = {
     "title": "Launch push",
     "description": "Warm, everyday, no studio lighting.",
     "budget_amount": 500000,
     "budget_currency": "XOF",
     "deliverables": [{"platform": "instagram", "type": "post", "quantity": 2}],
-    "deadline": "2026-12-01",
+    "deadline": LIVE_DEADLINE,
     "publish": True,
     "is_open": True,
 }
@@ -165,7 +176,7 @@ def test_a_draft_is_fully_editable(client):
             "budget_amount": 250000,
             "budget_currency": "XOF",
             "deliverables": [{"platform": "tiktok", "type": "video", "quantity": 4}],
-            "deadline": "2027-01-15",
+            "deadline": DRAFT_EDIT_DEADLINE,
         },
         headers=_headers(biz),
     )
@@ -175,7 +186,7 @@ def test_a_draft_is_fully_editable(client):
     assert body["description"] == "Rewritten from scratch"
     assert body["budget_amount"] == 250000
     assert body["deliverables"] == [{"platform": "tiktok", "type": "video", "quantity": 4}]
-    assert body["deadline"] == "2027-01-15"
+    assert body["deadline"] == DRAFT_EDIT_DEADLINE
     assert body["status"] == campaigns.DRAFT
 
 
@@ -240,14 +251,14 @@ def test_a_published_brief_with_no_proposals_can_still_change_everything(client)
             "budget_amount": 900000,
             "budget_currency": "GHS",
             "deliverables": [{"platform": "instagram", "type": "reel", "quantity": 1}],
-            "deadline": "2027-02-02",
+            "deadline": LIVE_EDIT_DEADLINE,
         },
         headers=_headers(biz),
     )
     assert r.status_code == 200
     assert r.json()["budget_amount"] == 900000
     assert r.json()["budget_currency"] == "GHS"
-    assert r.json()["deadline"] == "2027-02-02"
+    assert r.json()["deadline"] == LIVE_EDIT_DEADLINE
 
 
 @pytest.mark.parametrize(
@@ -256,7 +267,7 @@ def test_a_published_brief_with_no_proposals_can_still_change_everything(client)
         ("budget_amount", 200000),
         ("budget_currency", "GHS"),
         ("deliverables", [{"platform": "instagram", "type": "post", "quantity": 6}]),
-        ("deadline", "2027-03-03"),
+        ("deadline", LOCKED_EDIT_DEADLINE),
     ],
 )
 def test_a_proposal_locks_the_terms_it_was_priced_against(client, field, value):
@@ -308,7 +319,7 @@ def test_resending_a_locked_field_unchanged_is_not_a_change(client):
             "budget_amount": 500000,
             "budget_currency": "XOF",
             "deliverables": [{"platform": "instagram", "type": "post", "quantity": 2}],
-            "deadline": "2026-12-01",
+            "deadline": LIVE_DEADLINE,
         },
         headers=_headers(biz),
     )

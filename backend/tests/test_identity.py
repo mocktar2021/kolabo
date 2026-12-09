@@ -7,6 +7,8 @@ pin the shared shape (app.core.identity) down on every surface that spends it,
 and pin the one rule that is easy to get wrong: the audience number is the
 biggest single platform, never a sum across platforms.
 """
+from datetime import date, timedelta
+
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -113,7 +115,7 @@ def _published_campaign(client, biz):
             "budget_amount": 500000,
             "budget_currency": "XOF",
             "deliverables": [{"platform": "instagram", "type": "post", "quantity": 3}],
-            "deadline": "2026-12-01",
+            "deadline": str(date.today() + timedelta(days=90)),
             "publish": True,
         },
         headers=_headers(biz),

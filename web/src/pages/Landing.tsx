@@ -3,6 +3,8 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Layout } from "../components/Layout";
 import { CreatorCard } from "../components/CreatorCard";
+import { AppStoreBadge } from "../components/AppStoreBadge";
+import { GooglePlayBadge } from "../components/GooglePlayBadge";
 import { api } from "../lib/api";
 import { CATEGORIES } from "../lib/categories";
 import { SOCIAL_PLATFORMS } from "../lib/socialPlatforms";
@@ -356,6 +358,14 @@ export default function Landing() {
             ))}
           </div>
           <p style={{ textAlign: "center", color: "#8b93a7", fontSize: 13, marginTop: 18 }}>{t("landing.freeToSearch")}</p>
+          {/* The phone apps, under the search rather than above it: the
+              search is what this page is for, and the badges are the second
+              way in for somebody who would rather have it on their phone.
+              Centred to sit on the same axis as everything above it. */}
+          <div style={{ display: "flex", justifyContent: "center", flexWrap: "wrap", marginTop: 6 }}>
+            <AppStoreBadge height={44} />
+            <GooglePlayBadge height={44} />
+          </div>
         </div>
       </section>
 

@@ -24,6 +24,9 @@ import "./lib/navMenuStrings";
 import "./lib/notFoundStrings";
 /* The non-production banner. Owns the env.* group outright, same as above. */
 import "./lib/envStrings";
+/* The App Store badge on the landing page and in the footer. Owns the
+   appStore.* group outright, so no ordering constraint either. */
+import "./lib/appStoreStrings";
 /* After marketingStrings, which owns the landing.* group this one adds the
    brand-facing brief section to: addResourceBundle deep-merges, so the new
    keys join that group rather than replacing it. */

@@ -10,7 +10,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { APP_STORE_ID, APP_STORE_URL } from "./appStoreStrings";
+import { APP_STORE_ID, APP_STORE_URL, GOOGLE_PLAY_ID, GOOGLE_PLAY_URL } from "./appStoreStrings";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const BADGES = resolve(HERE, "..", "..", "public", "badges");
@@ -21,6 +21,20 @@ describe("App Store badge", () => {
     expect(url.protocol).toBe("https:");
     expect(url.hostname).toBe("apps.apple.com");
     expect(url.pathname).toBe(`/app/kolabo-africa/id${APP_STORE_ID}`);
+  });
+
+  it("links to the Kolabo Africa Google Play listing", () => {
+    const url = new URL(GOOGLE_PLAY_URL);
+    expect(url.protocol).toBe("https:");
+    expect(url.hostname).toBe("play.google.com");
+    expect(url.pathname).toBe("/store/apps/details");
+    expect(url.searchParams.get("id")).toBe(GOOGLE_PLAY_ID);
+  });
+
+  it.each(["en", "fr"])("ships the %s Google Play badge as a PNG", (lang) => {
+    const file = resolve(BADGES, `google-play-${lang}.png`);
+    expect(existsSync(file)).toBe(true);
+    expect(readFileSync(file).subarray(1, 4).toString("ascii")).toBe("PNG");
   });
 
   it.each(["en", "fr"])("ships the %s badge as an SVG", (lang) => {

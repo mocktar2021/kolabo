@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { AppStoreBadge } from "./AppStoreBadge";
+import { GooglePlayBadge } from "./GooglePlayBadge";
 import { EnvBanner } from "./EnvBanner";
 import { Logo } from "./Logo";
 import { NotificationsBell } from "./NotificationsBell";
@@ -668,12 +669,13 @@ function SiteFooter() {
         <div>
           <Logo />
           <p className="muted" style={{ fontSize: 13.5, marginTop: 10, maxWidth: 260 }}>{t("footer.tagline")}</p>
-          {/* On every page, under the tagline, so the iPhone app can be
+          {/* On every page, under the tagline, so the phone apps can be
               found from wherever somebody lands and not only from the home
               page. The negative margin cancels the badge's own clear space
               on the left, so it lines up with the logo and tagline above. */}
-          <div style={{ marginLeft: -10 }}>
+          <div style={{ marginLeft: -10, display: "flex", flexWrap: "wrap" }}>
             <AppStoreBadge />
+            <GooglePlayBadge />
           </div>
         </div>
         <div>

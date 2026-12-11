@@ -1,0 +1,342 @@
+/* The Atlas landing layout.
+
+   Every class here is prefixed atl- and nothing in this file touches a
+   theme.css selector. The rest of the site keeps its own styling; this file
+   only has to be loaded by the page that wants it.
+
+   Three decisions drive the whole layout:
+
+   1. THE SEARCH BAR IS THE HERO OBJECT. Searching is free and needs no
+      account, so the first thing on the page should be the thing a visitor
+      can actually do. A pair of call to action buttons would send everybody
+      to a signup form they have no reason to trust yet.
+
+   2. THE TRUST STATEMENTS ARE A STRIP, NOT CARDS. They are four short
+      promises about how a collaboration is protected, so they belong under
+      the hero as a quiet band in the same dark, in the position a template
+      would fill with borrowed client logos we do not have.
+
+   3. THE PRODUCT AREAS ARE A BENTO. Six cards of deliberately unequal size,
+      all visible at once, replacing a panel that rotated itself every five
+      seconds. A visitor can read them in any order and nothing moves. */
+
+/* ---------- the dark hero ---------- */
+
+/* background-color, never the background shorthand: the shorthand resets
+   background-image and the filigree on this element would vanish. */
+.atl-hero {
+  background-color: #14161f;
+  color: #fff;
+  padding: 84px 0 0;
+}
+
+.atl-hero .accent { color: var(--teal); }
+
+/* clamp rather than a breakpoint, because French runs about a fifth longer
+   than English and the headline has to survive both without a third line
+   appearing only in one language. */
+.atl-h1 {
+  font-family: var(--font-display);
+  font-size: clamp(32px, 5.1vw, 58px);
+  line-height: 1.06;
+  letter-spacing: -0.015em;
+  color: #fff;
+  text-align: center;
+  max-width: 15.5em;
+  margin: 0 auto 18px;
+}
+
+.atl-lead {
+  text-align: center;
+  color: #b9bfcc;
+  font-size: clamp(15px, 1.5vw, 18px);
+  line-height: 1.55;
+  max-width: 42em;
+  margin: 0 auto 34px;
+}
+
+/* The search bar comes from theme.css. Atlas only makes it a little wider
+   and gives it more room to breathe, because here it is the hero. */
+.atl-hero .search-bar { max-width: 840px; }
+
+.atl-free {
+  text-align: center;
+  color: #8b93a7;
+  font-size: 13px;
+  margin: 18px 0 0;
+}
+
+.atl-badges {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 10px;
+}
+
+/* ---------- the trust strip, still on the dark ---------- */
+
+.atl-strip {
+  margin-top: 56px;
+  border-top: 1px solid rgba(255, 255, 255, 0.10);
+  padding: 30px 0 46px;
+}
+
+.atl-strip-label {
+  text-align: center;
+  font-size: 12px;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  color: #8b93a7;
+  margin: 0 0 24px;
+}
+
+.atl-strip-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  background: rgba(255, 255, 255, 0.10);
+}
+
+/* The hairlines between cells are the grid's own background showing through a
+   1px gap, so there is no border to double up at the ends. */
+.atl-strip-cell {
+  background-color: #14161f;
+  padding: 4px 18px;
+  text-align: center;
+}
+
+.atl-strip-v {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+  color: #fff;
+  margin-bottom: 4px;
+}
+
+.atl-strip-l {
+  font-size: 13px;
+  line-height: 1.45;
+  color: #9aa2b4;
+}
+
+/* ---------- shared section furniture ---------- */
+
+.atl-section { padding: 72px 0; }
+.atl-section-tint { background-color: var(--surface); }
+
+.atl-eyebrow {
+  font-size: 12px;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  color: var(--teal-600);
+  margin: 0 0 10px;
+}
+
+.atl-h2 {
+  font-family: var(--font-display);
+  font-size: clamp(25px, 3vw, 36px);
+  line-height: 1.14;
+  letter-spacing: -0.01em;
+  margin: 0 0 10px;
+}
+
+.atl-sub {
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.6;
+  max-width: 46em;
+  margin: 0 0 30px;
+}
+
+.atl-head-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+
+/* ---------- the bento ---------- */
+
+.atl-bento {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 16px;
+}
+
+.atl-card {
+  background-color: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 26px 26px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+/* Sizes are set here rather than on each card in the page, so the shape of
+   the grid is readable in one place. Seven and five, then three fours, then
+   one full width: unequal on purpose, and never a tidy 2 by 3. */
+.atl-c7 { grid-column: span 7; }
+.atl-c5 { grid-column: span 5; }
+.atl-c4 { grid-column: span 4; }
+.atl-c12 { grid-column: span 12; }
+
+.atl-card h3 {
+  font-family: var(--font-display);
+  font-size: 19px;
+  line-height: 1.25;
+  margin: 0;
+}
+
+.atl-card p {
+  color: var(--muted);
+  font-size: 14.5px;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.atl-ticks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.atl-tick {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--ink);
+  background-color: var(--surface-2);
+  border-radius: 999px;
+  padding: 6px 13px;
+}
+
+.atl-tick i {
+  font-style: normal;
+  color: var(--teal-600);
+  font-size: 12px;
+}
+
+/* The vignette panel. The mock-* drawings come from theme.css and were built
+   for a white panel, so the tint stays very light. */
+.atl-art {
+  margin-top: 14px;
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+  overflow: hidden;
+}
+
+.atl-c12 .atl-art { margin-top: 16px; }
+
+/* ---------- the plain grids reused from the old page ---------- */
+
+.atl-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 26px;
+}
+
+.atl-step-num {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background-color: var(--indigo);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.atl-step h3 {
+  font-family: var(--font-display);
+  font-size: 17px;
+  margin: 0 0 6px;
+}
+
+.atl-step p {
+  color: var(--muted);
+  font-size: 14.5px;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.atl-creators {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 16px;
+}
+
+/* ---------- the closing band ---------- */
+
+.atl-close {
+  background-color: #14161f;
+  color: #fff;
+  padding: 76px 0;
+  text-align: center;
+}
+
+.atl-close .atl-h2 { color: #fff; }
+.atl-close-accent { color: var(--teal); font-style: italic; }
+
+.atl-close-sub {
+  color: #b9bfcc;
+  font-size: 16px;
+  line-height: 1.6;
+  max-width: 36em;
+  margin: 0 auto 30px;
+}
+
+.atl-doors {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 18px;
+  max-width: 760px;
+  margin: 0 auto;
+  text-align: left;
+}
+
+.atl-door {
+  background-color: #fff;
+  border-radius: var(--radius-lg);
+  padding: 26px;
+}
+
+.atl-door h3 {
+  font-family: var(--font-display);
+  font-size: 18px;
+  color: var(--ink);
+  margin: 0 0 8px;
+}
+
+.atl-door p {
+  color: var(--muted);
+  font-size: 14.5px;
+  line-height: 1.6;
+  margin: 0 0 18px;
+}
+
+/* ---------- narrower screens ---------- */
+
+@media (max-width: 1000px) {
+  .atl-c7, .atl-c5 { grid-column: span 12; }
+  .atl-c4 { grid-column: span 6; }
+}
+
+@media (max-width: 760px) {
+  .atl-hero { padding-top: 54px; }
+  .atl-section { padding: 52px 0; }
+  .atl-c4 { grid-column: span 12; }
+  .atl-strip-grid { grid-template-columns: repeat(2, 1fr); }
+  .atl-strip { margin-top: 40px; }
+  .atl-close { padding: 56px 0; }
+}

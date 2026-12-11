@@ -142,6 +142,17 @@
   margin: 0 0 10px;
 }
 
+/* The tools band keeps theme.css's .section for its padding, and
+   `.section h2` is one specificity point heavier than `.atl-h2`, so that one
+   heading dropped to 27px while every other heading here clamped up to 36px.
+   A compound selector takes the scale back without touching theme.css. */
+.section .atl-h2,
+.atl-section .atl-h2,
+.atl-close .atl-h2 {
+  font-size: clamp(25px, 3vw, 36px);
+  line-height: 1.14;
+}
+
 .atl-sub {
   color: var(--muted);
   font-size: 16px;

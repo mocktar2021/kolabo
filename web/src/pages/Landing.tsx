@@ -5,13 +5,16 @@ import { Layout } from "../components/Layout";
 import { CreatorCard } from "../components/CreatorCard";
 import { AppStoreBadge } from "../components/AppStoreBadge";
 import { GooglePlayBadge } from "../components/GooglePlayBadge";
+import { NeonField } from "../components/NeonField";
 import { TOOL_TILES, FlowArt } from "../components/LandingArt";
 import { api } from "../lib/api";
 import { CATEGORIES } from "../lib/categories";
 import { SOCIAL_PLATFORMS } from "../lib/socialPlatforms";
+import { startReveal } from "../lib/revealOnScroll";
 import type { SearchResult } from "../lib/types";
 import "../lib/landingMeridianStrings";
 import "../styles/filigree.css";
+import "../styles/motion.css";
 import "../styles/landingMeridian.css";
 
 /* MERIDIAN LAYOUT.
@@ -66,6 +69,12 @@ export default function Landing() {
        never show an error state for an optional proof section. */
     api<SearchResult[]>("/discovery/featured?limit=8").then(setFeatured).catch(() => undefined);
   }, []);
+
+  /* The scroll reveal. Runs once, after the first paint, which is also why
+     the featured shelf is exempt: it arrives later, so it is never observed
+     and simply appears. That is the right outcome. A card that fades in
+     whenever an API happens to answer reads as a glitch, not as motion. */
+  useEffect(() => startReveal(), []);
 
   /* The footer's FAQ link points at "/#faq", and this is the half that makes
      it arrive. The answers live in the section near the bottom of this page
@@ -191,8 +200,13 @@ export default function Landing() {
   return (
     <Layout>
       {/* The hero states the case and then offers the search underneath it.
-          Left aligned so the filigree arcs on the right stay visible. */}
-      <section className="mer-hero fil-hero">
+          Left aligned so the filigree arcs on the right stay visible.
+
+          neon-host clips the glow and gives the section a stacking context.
+          The NeonField is a sibling of the container rather than a child of
+          it, so the scroll reveal never treats it as something to animate. */}
+      <section className="mer-hero fil-hero neon-host">
+        <NeonField />
         <div className="container fil-over">
           <div className="mer-hero-inner">
             <p className="mer-kicker">{t("meridian.heroKicker")}</p>
@@ -243,7 +257,7 @@ export default function Landing() {
               <p className="mer-tools-note">{t("meridian.toolsNote")}</p>
               <div className="mer-tools">
                 {TOOL_TILES.map((tile) => (
-                  <span key={tile.key} className="mer-tool">
+                  <span key={tile.key} className="mer-tool hv-icon">
                     {tile.glyph}
                     {t(`landing.${tile.key}`)}
                   </span>
@@ -361,8 +375,8 @@ export default function Landing() {
           <p className="mer-sub">{t("landing.whySub")}</p>
           <div className="mer-why-grid">
             {features.map((f) => (
-              <div className="mer-card" key={f.t}>
-                <div className="mer-ic" aria-hidden="true">
+              <div className="mer-card hv-lift hv-group" key={f.t}>
+                <div className="mer-ic hv-icon" aria-hidden="true">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M20 6 9 17l-5-5" />
                   </svg>
@@ -407,7 +421,7 @@ export default function Landing() {
           <p className="section-sub">{t("landing.teamsSub")}</p>
           <div className="team-grid">
             {teams.map((c) => (
-              <div key={c.t} className={`team-card ${c.tint}`}>
+              <div key={c.t} className={`team-card hv-lift ${c.tint}`}>
                 <h3>{c.t}</h3>
                 <p>{c.d}</p>
                 <Link className="btn btn-ghost" to={c.to}>{c.b}</Link>
@@ -437,21 +451,25 @@ export default function Landing() {
       {/* Closing band. The filigree sits on an inner wrapper rather than on
           .close-band itself, because theme.css styles that class with the
           background shorthand, which resets background-image. A wrapper has
-          no such rule, so the drawing cannot be wiped by load order. */}
+          no such rule, so the drawing cannot be wiped by load order. The neon
+          rides on the same wrapper for the same reason, in the indigo
+          variant, so the page opens and closes on the same light without
+          repeating itself exactly. */}
       <section className="close-band">
-        <div className="fil-hero">
+        <div className="fil-hero neon-host">
+          <NeonField variant="indigo" />
           <div className="container fil-over">
             <h2>
               {t("landing.closeA")} <span className="close-accent">{t("landing.closeAccent")}</span>{t("landing.closeB")}
             </h2>
             <p className="close-sub">{t("landing.closeSub")}</p>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 18, maxWidth: 760, margin: "0 auto", textAlign: "left" }}>
-              <div className="card" style={{ padding: 24 }}>
+              <div className="card hv-lift" style={{ padding: 24 }}>
                 <h3 style={{ fontSize: 18, color: "var(--ink)", marginBottom: 8 }}>{t("landing.ctaBrandTitle")}</h3>
                 <p style={{ color: "var(--muted)", fontSize: 14.5, margin: "0 0 18px" }}>{t("landing.ctaBrandSub")}</p>
                 <Link className="btn btn-primary" to="/discover">{t("landing.ctaBrandBtn")}</Link>
               </div>
-              <div className="card" style={{ padding: 24 }}>
+              <div className="card hv-lift" style={{ padding: 24 }}>
                 <h3 style={{ fontSize: 18, color: "var(--ink)", marginBottom: 8 }}>{t("landing.ctaCreatorTitle")}</h3>
                 <p style={{ color: "var(--muted)", fontSize: 14.5, margin: "0 0 18px" }}>{t("landing.ctaCreatorSub")}</p>
                 <Link className="btn btn-teal" to="/register?role=influencer">{t("landing.ctaCreatorBtn")}</Link>

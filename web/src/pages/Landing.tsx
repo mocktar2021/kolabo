@@ -5,13 +5,26 @@ import { Layout } from "../components/Layout";
 import { CreatorCard } from "../components/CreatorCard";
 import { AppStoreBadge } from "../components/AppStoreBadge";
 import { GooglePlayBadge } from "../components/GooglePlayBadge";
+import { TOOL_TILES, FlowArt } from "../components/LandingArt";
 import { api } from "../lib/api";
 import { CATEGORIES } from "../lib/categories";
 import { SOCIAL_PLATFORMS } from "../lib/socialPlatforms";
 import type { SearchResult } from "../lib/types";
+import "../lib/landingMeridianStrings";
+import "../styles/filigree.css";
+import "../styles/landingMeridian.css";
+
+/* MERIDIAN LAYOUT.
+
+   The page is an argument rather than a directory. It opens with a sentence
+   instead of a search box, and the escrow case comes second, while a first
+   time visitor is still deciding whether to believe any of this. Everything
+   that was already here still is, in a different order; the one section that
+   went away is the standalone band of six tool glyphs, which now sits inside
+   the problem column where it is evidence rather than a digression. */
 
 /* The featured grid renders only with at least this many creators. Fewer than
-   four and the landing page shows a half-empty shelf: one or two lonely cards
+   four and the landing page shows a half empty shelf: one or two lonely cards
    read as "nobody is here", which is worse than showing nothing at all. The
    same guard keeps our honesty automatic; until enough real profiles are
    seeded and searchable, the section simply stays hidden. */
@@ -28,93 +41,6 @@ const WF_TAB_COUNT = 6;
    moves, the other has to move with it. */
 const WF_ROTATE_MS = 5000;
 
-/* Shared attributes for the tool glyphs below: currentColor everywhere so a
-   tile's own colour drives the drawing, and aria-hidden because the label
-   right underneath already says what the glyph means. */
-const GLYPH_PROPS = {
-  width: 30,
-  height: 30,
-  viewBox: "0 0 24 24",
-  fill: "none",
-  stroke: "currentColor",
-  strokeWidth: 1.6,
-  strokeLinecap: "round",
-  strokeLinejoin: "round",
-  "aria-hidden": "true"
-} as const;
-
-/* The six tools Kolabo replaces, each with a small hand-drawn glyph.
-   Deliberately generic shapes rather than the real logos: what is being
-   replaced here are habits — a WhatsApp thread, cash handed over, a contract
-   printed and signed — more than SaaS products, so a plain chat bubble says
-   it better than a brand mark would. Copying those marks would also carry
-   trademark exposure for nothing in return. */
-const TOOL_TILES = [
-  {
-    key: "toolsT1",
-    /* Chat bubble. */
-    glyph: (
-      <svg {...GLYPH_PROPS}>
-        <path d="M4 6.5h16v10h-10l-4 3.5v-3.5H4Z" />
-        <path d="M8 10h8M8 13.2h5" />
-      </svg>
-    )
-  },
-  {
-    key: "toolsT2",
-    /* Spreadsheet grid. */
-    glyph: (
-      <svg {...GLYPH_PROPS}>
-        <rect x="3.5" y="4.5" width="17" height="15" rx="2" />
-        <path d="M3.5 9.5h17M3.5 14.5h17M9.2 4.5v15M14.8 4.5v15" />
-      </svg>
-    )
-  },
-  {
-    key: "toolsT3",
-    /* Banknote. */
-    glyph: (
-      <svg {...GLYPH_PROPS}>
-        <rect x="2.5" y="6.5" width="19" height="11" rx="2" />
-        <circle cx="12" cy="12" r="2.6" />
-        <path d="M6 10.2v3.6M18 10.2v3.6" />
-      </svg>
-    )
-  },
-  {
-    key: "toolsT4",
-    /* Paper document with a folded corner and written lines. */
-    glyph: (
-      <svg {...GLYPH_PROPS}>
-        <path d="M6 3.5h7.6L18.5 8.4V20.5H6Z" />
-        <path d="M13.6 3.5v4.9h4.9" />
-        <path d="M9 9.2h2.5M9 12.5h6.5M9 15.8h6.5" />
-      </svg>
-    )
-  },
-  {
-    key: "toolsT5",
-    /* Envelope. */
-    glyph: (
-      <svg {...GLYPH_PROPS}>
-        <rect x="2.5" y="5.5" width="19" height="13" rx="2" />
-        <path d="m3.4 7.2 8.6 6.1 8.6-6.1" />
-      </svg>
-    )
-  },
-  {
-    key: "toolsT6",
-    /* Notebook with a pencil beside it. */
-    glyph: (
-      <svg {...GLYPH_PROPS}>
-        <path d="M7 4h8v16H7z" />
-        <path d="M4.5 6.6h2.5M4.5 10h2.5M4.5 13.4h2.5M4.5 16.8h2.5" />
-        <path d="m16.4 18.6 3.9-4.4-1.7-1.5-3.9 4.4-.5 2z" />
-      </svg>
-    )
-  }
-];
-
 export default function Landing() {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -127,36 +53,25 @@ export default function Landing() {
   const [wfAuto, setWfAuto] = useState(true);
 
   useEffect(() => {
-    /* /discovery/featured rather than /discovery/search, and the difference is
-       the whole point. Search is DETERMINISTIC by design — verified first,
-       then biggest audience, then oldest profile — which is exactly right when
+    /* /discovery/featured rather than /discovery/search, and the difference
+       is the whole point. Search is deterministic by design, verified first,
+       then biggest audience, then oldest profile, which is exactly right when
        somebody is looking for a creator and exactly wrong when the page is
        looking for somebody to show them. Called with a limit of eight it put
-       the same eight faces above the fold on every visit, forever: the
-       ninth-ranked creator was invisible to every brand that never scrolled
-       and never searched, and the top eight collected every impression the
-       platform had to give. On a pilot roster that is not a ranking, it is a
-       lottery nobody can re-enter. Same eligibility rule, same card, random
-       order, so the roster actually gets seen.
+       the same eight faces above the fold on every visit, forever. Same
+       eligibility rule, same card, random order, so the roster gets seen.
 
        Silent failure by design: if discovery is down the list stays empty and
-       the featured section simply does not render. The landing page must never
-       show an error state for an optional proof section. */
+       the featured section simply does not render. The landing page must
+       never show an error state for an optional proof section. */
     api<SearchResult[]>("/discovery/featured?limit=8").then(setFeatured).catch(() => undefined);
   }, []);
 
   /* The footer's FAQ link points at "/#faq", and this is the half that makes
      it arrive. The answers live in the section near the bottom of this page
-     and there is no FAQ page to send anybody to, so the link is an anchor —
-     but react-router does not scroll to a hash on a client-side navigation,
-     which would land the visitor at the top of the landing page with the FAQ
-     eight sections below the fold. That is the same "nothing happened" the
-     wrong link produced, so the section scrolls itself into view.
-
-     prefers-reduced-motion gets an instant jump rather than a smooth one,
-     the same guard the workflow rotation below uses: a page that scrolls
-     itself for several hundred milliseconds is exactly the unrequested
-     movement that setting asks us to stop. */
+     and there is no FAQ page to send anybody to, so the link is an anchor,
+     but react-router does not scroll to a hash on a client side navigation.
+     prefers-reduced-motion gets an instant jump rather than a smooth one. */
   useEffect(() => {
     if (hash !== "#faq") return;
     const el = document.getElementById("faq");
@@ -167,12 +82,8 @@ export default function Landing() {
 
   /* The workflow section walks through its six tabs on its own, so a visitor
      who never clicks still sees that the flow does not stop at discovery.
-     Two guards on that:
-     - prefers-reduced-motion: a panel that swaps its own contents is exactly
-       the unrequested movement that setting asks us to stop, and it can be
-       genuinely disorienting, so the timer never starts at all.
-     - wfAuto: the first click hands control over for good, so we do not
-       fight the visitor for the panel. */
+     Two guards on that: prefers-reduced-motion stops the timer starting at
+     all, and wfAuto hands control over for good on the first click. */
   useEffect(() => {
     if (!wfAuto) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -196,6 +107,24 @@ export default function Landing() {
     navigate(`/discover?${qs.toString()}`);
   }
 
+  /* The escrow argument. Four risks on the left, four steps on the right, in
+     the order they actually happen. Copy lives in landingMeridianStrings.ts,
+     where the comment explains why every line of it is a claim the product
+     already makes and why not one of them carries a figure. */
+  const problems = [
+    t("meridian.p1"),
+    t("meridian.p2"),
+    t("meridian.p3"),
+    t("meridian.p4")
+  ];
+
+  const escrowSteps = [
+    { t: t("meridian.s1t"), d: t("meridian.s1d") },
+    { t: t("meridian.s2t"), d: t("meridian.s2d") },
+    { t: t("meridian.s3t"), d: t("meridian.s3d") },
+    { t: t("meridian.s4t"), d: t("meridian.s4d") }
+  ];
+
   /* Trust band cells: four statements about how a collaboration is
      protected. No figures here, and none waiting to be filled in later. */
   const trustStats = [
@@ -215,27 +144,20 @@ export default function Landing() {
   /* The market running the other way, for brands: post a brief and let
      creators come to you, instead of contacting them one at a time.
 
-     NOT ONE NUMBER IN THIS COPY, and no "exemples" note anywhere on the page
+     NOT ONE NUMBER IN THIS COPY, and no "examples" note anywhere on the page
      to excuse one either: the trust band above used to carry four invented
      counters behind exactly that excuse, and it no longer does. We do not
      know how many creators are on the platform, how fast a brief fills, or
      what a typical application looks like, and a marketing figure nobody can
-     stand behind is how a brand stops believing the rest of the page. The
-     only digits rendered here are the step ordinals .step-grid draws, which
-     are structure and not a claim.
-
-     The copy also has to be honest about the soft filter, because a brand
-     that thinks it set a hard one declines off-target applications unread:
-     targeting ranks who sees the brief first, it stops nobody applying. */
+     stand behind is how a brand stops believing the rest of the page. */
   const briefSteps = [
     { t: t("landing.brief1t"), d: t("landing.brief1d") },
     { t: t("landing.brief2t"), d: t("landing.brief2d") },
     { t: t("landing.brief3t"), d: t("landing.brief3d") }
   ];
 
-  /* Workflow tabs: one per shipped product area, nothing aspirational. The
-     copy lives in marketingStrings.ts; the tab label doubles as the panel
-     title. Six entries, matching WF_TAB_COUNT above. */
+  /* Workflow tabs: one per shipped product area, nothing aspirational. Six
+     entries, matching WF_TAB_COUNT above. */
   const wfTabs = [
     { tab: t("landing.wf1Tab"), d: t("landing.wf1D"), chips: [t("landing.wf1C1"), t("landing.wf1C2"), t("landing.wf1C3")] },
     { tab: t("landing.wf2Tab"), d: t("landing.wf2D"), chips: [t("landing.wf2C1"), t("landing.wf2C2"), t("landing.wf2C3")] },
@@ -246,79 +168,11 @@ export default function Landing() {
   ];
   const wfTints = ["wf-tint-a", "wf-tint-b", "wf-tint-c", "wf-tint-d"];
 
-  /* Illustrative vignettes for the workflow panels: styled divs only, no
-     images to load and almost nothing extra to localise. */
-  function wfArt(i: number) {
-    switch (i) {
-      case 0:
-        return (
-          <div className="mock-card">
-            <div className="mock-row">
-              <span className="mock-avatar" />
-              <span className="mock-lines"><span className="mock-line w-60" /><span className="mock-line w-40" /></span>
-              <span className="mock-pill">25 000 XOF</span>
-            </div>
-            <div className="mock-row">
-              <span className="mock-avatar" />
-              <span className="mock-lines"><span className="mock-line w-70" /><span className="mock-line w-50" /></span>
-              <span className="mock-pill">40 000 XOF</span>
-            </div>
-            <div className="mock-row">
-              <span className="mock-avatar" />
-              <span className="mock-lines"><span className="mock-line w-50" /><span className="mock-line w-40" /></span>
-              <span className="mock-pill">15 000 XOF</span>
-            </div>
-          </div>
-        );
-      case 1:
-        return (
-          <div className="mock-card">
-            <span className="mock-line w-70" style={{ height: 10 }} />
-            <div className="mock-chip-row">
-              <span className="mock-chip">2 × Reel</span>
-              <span className="mock-chip">1 × Story</span>
-              <span className="mock-chip">500 000 XOF</span>
-            </div>
-            <span className="mock-line w-40" />
-          </div>
-        );
-      case 2:
-        return (
-          <div className="mock-card">
-            <span className="mock-line w-80" />
-            <span className="mock-line w-60" />
-            <div className="mock-sign"><span className="mock-check">✓</span>{t("contract.businessSigned")}</div>
-            <div className="mock-sign"><span className="mock-check">✓</span>{t("contract.creatorSigned")}</div>
-          </div>
-        );
-      case 3:
-        return (
-          <div className="mock-card">
-            <div className="mock-kv"><span>{t("contract.escrowStatus")}</span><span className="mock-status held">{t("escrow.status_held")}</span></div>
-            <div className="mock-amount">250 000 XOF</div>
-            <div className="mock-kv"><span>Mobile Money</span><span className="mock-status released">{t("escrow.status_released")}</span></div>
-          </div>
-        );
-      case 4:
-        return (
-          <div className="mock-chat">
-            <div className="mock-bubble">{t("landing.wfChat1")}</div>
-            <div className="mock-bubble me">{t("landing.wfChat2")}</div>
-          </div>
-        );
-      default:
-        return (
-          <div className="mock-card">
-            <div className="mock-stars">★★★★★</div>
-            <p className="mock-quote">{t("landing.wfReview")}</p>
-            <div className="mock-row">
-              <span className="mock-avatar" />
-              <span className="mock-lines"><span className="mock-line w-40" /></span>
-            </div>
-          </div>
-        );
-    }
-  }
+  const features = [
+    { t: t("landing.f1t"), d: t("landing.f1d") },
+    { t: t("landing.f2t"), d: t("landing.f2d") },
+    { t: t("landing.f3t"), d: t("landing.f3d") }
+  ];
 
   const teams = [
     { t: t("landing.team1t"), d: t("landing.team1d"), b: t("landing.team1b"), to: "/discover", tint: "wf-tint-a" },
@@ -336,35 +190,100 @@ export default function Landing() {
 
   return (
     <Layout>
-      <section className="hero-dark">
-        <div className="container">
-          <h1>
-            {t("landing.heroA")} <span className="accent">{t("landing.heroAccent")}</span> {t("landing.heroB")}
-          </h1>
-          <p className="hero-sub">{t("landing.lead")}</p>
+      {/* The hero states the case and then offers the search underneath it.
+          Left aligned so the filigree arcs on the right stay visible. */}
+      <section className="mer-hero fil-hero">
+        <div className="container fil-over">
+          <div className="mer-hero-inner">
+            <p className="mer-kicker">{t("meridian.heroKicker")}</p>
+            <h1 className="mer-h1">
+              {t("landing.heroA")} <span className="mer-accent">{t("landing.heroAccent")}</span> {t("landing.heroB")}
+            </h1>
+            <p className="mer-lead">{t("landing.lead")}</p>
 
-          <form className="search-bar" onSubmit={onSearch}>
-            <select value={platform} onChange={(e) => setPlatform(e.target.value)} aria-label={t("landing.platform")}>
-              <option value="">{t("landing.allPlatforms")}</option>
-              {SOCIAL_PLATFORMS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
-            </select>
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("landing.searchPlaceholder")} />
-            <button className="btn btn-primary" type="submit">{t("landing.searchCreators")}</button>
-          </form>
+            <form className="search-bar" onSubmit={onSearch}>
+              <select value={platform} onChange={(e) => setPlatform(e.target.value)} aria-label={t("landing.platform")}>
+                <option value="">{t("landing.allPlatforms")}</option>
+                {SOCIAL_PLATFORMS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
+              </select>
+              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("landing.searchPlaceholder")} />
+              <button className="btn btn-primary" type="submit">{t("landing.searchCreators")}</button>
+            </form>
 
-          <div className="chip-row">
-            {CATEGORIES.slice(0, 8).map((c) => (
-              <Link key={c} className="chip" to={`/discover?category=${c}`}>{t(`cat.${c}`)}</Link>
-            ))}
+            <div className="chip-row">
+              {CATEGORIES.slice(0, 8).map((c) => (
+                <Link key={c} className="chip" to={`/discover?category=${c}`}>{t(`cat.${c}`)}</Link>
+              ))}
+            </div>
+            <p className="mer-note">{t("landing.freeToSearch")}</p>
+            <div className="mer-badges">
+              <AppStoreBadge height={44} />
+              <GooglePlayBadge height={44} />
+            </div>
           </div>
-          <p style={{ textAlign: "center", color: "#8b93a7", fontSize: 13, marginTop: 18 }}>{t("landing.freeToSearch")}</p>
-          {/* The phone apps, under the search rather than above it: the
-              search is what this page is for, and the badges are the second
-              way in for somebody who would rather have it on their phone.
-              Centred to sit on the same axis as everything above it. */}
-          <div style={{ display: "flex", justifyContent: "center", flexWrap: "wrap", marginTop: 6 }}>
-            <AppStoreBadge height={44} />
-            <GooglePlayBadge height={44} />
+        </div>
+      </section>
+
+      {/* The argument. This is the section the layout exists for: escrow
+          written out as a sequence rather than named as a feature. */}
+      <section className="mer-arg">
+        <div className="container">
+          <p className="mer-kicker-dark">{t("meridian.kicker")}</p>
+          <h2 className="mer-h2">{t("meridian.title")}</h2>
+          <p className="mer-sub">{t("meridian.sub")}</p>
+
+          <div className="mer-arg-grid">
+            <div className="mer-col mer-col-problem">
+              <span className="mer-tag">{t("meridian.problemTag")}</span>
+              <h3 className="mer-col-title">{t("meridian.problemTitle")}</h3>
+              <p className="mer-col-note">{t("meridian.problemNote")}</p>
+              <ul className="mer-list">
+                {problems.map((p) => <li key={p}>{p}</li>)}
+              </ul>
+              <p className="mer-tools-note">{t("meridian.toolsNote")}</p>
+              <div className="mer-tools">
+                {TOOL_TILES.map((tile) => (
+                  <span key={tile.key} className="mer-tool">
+                    {tile.glyph}
+                    {t(`landing.${tile.key}`)}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <div className="mer-col mer-col-solution">
+              <span className="mer-tag">{t("meridian.solutionTag")}</span>
+              <h3 className="mer-col-title">{t("meridian.solutionTitle")}</h3>
+              <p className="mer-col-note">{t("meridian.solutionNote")}</p>
+              <ol className="mer-steps">
+                {escrowSteps.map((s) => (
+                  <li key={s.t}>
+                    <strong>{s.t}</strong>
+                    {s.d}
+                  </li>
+                ))}
+              </ol>
+              <Link className="btn btn-teal mer-cta" to="/register">{t("meridian.solutionCta")}</Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div className="fil-rule" aria-hidden="true" />
+
+      {/* Trust band: the non numeric trust statements built above. The
+          filigree lattice runs full bleed behind it, which is why the
+          container is nested rather than carried by the section itself. */}
+      <section className="section tb-band fil-lattice">
+        <div className="container fil-over">
+          <h2 style={{ textAlign: "center", marginBottom: 26 }}>{t("landing.trustedBy")}</h2>
+          <div className="tb-grid">
+            {trustStats.map((s) => (
+              <div key={s.l} className="tb-cell">
+                <div className="tb-value">{s.v}</div>
+                <div className="tb-label">{s.l}</div>
+              </div>
+            ))}
           </div>
         </div>
       </section>
@@ -384,36 +303,7 @@ export default function Landing() {
         </section>
       )}
 
-      {/* Trust band: the non-numeric trust statements built above. */}
-      <section className="container section tb-band">
-        {/* The heading is a heading. It used to be a small grey label above
-            four large stat cards, which made it read as a caption belonging to
-            the numbers rather than as the title of the section — backwards,
-            and the only section on the page doing it. The size comes from
-            `.section h2` in theme.css, the same rule every other section
-            heading here uses, so nothing is invented: the band simply carries
-            `.section` (its padding stays `.tb-band`'s either way, that rule
-            comes later in the file). Only the centring is local, matching the
-            centred grid underneath.
-
-            THE PILOT LINE THAT USED TO SIT UNDER THIS GRID IS GONE. It read
-            "Pilote au Bénin et au Togo." on a product now open in four
-            markets, and a public claim about where a marketplace operates is
-            exactly the kind of detail a brand checks. The countries question
-            is answered properly in the guide; this band is about how a
-            collaboration is protected, not about geography. */}
-        <h2 style={{ textAlign: "center", marginBottom: 26 }}>{t("landing.trustedBy")}</h2>
-        <div className="tb-grid">
-          {trustStats.map((s) => (
-            <div key={s.l} className="tb-cell">
-              <div className="tb-value">{s.v}</div>
-              <div className="tb-label">{s.l}</div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="section" style={{ background: "var(--surface)" }}>
+      <section className="section" style={{ backgroundColor: "var(--surface)" }}>
         <div className="container">
           <h2>{t("landing.howItWorks")}</h2>
           <p className="section-sub">{t("landing.howItWorksSub")}</p>
@@ -460,71 +350,34 @@ export default function Landing() {
               ))}
             </div>
           </div>
-          <div aria-hidden="true">{wfArt(wfActive)}</div>
+          <div aria-hidden="true"><FlowArt index={wfActive} /></div>
         </div>
       </section>
 
-      {/* Tool tiles: deliberately generic glyphs rather than third-party
-          logos. The tools being replaced here are habits (WhatsApp, cash,
-          paper) more than SaaS products, so a drawn chat bubble or banknote
-          carries the meaning just as well — and copying brand marks would
-          carry trademark exposure for no gain. Shapes live in TOOL_TILES. */}
-      <section className="section tools-band">
-        <div className="container tools-grid">
-          <div>
-            <h2>{t("landing.toolsTitle")}</h2>
-            <p className="section-sub" style={{ marginBottom: 0 }}>{t("landing.toolsBody")}</p>
-          </div>
-          <div className="tool-tiles" aria-hidden="true">
-            {TOOL_TILES.map((tile) => (
-              <span key={tile.key} className="tool-tile">
-                {tile.glyph}
-                <span className="tool-tile-label">{t(`landing.${tile.key}`)}</span>
-              </span>
-            ))}
-            <span className="tool-tile tool-hub">{t("landing.toolsHub")}</span>
-          </div>
-        </div>
-      </section>
-
-      <section className="time-band">
-        <div className="container">
-          <p className="time-kicker">{t("landing.timeKicker")}</p>
-          <h2>{t("landing.timeHeadline")}</h2>
-          <p className="time-line">{t("landing.timeLine")}</p>
-          <Link className="btn btn-teal btn-lg" to="/register">{t("landing.timeCta")}</Link>
-        </div>
-      </section>
-
-      <section className="container section">
-        <h2>{t("landing.whyKolabo")}</h2>
-        <p className="section-sub">{t("landing.whySub")}</p>
-        <div className="feature-grid">
-          {[
-            { t: t("landing.f1t"), d: t("landing.f1d") },
-            { t: t("landing.f2t"), d: t("landing.f2d") },
-            { t: t("landing.f3t"), d: t("landing.f3d") }
-          ].map((f) => (
-            <div className="feature" key={f.t}>
-              <div className="ic" aria-hidden="true">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M20 6 9 17l-5-5" />
-                </svg>
+      {/* The three reasons, laid over the large filigree watermark. */}
+      <section className="mer-why fil-soft">
+        <div className="container fil-over">
+          <h2 className="mer-h2">{t("landing.whyKolabo")}</h2>
+          <p className="mer-sub">{t("landing.whySub")}</p>
+          <div className="mer-why-grid">
+            {features.map((f) => (
+              <div className="mer-card" key={f.t}>
+                <div className="mer-ic" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M20 6 9 17l-5-5" />
+                  </svg>
+                </div>
+                <h3>{f.t}</h3>
+                <p>{f.d}</p>
               </div>
-              <h3>{f.t}</h3>
-              <p>{f.d}</p>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </section>
 
       {/* The other direction of the market, for brands: post a brief and let
-          creators apply, instead of finding every one of them yourself. Placed
-          beside the other brand-facing blocks (it sits directly above "Pour
-          les équipes") and built from the same .step-grid the how-it-works
-          section uses, so it reads as part of the page rather than as a
-          bolted-on announcement. See briefSteps above for why there is not a
-          single figure in this copy. */}
+          creators apply, instead of finding every one of them yourself. See
+          briefSteps above for why there is not a single figure in this copy. */}
       <section className="container section">
         <h2>{t("landing.briefTitle")}</h2>
         <p className="section-sub">{t("landing.briefSub")}</p>
@@ -539,7 +392,16 @@ export default function Landing() {
         </div>
       </section>
 
-      <section className="section" style={{ background: "var(--surface)" }}>
+      <section className="time-band">
+        <div className="container">
+          <p className="time-kicker">{t("landing.timeKicker")}</p>
+          <h2>{t("landing.timeHeadline")}</h2>
+          <p className="time-line">{t("landing.timeLine")}</p>
+          <Link className="btn btn-teal btn-lg" to="/register">{t("landing.timeCta")}</Link>
+        </div>
+      </section>
+
+      <section className="section" style={{ backgroundColor: "var(--surface)" }}>
         <div className="container">
           <h2>{t("landing.teamsTitle")}</h2>
           <p className="section-sub">{t("landing.teamsSub")}</p>
@@ -555,11 +417,10 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* id="faq" is where the footer's "Questions fréquentes" / "FAQ" link
-          lands (SiteFooter in components/Layout.tsx). That link used to point
-          at /pricing, which answers one of the four questions below and none
-          of the other three. Renaming or removing this id breaks it again. */}
-      <section id="faq" className="section" style={{ background: "var(--surface)" }}>
+      {/* id="faq" is where the footer's "Questions fréquentes" and "FAQ" link
+          lands (SiteFooter in components/Layout.tsx). Renaming or removing
+          this id breaks that link. */}
+      <section id="faq" className="section" style={{ backgroundColor: "var(--surface)" }}>
         <div className="container" style={{ maxWidth: 760 }}>
           <h2>{t("landing.faq")}</h2>
           <div style={{ marginTop: 14 }}>
@@ -573,31 +434,34 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* Closing band: one dark door out, with the same two audience cards as
-          before — brands go straight to the catalogue, creators to
-          registration with the same role hint the old CTA used. */}
+      {/* Closing band. The filigree sits on an inner wrapper rather than on
+          .close-band itself, because theme.css styles that class with the
+          background shorthand, which resets background-image. A wrapper has
+          no such rule, so the drawing cannot be wiped by load order. */}
       <section className="close-band">
-        <div className="container">
-          <h2>
-            {t("landing.closeA")} <span className="close-accent">{t("landing.closeAccent")}</span>{t("landing.closeB")}
-          </h2>
-          <p className="close-sub">{t("landing.closeSub")}</p>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 18, maxWidth: 760, margin: "0 auto", textAlign: "left" }}>
-            <div className="card" style={{ padding: 24 }}>
-              <h3 style={{ fontSize: 18, color: "var(--ink)", marginBottom: 8 }}>{t("landing.ctaBrandTitle")}</h3>
-              <p style={{ color: "var(--muted)", fontSize: 14.5, margin: "0 0 18px" }}>{t("landing.ctaBrandSub")}</p>
-              <Link className="btn btn-primary" to="/discover">{t("landing.ctaBrandBtn")}</Link>
+        <div className="fil-hero">
+          <div className="container fil-over">
+            <h2>
+              {t("landing.closeA")} <span className="close-accent">{t("landing.closeAccent")}</span>{t("landing.closeB")}
+            </h2>
+            <p className="close-sub">{t("landing.closeSub")}</p>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 18, maxWidth: 760, margin: "0 auto", textAlign: "left" }}>
+              <div className="card" style={{ padding: 24 }}>
+                <h3 style={{ fontSize: 18, color: "var(--ink)", marginBottom: 8 }}>{t("landing.ctaBrandTitle")}</h3>
+                <p style={{ color: "var(--muted)", fontSize: 14.5, margin: "0 0 18px" }}>{t("landing.ctaBrandSub")}</p>
+                <Link className="btn btn-primary" to="/discover">{t("landing.ctaBrandBtn")}</Link>
+              </div>
+              <div className="card" style={{ padding: 24 }}>
+                <h3 style={{ fontSize: 18, color: "var(--ink)", marginBottom: 8 }}>{t("landing.ctaCreatorTitle")}</h3>
+                <p style={{ color: "var(--muted)", fontSize: 14.5, margin: "0 0 18px" }}>{t("landing.ctaCreatorSub")}</p>
+                <Link className="btn btn-teal" to="/register?role=influencer">{t("landing.ctaCreatorBtn")}</Link>
+              </div>
             </div>
-            <div className="card" style={{ padding: 24 }}>
-              <h3 style={{ fontSize: 18, color: "var(--ink)", marginBottom: 8 }}>{t("landing.ctaCreatorTitle")}</h3>
-              <p style={{ color: "var(--muted)", fontSize: 14.5, margin: "0 0 18px" }}>{t("landing.ctaCreatorSub")}</p>
-              <Link className="btn btn-teal" to="/register?role=influencer">{t("landing.ctaCreatorBtn")}</Link>
+            <div className="close-chips">
+              <span className="close-chip">{t("landing.closeChip1")}</span>
+              <span className="close-chip">{t("landing.closeChip2")}</span>
+              <span className="close-chip">{t("landing.closeChip3")}</span>
             </div>
-          </div>
-          <div className="close-chips">
-            <span className="close-chip">{t("landing.closeChip1")}</span>
-            <span className="close-chip">{t("landing.closeChip2")}</span>
-            <span className="close-chip">{t("landing.closeChip3")}</span>
           </div>
         </div>
       </section>

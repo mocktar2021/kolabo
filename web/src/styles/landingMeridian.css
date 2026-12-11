@@ -7,9 +7,9 @@
 
    EVERY SELECTOR IS PREFIXED mer- so nothing here can reach a page that does
    not ask for it. Two exceptions, both deliberate: .mer-hero .search-bar and
-   .mer-hero .chip-row re-aim components that theme.css centres, because
-   rebuilding a search bar to move it left would be worse than nudging the one
-   that already works.
+   .mer-hero .chip-row re-aim components that theme.css lays out, because
+   rebuilding a search bar to move it would be worse than nudging the one that
+   already works.
 
    SPECIFICITY NOTE. theme.css carries `.section h2`, which is two parts and
    therefore outranks a single class. Headings here are written as
@@ -22,66 +22,159 @@
 
 /* ---------- hero ---------- */
 
-/* Left aligned on purpose. The centred hero puts the search box at the
-   optical centre and makes it the subject of the page; here the sentence is
-   the subject and the search box is the first thing you can do about it. The
-   text column stops well short of the full width so the filigree arcs on the
-   right stay visible rather than being covered. */
+/* Centred, and built to the proportions of the reference this layout is
+   modelled on: one big centred statement on a near black ground, a star
+   field, two soft sweeps of light, and the thing you can actually do sitting
+   underneath it.
+
+   The ground is #0b0d14, a deeper sibling of the #14161f the rest of the dark
+   bands use. The reference goes almost pure black; this stops short of that
+   so the hero still belongs to the same page as the closing band.
+
+   WHAT IS DELIBERATELY NOT THE REFERENCE. Its accent is electric blue and its
+   light is white; ours is teal and indigo, because the point of borrowing a
+   composition is the composition. And where it puts two marketing buttons, we
+   keep the search bar: search is free here, needs no account, and is the one
+   thing a first time visitor can usefully do. */
 .mer-hero {
-  background-color: #14161f;
+  background-color: #0b0d14;
   color: #fff;
-  padding: 78px 0 64px;
+  padding: 104px 0 96px;
+  text-align: center;
 }
 
-.mer-hero-inner { max-width: 760px; }
+.mer-hero-inner { max-width: 1000px; margin: 0 auto; }
+
+/* The star field. Twelve fixed points rather than a generated pattern: a
+   repeating tile reads as a texture, and the eye catches the repeat. Placed
+   by hand they read as sky. Two of them are teal and one indigo, which is the
+   only reason this does not look like every other dark hero. */
+.mer-hero .neon-wrap {
+  background-image:
+    radial-gradient(2.4px 2.4px at 12% 18%, rgba(255, 255, 255, 0.95), transparent 62%),
+    radial-gradient(2.1px 2.1px at 27% 62%, rgba(255, 255, 255, 0.75), transparent 62%),
+    radial-gradient(2.6px 2.6px at 41% 12%, rgba(255, 255, 255, 0.85), transparent 62%),
+    radial-gradient(2.1px 2.1px at 58% 74%, rgba(18, 179, 166, 0.75), transparent 60%),
+    radial-gradient(2.3px 2.3px at 69% 28%, rgba(255, 255, 255, 0.80), transparent 62%),
+    radial-gradient(2.0px 2.0px at 82% 56%, rgba(255, 255, 255, 0.65), transparent 62%),
+    radial-gradient(2.5px 2.5px at 91% 22%, rgba(51, 65, 173, 0.85), transparent 60%),
+    radial-gradient(2.1px 2.1px at 7% 78%, rgba(255, 255, 255, 0.70), transparent 62%),
+    radial-gradient(2.2px 2.2px at 35% 88%, rgba(255, 255, 255, 0.60), transparent 62%),
+    radial-gradient(2.4px 2.4px at 76% 86%, rgba(18, 179, 166, 0.55), transparent 60%),
+    radial-gradient(2.0px 2.0px at 50% 40%, rgba(255, 255, 255, 0.55), transparent 62%),
+    radial-gradient(2.3px 2.3px at 19% 42%, rgba(255, 255, 255, 0.65), transparent 62%);
+}
+
+/* The two sweeps of light that cross the reference's hero. Very wide, very
+   flat ellipses, blurred hard and tilted a few degrees in opposite
+   directions. Teal leads one, indigo the other, same as the filigree. */
+.mer-hero .neon-wrap::before,
+.mer-hero .neon-wrap::after {
+  content: "";
+  position: absolute;
+  left: -20%;
+  width: 140%;
+  border-radius: 50%;
+  filter: blur(46px);
+  pointer-events: none;
+}
+
+.mer-hero .neon-wrap::before {
+  top: 16%;
+  height: 230px;
+  background: linear-gradient(100deg, rgba(255, 255, 255, 0) 0%, rgba(18, 179, 166, 0.20) 32%, rgba(255, 255, 255, 0.14) 52%, rgba(51, 65, 173, 0.22) 72%, rgba(255, 255, 255, 0) 100%);
+  transform: rotate(-7deg);
+}
+
+.mer-hero .neon-wrap::after {
+  bottom: 4%;
+  height: 190px;
+  background: linear-gradient(80deg, rgba(255, 255, 255, 0) 0%, rgba(51, 65, 173, 0.24) 36%, rgba(255, 255, 255, 0.10) 58%, rgba(18, 179, 166, 0.18) 78%, rgba(255, 255, 255, 0) 100%);
+  transform: rotate(5deg);
+}
+
+/* The glows pull in tight behind the headline here rather than rising from
+   the corners, and the ring goes: against a star field it reads as a lens
+   flare rather than as geometry. */
+.mer-hero .neon-a { left: 2%; bottom: -18%; width: 52%; padding-bottom: 52%; }
+.mer-hero .neon-b { right: 2%; bottom: -22%; width: 54%; padding-bottom: 54%; }
+.mer-hero .neon-ring { display: none; }
 
 .mer-hero .mer-kicker {
-  display: inline-block;
-  font-size: 12.5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--teal);
-  border: 1px solid rgba(18, 179, 166, 0.35);
-  background-color: rgba(18, 179, 166, 0.10);
+  color: #cfd4e0;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background-color: rgba(255, 255, 255, 0.05);
   border-radius: 999px;
-  padding: 6px 14px;
-  margin: 0 0 22px;
+  padding: 7px 15px;
+  margin: 0 0 26px;
 }
 
+/* The one teal mark in the pill, drawn rather than marked up so the component
+   stays a single element. */
+.mer-hero .mer-kicker::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--teal);
+  flex: none;
+}
+
+/* Large, but not as large as the reference. Its headline is four short
+   English words; ours is a full bilingual sentence and the French runs about
+   a fifth longer again, so this lands on three lines rather than two instead
+   of breaking into five. */
 .mer-hero .mer-h1 {
   font-family: var(--font-display);
-  font-size: clamp(34px, 5.2vw, 56px);
-  line-height: 1.04;
-  letter-spacing: -0.015em;
+  font-weight: 600;
+  font-size: clamp(33px, 5.1vw, 62px);
+  line-height: 0.99;
+  letter-spacing: -0.022em;
   color: #fff;
-  text-align: left;
-  margin: 0 0 18px;
-  max-width: 15em;
+  text-align: center;
+  margin: 0 auto 22px;
+  max-width: 17ch;
 }
 
-.mer-hero .mer-accent { color: var(--teal); }
+/* A lighter tint of the brand teal. #12b3a6 is tuned for white backgrounds
+   and goes muddy against near black, so the accent lifts to keep contrast. */
+.mer-hero .mer-accent { color: #5bd6cb; }
 
 .mer-hero .mer-lead {
-  color: #b9bfcc;
-  font-size: 17.5px;
-  line-height: 1.5;
-  margin: 0 0 30px;
-  max-width: 33em;
+  color: #9aa2b4;
+  font-size: 17px;
+  line-height: 1.55;
+  margin: 0 auto 34px;
+  max-width: 620px;
 }
 
 /* The search bar and the chips are theme.css components built for exactly
-   this dark band. Only their alignment changes. */
-.mer-hero .search-bar { margin: 0; max-width: 680px; }
-.mer-hero .chip-row { justify-content: flex-start; margin-top: 18px; }
+   this dark band. Only their placement changes. The shadow deepens because
+   the ground underneath it is darker than the one they were drawn for. */
+.mer-hero .search-bar {
+  margin: 0 auto;
+  max-width: 720px;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.45);
+}
 
-.mer-hero .mer-note { color: #8b93a7; font-size: 13px; margin: 16px 0 0; }
+.mer-hero .chip-row { justify-content: center; margin-top: 22px; }
+
+.mer-hero .mer-note { color: #7f8699; font-size: 13.5px; margin: 20px 0 0; }
 
 .mer-hero .mer-badges {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  margin-top: 10px;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 22px;
 }
 
 /* ---------- the argument ---------- */
@@ -336,7 +429,12 @@
 }
 
 @media (max-width: 680px) {
-  .mer-hero { padding: 54px 0 48px; }
+  /* The sweeps are sized as a share of width, so on a narrow screen they
+     shrink to ribbons and the hero loses its light. Taller and softer. */
+  .mer-hero { padding: 64px 0 56px; }
+  .mer-hero .mer-h1 { line-height: 1.04; }
+  .mer-hero .neon-wrap::before { height: 300px; filter: blur(60px); }
+  .mer-hero .neon-wrap::after { height: 260px; filter: blur(60px); }
   .mer-why-grid { grid-template-columns: 1fr; }
   .mer-col { padding: 26px 22px 28px; }
   .mer-why { padding: 56px 0 58px; }

@@ -1,0 +1,73 @@
+/* Kolabo filigree.
+
+   One motif, drawn once, shared by every section that needs texture. Two
+   families of concentric arcs rise from the left and the right and meet in
+   the middle: the brand in one drawing, a company and a creator arriving from
+   opposite sides and meeting on Kolabo. Teal rises on the left, indigo on the
+   right, both from the existing brand tokens.
+
+   Everything here is a CSS background made of inline SVG, so the whole set
+   costs no network request and about 3 KB of stylesheet. That matters on a
+   phone on mobile data in Cotonou far more than it does on a laptop, and it
+   is the reason none of this is a PNG.
+
+   Opacity is baked into each drawing rather than applied to the element, so a
+   filigree can sit behind live text without dimming it. Anything placed on
+   top of one of these needs position: relative to stay above it. */
+
+/* THE MEETING, on the dark hero and the dark closing band. Kept faint enough
+   that white display type over it still clears contrast comfortably: the arcs
+   land around #1d2630 against #14161f, so text contrast is untouched. */
+.fil-hero {
+  position: relative;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 300' preserveAspectRatio='xMidYMax meet'%3E%3Cg fill='none' stroke='%2312b3a6' stroke-opacity='0.30' stroke-width='1.1'%3E%3Cpath d='M-60,340 A 300 300 0 0 1 540,340'/%3E%3Cpath d='M0,340 A 240 240 0 0 1 480,340'/%3E%3Cpath d='M60,340 A 180 180 0 0 1 420,340'/%3E%3Cpath d='M120,340 A 120 120 0 0 1 360,340'/%3E%3C/g%3E%3Cg fill='none' stroke='%233341ad' stroke-opacity='0.34' stroke-width='1.1'%3E%3Cpath d='M660,340 A 300 300 0 0 1 1260,340'/%3E%3Cpath d='M720,340 A 240 240 0 0 1 1200,340'/%3E%3Cpath d='M780,340 A 180 180 0 0 1 1140,340'/%3E%3Cpath d='M840,340 A 120 120 0 0 1 1080,340'/%3E%3C/g%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: center bottom;
+  background-size: 100% auto;
+}
+
+/* THE MEETING again, for light sections. Same geometry, indigo on both sides
+   and much quieter, because a light background shows linework far more than a
+   dark one does. */
+.fil-soft {
+  position: relative;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 300' preserveAspectRatio='xMidYMax meet'%3E%3Cg fill='none' stroke='%231f2a78' stroke-opacity='0.09' stroke-width='1.1'%3E%3Cpath d='M-60,340 A 300 300 0 0 1 540,340'/%3E%3Cpath d='M0,340 A 240 240 0 0 1 480,340'/%3E%3Cpath d='M60,340 A 180 180 0 0 1 420,340'/%3E%3C/g%3E%3Cg fill='none' stroke='%2312b3a6' stroke-opacity='0.12' stroke-width='1.1'%3E%3Cpath d='M660,340 A 300 300 0 0 1 1260,340'/%3E%3Cpath d='M720,340 A 240 240 0 0 1 1200,340'/%3E%3Cpath d='M780,340 A 180 180 0 0 1 1140,340'/%3E%3C/g%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: center bottom;
+  background-size: 100% auto;
+}
+
+/* THE LATTICE, the secondary texture. Nested lozenges, deliberately small and
+   almost invisible. One band per page at most: used twice it stops being
+   texture and becomes wallpaper. */
+.fil-lattice {
+  position: relative;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='86' height='86' viewBox='0 0 86 86'%3E%3Cg fill='none' stroke='%231f2a78' stroke-opacity='0.075' stroke-width='1.1'%3E%3Cpath d='M43,4 L82,43 L43,82 L4,43 Z'/%3E%3Cpath d='M43,22 L64,43 L43,64 L22,43 Z'/%3E%3C/g%3E%3C/svg%3E");
+  background-repeat: repeat;
+}
+
+/* THE RULE, the seam between two sections. The braid from the same family
+   reduced to one hairline with a single teal node at its centre. It is a
+   decorative separator and carries nothing, so it is a block of its own
+   rather than a border on a section that means something. */
+.fil-rule {
+  height: 46px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 46'%3E%3Cg fill='none' stroke='%231f2a78' stroke-opacity='0.18' stroke-width='1.2' stroke-linecap='round'%3E%3Cpath d='M300,23 Q330,8 360,23 T420,23 T480,23 T540,23 T600,23 T660,23 T720,23 T780,23 T840,23 T900,23'/%3E%3C/g%3E%3Ccircle cx='600' cy='23' r='3.2' fill='%2312b3a6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 100% 46px;
+}
+
+/* Content laid over any filigree. The background sits on the section itself,
+   so children only need to be in the normal flow, but anything positioned
+   needs to win the stacking order explicitly. */
+.fil-over { position: relative; z-index: 1; }
+
+/* On a narrow screen the arcs crowd the text, because the drawing keeps its
+   aspect while the box gets much taller than it is wide. Pulling the
+   background wider than the viewport pushes the busy middle out past the
+   edges and leaves the quiet part behind the words. */
+@media (max-width: 720px) {
+  .fil-hero, .fil-soft { background-size: 260% auto; }
+  .fil-rule { background-size: 300% 46px; }
+}

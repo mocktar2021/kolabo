@@ -5,12 +5,15 @@ import { Layout } from "../components/Layout";
 import { CreatorCard } from "../components/CreatorCard";
 import { AppStoreBadge } from "../components/AppStoreBadge";
 import { GooglePlayBadge } from "../components/GooglePlayBadge";
+import { NeonField } from "../components/NeonField";
 import { TOOL_TILES, LandingMock } from "../components/LandingAtlasArt";
 import { api } from "../lib/api";
 import { CATEGORIES } from "../lib/categories";
 import { SOCIAL_PLATFORMS } from "../lib/socialPlatforms";
+import { startReveal } from "../lib/revealOnScroll";
 import type { SearchResult } from "../lib/types";
 import "../styles/filigree.css";
+import "../styles/motion.css";
 import "../styles/landingAtlas.css";
 
 /* The featured grid renders only with at least this many creators. Fewer than
@@ -66,6 +69,12 @@ export default function Landing() {
        show an error state for an optional proof section. */
     api<SearchResult[]>("/discovery/featured?limit=8").then(setFeatured).catch(() => undefined);
   }, []);
+
+  /* The scroll reveal. Runs once, after the first paint, which is also why the
+     featured shelf is exempt: it arrives later, so it is never observed and
+     simply appears. That is the right outcome. A card that fades in whenever
+     an API happens to answer reads as a glitch, not as motion. */
+  useEffect(() => startReveal(), []);
 
   /* The footer's FAQ link points at "/#faq", and this is the half that makes
      it arrive. The answers live in the section near the bottom of this page
@@ -160,8 +169,13 @@ export default function Landing() {
     <Layout>
       {/* The hero carries the filigree, so it sets background-color and never
           the background shorthand, which would reset the background-image the
-          filigree lives in. Same rule on every fil- section below. */}
-      <section className="atl-hero fil-hero">
+          filigree lives in. Same rule on every fil- section below.
+
+          neon-host clips the glow and gives the section a stacking context.
+          The NeonField is a sibling of the container, not a child of it, so
+          the scroll reveal never picks it up as something to animate. */}
+      <section className="atl-hero fil-hero neon-host">
+        <NeonField />
         <div className="container fil-over">
           <h1 className="atl-h1">
             {t("landing.heroA")} <span className="accent">{t("landing.heroAccent")}</span> {t("landing.heroB")}
@@ -243,7 +257,7 @@ export default function Landing() {
             {BENTO.map((cell) => {
               const a = areas[cell.area];
               return (
-                <article key={cell.area} className={`atl-card ${cell.span}`}>
+                <article key={cell.area} className={`atl-card hv-lift ${cell.span}`}>
                   <h3>{a.title}</h3>
                   <p>{a.body}</p>
                   <div className="atl-ticks">
@@ -289,8 +303,8 @@ export default function Landing() {
               { t: t("landing.f2t"), d: t("landing.f2d") },
               { t: t("landing.f3t"), d: t("landing.f3d") }
             ].map((f) => (
-              <div className="feature" key={f.t}>
-                <div className="ic" aria-hidden="true">
+              <div className="feature hv-group" key={f.t}>
+                <div className="ic hv-icon" aria-hidden="true">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M20 6 9 17l-5-5" />
                   </svg>
@@ -336,7 +350,7 @@ export default function Landing() {
             </div>
             <div className="tool-tiles" aria-hidden="true">
               {TOOL_TILES.map((tile) => (
-                <span key={tile.key} className="tool-tile">
+                <span key={tile.key} className="tool-tile hv-icon">
                   {tile.glyph}
                   <span className="tool-tile-label">{t(`landing.${tile.key}`)}</span>
                 </span>
@@ -362,7 +376,7 @@ export default function Landing() {
           <p className="atl-sub">{t("landing.teamsSub")}</p>
           <div className="team-grid">
             {teams.map((c) => (
-              <div key={c.t} className={`team-card ${c.tint}`}>
+              <div key={c.t} className={`team-card hv-lift ${c.tint}`}>
                 <h3>{c.t}</h3>
                 <p>{c.d}</p>
                 <Link className="btn btn-ghost" to={c.to}>{c.b}</Link>
@@ -392,8 +406,13 @@ export default function Landing() {
 
       {/* Closing band: one dark door out, with the same two audience cards as
           before. Brands go straight to the catalogue, creators to registration
-          with the same role hint the old call to action used. */}
-      <section className="atl-close fil-hero">
+          with the same role hint the old call to action used.
+
+          The neon here is the indigo variant, the hero's two colours swapped,
+          so the page opens and closes on the same light without repeating
+          itself exactly. */}
+      <section className="atl-close fil-hero neon-host">
+        <NeonField variant="indigo" />
         <div className="container fil-over">
           <h2 className="atl-h2">
             {t("landing.closeA")} <span className="atl-close-accent">{t("landing.closeAccent")}</span>{t("landing.closeB")}

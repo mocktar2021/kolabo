@@ -1,20 +1,24 @@
 /* Meridian landing layout.
 
-   One idea runs through this file: the page is an argument, not a directory.
-   It opens with a statement rather than a search box, puts the escrow case
-   immediately underneath where a visitor is still deciding whether to believe
-   anything, and only then goes on to the catalogue and the mechanics.
+   The composition and the section rhythm are taken from the reference this
+   layout is modelled on (the "Propel" template on aura.build), measured off
+   its rendered page rather than eyeballed: a still hero over moving light, a
+   strip under the hero where it lists clients, then sections of 128px top
+   and bottom with a centred heading block 64px above their content, divided
+   by hairlines and alternating between a plain and a faintly tinted ground.
+   The colours, the type and every word are Kolabo's.
 
    EVERY SELECTOR IS PREFIXED mer- so nothing here can reach a page that does
-   not ask for it. Two exceptions, both deliberate: .mer-hero .search-bar and
-   .mer-hero .chip-row re-aim components that theme.css lays out, because
-   rebuilding a search bar to move it would be worse than nudging the one that
-   already works.
+   not ask for it. The exceptions are deliberate and all sit under a mer-
+   ancestor: .mer-hero .search-bar and .mer-hero .chip-row re-aim components
+   that theme.css lays out, and .time-band.mer-band and .close-band.mer-close
+   retune two bands theme.css owns, because rebuilding a working search bar
+   or band to move it would be worse than nudging the one that is there.
 
    SPECIFICITY NOTE. theme.css carries `.section h2`, which is two parts and
    therefore outranks a single class. Headings here are written as
-   `.mer-arg .mer-h2` so they win on their own merit rather than on which
-   stylesheet happens to load second.
+   `.mer-sec .mer-h2` and `.mer-hero .mer-h1` so they win on their own merit
+   rather than on which stylesheet happens to load second.
 
    BACKGROUNDS ARE background-color, NEVER the background shorthand. Several
    sections carry a filigree class from filigree.css, and the shorthand resets
@@ -22,33 +26,31 @@
 
 /* ---------- hero ---------- */
 
-/* Centred, and built to the proportions of the reference this layout is
-   modelled on: one big centred statement on a near black ground, a star
-   field, two soft sweeps of light, and the thing you can actually do sitting
-   underneath it.
+/* Centred, one big statement on a near black ground, light moving slowly
+   behind it, and the thing you can actually do sitting underneath.
 
-   The ground is #0b0d14, a deeper sibling of the #14161f the rest of the dark
-   bands use. The reference goes almost pure black; this stops short of that
-   so the hero still belongs to the same page as the closing band.
+   The ground is #0b0d14, a deeper sibling of the #14161f the other dark bands
+   use. The reference goes almost pure black; this stops short so the hero
+   still belongs to the same page as the closing band.
 
-   WHAT IS DELIBERATELY NOT THE REFERENCE. Its accent is electric blue and its
-   light is white; ours is teal and indigo, because the point of borrowing a
-   composition is the composition. And where it puts two marketing buttons, we
-   keep the search bar: search is free here, needs no account, and is the one
-   thing a first time visitor can usefully do. */
+   WHERE THE REFERENCE PUTS TWO MARKETING BUTTONS, WE KEEP THE SEARCH BAR:
+   search is free here, needs no account, and is the one thing a first time
+   visitor can usefully do. */
 .mer-hero {
   background-color: #0b0d14;
   color: #fff;
-  padding: 104px 0 96px;
+  padding: clamp(72px, 10vw, 148px) 0 clamp(44px, 5vw, 72px);
   text-align: center;
 }
 
-.mer-hero-inner { max-width: 1000px; margin: 0 auto; }
+.mer-hero-inner { max-width: 1100px; margin: 0 auto; }
 
 /* The star field. Twelve fixed points rather than a generated pattern: a
    repeating tile reads as a texture, and the eye catches the repeat. Placed
-   by hand they read as sky. Two of them are teal and one indigo, which is the
-   only reason this does not look like every other dark hero. */
+   by hand they read as sky. Two of them are teal and one indigo.
+
+   The mask is the reference's: its light layer fades out over the bottom
+   fifth, so the hero never ends on a hard edge of glow. */
 .mer-hero .neon-wrap {
   background-image:
     radial-gradient(2.4px 2.4px at 12% 18%, rgba(255, 255, 255, 0.95), transparent 62%),
@@ -65,9 +67,20 @@
     radial-gradient(2.3px 2.3px at 19% 42%, rgba(255, 255, 255, 0.65), transparent 62%);
 }
 
-/* The two sweeps of light that cross the reference's hero. Very wide, very
-   flat ellipses, blurred hard and tilted a few degrees in opposite
-   directions. Teal leads one, indigo the other, same as the filigree. */
+.mer-hero .neon-wrap {
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 80%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 80%, transparent 100%);
+}
+
+/* THE MOVING LIGHT, AND WHY IT IS NOT THE REFERENCE'S. The reference draws a
+   silver ribbon with drifting particles in a WebGL canvas (Unicorn Studio),
+   loaded from a CDN and repainting every frame for as long as the tab is
+   open. That was turned down on purpose for a page read on phones on mobile
+   data. What stands in for it here: two wide, blurred sweeps of light and one
+   lit arc, each drifting a few percent over twenty seconds or more. Only
+   transform is animated, so the browser moves already painted layers and
+   never repaints the blur. It is the same gesture, slow light behind a still
+   headline, not the same pixels. */
 .mer-hero .neon-wrap::before,
 .mer-hero .neon-wrap::after {
   content: "";
@@ -77,94 +90,163 @@
   border-radius: 50%;
   filter: blur(46px);
   pointer-events: none;
+  will-change: transform;
 }
 
 .mer-hero .neon-wrap::before {
-  top: 16%;
+  top: 14%;
   height: 230px;
-  background: linear-gradient(100deg, rgba(255, 255, 255, 0) 0%, rgba(18, 179, 166, 0.20) 32%, rgba(255, 255, 255, 0.14) 52%, rgba(51, 65, 173, 0.22) 72%, rgba(255, 255, 255, 0) 100%);
+  background-image: linear-gradient(100deg, rgba(255, 255, 255, 0) 0%, rgba(18, 179, 166, 0.2) 32%, rgba(255, 255, 255, 0.13) 52%, rgba(51, 65, 173, 0.22) 72%, rgba(255, 255, 255, 0) 100%);
   transform: rotate(-7deg);
+  animation: merSweepA 24s ease-in-out infinite alternate;
 }
 
 .mer-hero .neon-wrap::after {
-  bottom: 4%;
+  bottom: 6%;
   height: 190px;
-  background: linear-gradient(80deg, rgba(255, 255, 255, 0) 0%, rgba(51, 65, 173, 0.24) 36%, rgba(255, 255, 255, 0.10) 58%, rgba(18, 179, 166, 0.18) 78%, rgba(255, 255, 255, 0) 100%);
+  background-image: linear-gradient(80deg, rgba(255, 255, 255, 0) 0%, rgba(51, 65, 173, 0.24) 36%, rgba(255, 255, 255, 0.1) 58%, rgba(18, 179, 166, 0.18) 78%, rgba(255, 255, 255, 0) 100%);
   transform: rotate(5deg);
+  animation: merSweepB 30s ease-in-out infinite alternate;
 }
 
-/* The glows pull in tight behind the headline here rather than rising from
-   the corners, and the ring goes: against a star field it reads as a lens
-   flare rather than as geometry. */
+/* The lit arc: the ring from motion.css, turned into the edge of a ribbon.
+   Only its top border is drawn, so on a circle that size it reads as one
+   long curve crossing the hero from the upper left, and the mask lets both
+   ends fade out instead of stopping. */
+.mer-hero .neon-ring {
+  display: block;
+  left: -34%;
+  top: 6%;
+  bottom: auto;
+  width: 128%;
+  padding-bottom: 128%;
+  border: 0;
+  border-top: 1.5px solid rgba(214, 240, 237, 0.5);
+  box-shadow: 0 -16px 60px -26px rgba(91, 214, 203, 0.5), inset 0 28px 60px -38px rgba(255, 255, 255, 0.32);
+  -webkit-mask-image: linear-gradient(100deg, transparent 6%, #000 34%, #000 62%, transparent 90%);
+  mask-image: linear-gradient(100deg, transparent 6%, #000 34%, #000 62%, transparent 90%);
+  transform: rotate(-18deg);
+  will-change: transform;
+  animation: merRibbon 28s ease-in-out infinite alternate;
+}
+
 .mer-hero .neon-a { left: 2%; bottom: -18%; width: 52%; padding-bottom: 52%; }
 .mer-hero .neon-b { right: 2%; bottom: -22%; width: 54%; padding-bottom: 54%; }
-.mer-hero .neon-ring { display: none; }
 
+@keyframes merSweepA {
+  from { transform: translate3d(-3%, 0, 0) rotate(-7deg); }
+  to   { transform: translate3d(3%, 2%, 0) rotate(-5deg); }
+}
+
+@keyframes merSweepB {
+  from { transform: translate3d(3%, 0, 0) rotate(5deg); }
+  to   { transform: translate3d(-3%, -3%, 0) rotate(3deg); }
+}
+
+@keyframes merRibbon {
+  from { transform: translate3d(-2%, 0, 0) rotate(-20deg); }
+  to   { transform: translate3d(2%, -2%, 0) rotate(-12deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mer-hero .neon-wrap::before,
+  .mer-hero .neon-wrap::after,
+  .mer-hero .neon-ring { animation: none; }
+}
+
+/* The pill above the headline: the reference's tinted badge, in teal. */
 .mer-hero .mer-kicker {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  font-size: 11.5px;
+  gap: 9px;
+  font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: #cfd4e0;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background-color: rgba(255, 255, 255, 0.05);
+  color: #9fe6df;
+  border: 1px solid rgba(91, 214, 203, 0.22);
+  background-color: rgba(91, 214, 203, 0.06);
   border-radius: 999px;
   padding: 7px 15px;
-  margin: 0 0 26px;
+  margin: 0 0 30px;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
 }
 
-/* The one teal mark in the pill, drawn rather than marked up so the component
-   stays a single element. */
 .mer-hero .mer-kicker::before {
   content: "";
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background-color: var(--teal);
+  background-color: #5bd6cb;
+  box-shadow: 0 0 10px rgba(91, 214, 203, 0.8);
   flex: none;
 }
 
-/* Large, but not as large as the reference. Its headline is four short
-   English words; ours is a full bilingual sentence and the French runs about
-   a fifth longer again, so this lands on three lines rather than two instead
-   of breaking into five. */
+/* Two lines, the reference's shape: a white line over a tinted one. The
+   reference's lines are four short English words; ours are a full sentence
+   cut at its comma, and the French runs about a fifth longer, so the size
+   tops out lower than its 96px and each line is allowed to wrap and balance
+   rather than being forced onto one. */
 .mer-hero .mer-h1 {
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: clamp(33px, 5.1vw, 62px);
-  line-height: 0.99;
-  letter-spacing: -0.022em;
+  font-size: clamp(31px, 3.95vw, 58px);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
   color: #fff;
   text-align: center;
-  margin: 0 auto 22px;
-  max-width: 17ch;
+  margin: 0 auto 26px;
+  text-shadow: 0 10px 40px rgba(0, 0, 0, 0.45);
 }
 
-/* A lighter tint of the brand teal. #12b3a6 is tuned for white backgrounds
-   and goes muddy against near black, so the accent lifts to keep contrast. */
-.mer-hero .mer-accent { color: #5bd6cb; }
+.mer-hero .mer-h1-a,
+.mer-hero .mer-h1-b { display: block; text-wrap: balance; }
+
+/* The tinted line. #12b3a6 is tuned for white backgrounds and goes muddy on
+   near black, so the gradient runs from a pale teal down to #5bd6cb, the
+   lifted accent, the way the reference runs its blue from light to deep.
+   The plain colour is set first, for a browser that cannot clip a
+   background to text. */
+.mer-hero .mer-h1-b {
+  color: #5bd6cb;
+  text-shadow: none;
+  padding-bottom: 0.06em;
+}
+
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .mer-hero .mer-h1-b {
+    background-image: linear-gradient(to bottom, #b9f1eb 0%, #5bd6cb 62%, #2fb8ad 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+}
 
 .mer-hero .mer-lead {
   color: #9aa2b4;
-  font-size: 17px;
-  line-height: 1.55;
-  margin: 0 auto 34px;
-  max-width: 620px;
+  font-size: 16.5px;
+  font-weight: 300;
+  letter-spacing: 0.01em;
+  line-height: 1.65;
+  margin: 0 auto 40px;
+  max-width: 600px;
 }
 
-/* The search bar and the chips are theme.css components built for exactly
-   this dark band. Only their placement changes. The shadow deepens because
-   the ground underneath it is darker than the one they were drawn for. */
+/* The search bar and the chips are theme.css components built for a dark
+   band. Only their placement changes, plus the reference's glow on the one
+   primary button. */
 .mer-hero .search-bar {
   margin: 0 auto;
   max-width: 720px;
-  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 8px 40px rgba(91, 214, 203, 0.12), 0 20px 48px rgba(0, 0, 0, 0.45);
 }
 
+.mer-hero .search-bar button { transition: box-shadow 0.3s ease, background-color 0.3s ease; }
+.mer-hero .search-bar button:hover { box-shadow: 0 0 28px 4px rgba(91, 214, 203, 0.35); }
+
 .mer-hero .chip-row { justify-content: center; margin-top: 22px; }
+.mer-hero .chip { transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease; }
 
 .mer-hero .mer-note { color: #7f8699; font-size: 13.5px; margin: 20px 0 0; }
 
@@ -177,37 +259,113 @@
   margin-top: 22px;
 }
 
-/* ---------- the argument ---------- */
+/* The strip. The reference's spacing exactly: 96px under the buttons, a
+   hairline, 48px, a tiny spaced label, then a row of muted names that come
+   up to colour when pointed at. */
+.mer-hero .mer-strip {
+  max-width: 900px;
+  margin: clamp(56px, 7vw, 96px) auto 0;
+  padding-top: 44px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
 
-.mer-arg { padding: 66px 0 70px; background-color: var(--bg); }
+.mer-hero .mer-strip-label {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #5d6476;
+  margin: 0 0 24px;
+}
+
+.mer-hero .mer-strip-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px 38px;
+}
+
+.mer-hero .mer-strip-item {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 16px;
+  letter-spacing: -0.01em;
+  color: #5f6678;
+  text-decoration: none;
+}
+
+.mer-hero .mer-strip-item:hover { color: #5bd6cb; text-decoration: none; }
+
+/* ---------- the section shell ---------- */
+
+/* The reference's py-32 is 128px top and bottom at every width. That is right
+   at 1440px and far too much on a phone, so it scales down to 72px. */
+.mer-sec {
+  position: relative;
+  padding: clamp(72px, 9vw, 128px) 0;
+  background-color: var(--bg);
+}
+
+.mer-tint { background-color: var(--surface); }
+
+/* The reference's border-white/5 between sections, as a dark line at the
+   same faintness on a light ground. */
+.mer-rule { border-top: 1px solid rgba(21, 24, 36, 0.06); }
+
+.mer-head {
+  text-align: center;
+  max-width: 780px;
+  margin: 0 auto clamp(40px, 5vw, 64px);
+}
+
+.mer-sec .mer-h2 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(26px, 3.2vw, 38px);
+  line-height: 1.16;
+  letter-spacing: -0.028em;
+  color: var(--ink);
+  margin: 0 auto 14px;
+  text-wrap: balance;
+}
+
+.mer-sec .mer-sub {
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.6;
+  margin: 0 auto;
+  max-width: 40em;
+  text-wrap: pretty;
+}
+
+.mer-narrow { max-width: 800px; }
+
+/* A glass card, as the reference draws it, translated to a light ground: a
+   white face that thins toward the bottom, a hairline edge, a soft shadow
+   and a one pixel highlight along the top. */
+.mer-card,
+.mer-trust,
+.mer-col-problem,
+.mer-team {
+  background-color: #fff;
+  background-image: linear-gradient(to bottom, rgba(255, 255, 255, 1), rgba(255, 255, 255, 0.78));
+  border: 1px solid rgba(21, 24, 36, 0.07);
+  box-shadow: 0 4px 24px -1px rgba(21, 24, 36, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+/* ---------- the argument ---------- */
 
 .mer-arg .mer-kicker-dark {
   display: inline-block;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.07em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--teal-600);
   background-color: #e7f7f5;
   border-radius: 999px;
   padding: 5px 12px;
-  margin: 0 0 16px;
-}
-
-.mer-arg .mer-h2 {
-  font-family: var(--font-display);
-  font-size: clamp(26px, 3.1vw, 36px);
-  line-height: 1.14;
-  margin: 0 0 12px;
-  max-width: 19em;
-}
-
-.mer-arg .mer-sub {
-  color: var(--muted);
-  font-size: 16.5px;
-  line-height: 1.55;
-  margin: 0 0 34px;
-  max-width: 44em;
+  margin: 0 0 18px;
 }
 
 /* Two columns of equal weight. They are the same height on purpose: the
@@ -370,33 +528,133 @@
 
 .mer-col-solution .mer-cta { align-self: flex-start; margin-top: auto; }
 
-/* ---------- features over the watermark ---------- */
+/* The answer column carries the reference's slow light: a teal wash sitting
+   at half strength that comes up to full over 700ms when pointed at. */
+.mer-col-solution { position: relative; overflow: hidden; isolation: isolate; }
 
-.mer-why { padding: 70px 0 74px; background-color: var(--surface); }
+.mer-col-solution .mer-col-glow {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(120% 80% at 100% 0%, rgba(91, 214, 203, 0.28) 0%, rgba(91, 214, 203, 0) 60%);
+  opacity: 0.5;
+  transition: opacity 0.7s ease;
+}
 
-.mer-why .mer-h2 {
+.mer-col-solution:hover .mer-col-glow { opacity: 1; }
+
+/* ---------- featured creators ---------- */
+
+.mer-featured-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 16px;
+}
+
+.mer-more { text-align: center; margin-top: 36px; }
+
+.mer-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--indigo-600);
+}
+
+.mer-link:hover { text-decoration: none; color: var(--indigo); }
+
+/* ---------- step rows ---------- */
+
+/* The reference's three steps: a round glass icon on a hairline that runs
+   the full width behind them, a small heading, a short line. The hairline is
+   drawn by the list itself, so the reveal never mistakes it for a step. */
+.mer-stepline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  position: relative;
+  display: grid;
+  gap: 44px 36px;
+}
+
+.mer-stepline-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.mer-stepline-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 940px; margin: 0 auto; }
+
+.mer-stepline::before {
+  content: "";
+  position: absolute;
+  top: 24px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background-image: linear-gradient(to right, rgba(21, 24, 36, 0), rgba(21, 24, 36, 0.13) 20%, rgba(21, 24, 36, 0.13) 80%, rgba(21, 24, 36, 0));
+}
+
+.mer-step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.mer-step-ic {
+  position: relative;
+  z-index: 1;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink);
+  background-color: #fff;
+  border: 1px solid rgba(21, 24, 36, 0.09);
+  box-shadow: 0 0 20px rgba(21, 24, 36, 0.07), inset 0 1px 0 #fff;
+  margin-bottom: 20px;
+}
+
+.mer-step-n {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--teal-600);
+  margin-bottom: 8px;
+}
+
+.mer-sec .mer-step-t {
   font-family: var(--font-display);
-  font-size: clamp(26px, 3.1vw, 36px);
-  line-height: 1.14;
-  margin: 0 0 12px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1.35;
+  color: var(--ink);
+  margin: 0 0 9px;
 }
 
-.mer-why .mer-sub {
+.mer-step-d {
+  font-size: 14px;
+  line-height: 1.62;
   color: var(--muted);
-  font-size: 16.5px;
-  margin: 0 0 32px;
-  max-width: 44em;
+  max-width: 250px;
+  margin: 0;
 }
+
+/* ---------- workflow ---------- */
+
+.mer-wf .wf-tabs { justify-content: center; margin-bottom: 26px; }
+.mer-wf .wf-panel { box-shadow: 0 4px 24px -1px rgba(21, 24, 36, 0.05); }
+
+/* ---------- feature cards ---------- */
 
 .mer-why-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
 
-/* Slightly translucent so the filigree behind reads through the card rather
-   than stopping dead at its edge. */
 .mer-card {
-  background-color: rgba(255, 255, 255, 0.88);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  padding: 26px 24px 28px;
+  border-radius: 18px;
+  padding: 32px 28px;
 }
 
 .mer-card .mer-ic {
@@ -404,21 +662,169 @@
   height: 42px;
   border-radius: 12px;
   background-color: #fff;
-  border: 1px solid var(--line);
+  border: 1px solid rgba(21, 24, 36, 0.09);
   color: var(--indigo);
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 16px;
+  margin-bottom: 20px;
 }
 
-.mer-card h3 { font-family: var(--font-display); font-size: 18px; margin: 0 0 7px; }
-.mer-card p { color: var(--muted); font-size: 14.5px; line-height: 1.55; margin: 0; }
+.mer-sec .mer-card h3 { font-family: var(--font-display); font-size: 18px; font-weight: 600; letter-spacing: -0.01em; margin: 0 0 8px; }
+.mer-card p { color: var(--muted); font-size: 14.5px; line-height: 1.6; margin: 0; }
+
+/* ---------- teams ---------- */
+
+/* The tinted team cards keep their tint; they only gain the reference's
+   hairline edge so the hover has a border to darken. */
+.mer-team { background-image: none; }
+
+/* ---------- trust statements ---------- */
+
+.mer-trust-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.mer-trust {
+  border-radius: 14px;
+  padding: 24px 22px;
+  text-align: left;
+}
+
+.mer-trust-v {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 18px;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.mer-trust-l { color: var(--muted); font-size: 14px; line-height: 1.55; margin-top: 8px; }
+
+/* ---------- FAQ ---------- */
+
+/* The reference's accordion: rows separated by hairlines, the answer opening
+   by animating grid-template-rows from 0fr to 1fr over 0.4s, a chevron
+   turning half a circle. A closed answer is also visibility: hidden, with
+   the change held back until the close has finished, so it leaves the tab
+   order and the accessibility tree without cutting the animation short. */
+.mer-faq { border-top: 1px solid rgba(21, 24, 36, 0.08); }
+
+.mer-faq-item { border-bottom: 1px solid rgba(21, 24, 36, 0.08); }
+
+.mer-sec .mer-faq-q { margin: 0; font-size: inherit; }
+
+.mer-faq-q button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 22px 0;
+  background-color: transparent;
+  border: 0;
+  cursor: pointer;
+  text-align: left;
+  font-family: var(--font-display);
+  font-size: 16.5px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: #3b4253;
+}
+
+.mer-faq-q button:hover,
+.mer-faq-item.open .mer-faq-q button { color: var(--ink); }
+
+.mer-faq-chev {
+  flex: none;
+  color: var(--muted);
+  transition: transform 0.4s ease-out;
+}
+
+.mer-faq-item.open .mer-faq-chev { transform: rotate(180deg); }
+
+.mer-faq-a {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition: grid-template-rows 0.4s ease-out, visibility 0s linear 0.4s;
+}
+
+.mer-faq-a > div { overflow: hidden; min-height: 0; }
+
+.mer-faq-a p {
+  margin: 0;
+  padding: 0 34px 24px 0;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.mer-faq-item.open .mer-faq-a {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition: grid-template-rows 0.4s ease-out, visibility 0s linear 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mer-faq-a,
+  .mer-faq-item.open .mer-faq-a,
+  .mer-faq-chev { transition: none; }
+}
+
+/* ---------- the dark bands ---------- */
+
+/* Both bands belong to theme.css and both use the background shorthand
+   there; nothing here sets a background at all, only the rhythm and the
+   heading, which is why two classes are enough to win. */
+.time-band.mer-band { padding: clamp(80px, 10vw, 128px) 0; }
+
+.time-band.mer-band h2 {
+  font-size: clamp(28px, 4.4vw, 50px);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+  text-wrap: balance;
+  max-width: 18em;
+  margin: 0 auto 16px;
+}
+
+.close-band.mer-close { padding: 0; }
+.mer-close > .fil-hero { padding: clamp(80px, 10vw, 128px) 0; }
+
+.close-band .mer-close-h {
+  font-size: clamp(28px, 4vw, 46px);
+  font-weight: 600;
+  letter-spacing: -0.032em;
+  line-height: 1.1;
+  text-wrap: balance;
+  max-width: 18em;
+  margin: 0 auto 14px;
+}
+
+.mer-close-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 18px;
+  max-width: 760px;
+  margin: 0 auto;
+  text-align: left;
+}
+
+.mer-close-card { padding: 26px; }
+.mer-close-card h3 { font-size: 18px; color: var(--ink); margin: 0 0 8px; }
+.mer-close-card p { color: var(--muted); font-size: 14.5px; margin: 0 0 18px; }
 
 /* ---------- responsive ---------- */
 
 @media (max-width: 980px) {
   .mer-why-grid { grid-template-columns: 1fr 1fr; }
+  .mer-trust-grid { grid-template-columns: 1fr 1fr; }
+  .mer-stepline-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* Two rows of steps cannot share one line, so the line goes. */
+  .mer-stepline-4::before { display: none; }
 }
 
 @media (max-width: 860px) {
@@ -429,14 +835,24 @@
 }
 
 @media (max-width: 680px) {
+  .mer-hero .mer-h1 { line-height: 1.08; letter-spacing: -0.03em; }
+  /* The French kicker is forty characters of spaced capitals; at full
+     tracking it breaks onto two lines on a phone and stops reading as a pill. */
+  .mer-hero .mer-kicker { font-size: 10px; letter-spacing: 0.1em; padding: 7px 13px; gap: 7px; }
+  .mer-hero .mer-lead { font-size: 16px; }
   /* The sweeps are sized as a share of width, so on a narrow screen they
-     shrink to ribbons and the hero loses its light. Taller and softer. */
-  .mer-hero { padding: 64px 0 56px; }
-  .mer-hero .mer-h1 { line-height: 1.04; }
+     shrink to ribbons and the hero loses its light. Taller and softer, and
+     the arc grows so it still crosses the whole screen. */
   .mer-hero .neon-wrap::before { height: 300px; filter: blur(60px); }
   .mer-hero .neon-wrap::after { height: 260px; filter: blur(60px); }
-  .mer-why-grid { grid-template-columns: 1fr; }
+  .mer-hero .neon-ring { left: -80%; top: 4%; width: 240%; padding-bottom: 240%; }
+  .mer-hero .mer-strip-row { gap: 12px 24px; }
+  .mer-hero .mer-strip-item { font-size: 15px; }
+  .mer-why-grid,
+  .mer-trust-grid,
+  .mer-stepline-3,
+  .mer-stepline-4 { grid-template-columns: 1fr; }
+  .mer-stepline-3::before { display: none; }
   .mer-col { padding: 26px 22px 28px; }
-  .mer-why { padding: 56px 0 58px; }
-  .mer-arg { padding: 52px 0 56px; }
+  .mer-faq-q button { font-size: 16px; padding: 20px 0; }
 }

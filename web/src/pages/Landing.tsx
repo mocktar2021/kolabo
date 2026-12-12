@@ -44,6 +44,24 @@ const WF_TAB_COUNT = 6;
    moves, the other has to move with it. */
 const WF_ROTATE_MS = 5000;
 
+/* Icons for the step rows. Drawn here as plain strokes on a 24 unit grid
+   rather than pulled from an icon font, which is what the reference does: a
+   font is a request, and four icons are not worth one on mobile data. */
+const STEP_ICONS = [
+  <path key="a" d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm9 16-4.35-4.35" />,
+  <path key="b" d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12ZM8.5 11h7m-7 3h4" />,
+  <path key="c" d="M14 4 20 10 9 21H3v-6L14 4Zm-3 3 6 6" />,
+  <path key="d" d="M4 7h16v12H4zM4 11h16M8 15h3m6-12-4 4-2-2" />
+];
+
+function StepIcon({ index }: { index: number }) {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {STEP_ICONS[index % STEP_ICONS.length]}
+    </svg>
+  );
+}
+
 export default function Landing() {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -54,6 +72,11 @@ export default function Landing() {
   const [wfActive, setWfActive] = useState(0);
   /* True until the visitor clicks a workflow tab; see selectWfTab below. */
   const [wfAuto, setWfAuto] = useState(true);
+  /* Which FAQ answer is open, if any. One at a time, all closed on arrival,
+     the way the reference's accordion behaves. The answers stay in the
+     document while closed, so the text is still indexed and still found by
+     the browser's own find in page. */
+  const [faqOpen, setFaqOpen] = useState<number | null>(null);
 
   useEffect(() => {
     /* /discovery/featured rather than /discovery/search, and the difference
@@ -199,19 +222,24 @@ export default function Landing() {
 
   return (
     <Layout>
-      {/* The hero states the case and then offers the search underneath it.
-          Left aligned so the filigree arcs on the right stay visible.
+      {/* THE HERO STAYS STILL. The reference reveals nothing here: the
+          headline, the copy and the buttons are simply there on first paint,
+          and all the movement comes from the light behind them. data-rv-skip
+          tells the reveal to leave this section alone, apart from the
+          platform strip at the bottom, which arrives a beat late exactly as
+          the reference's logo strip does.
 
           neon-host clips the glow and gives the section a stacking context.
           The NeonField is a sibling of the container rather than a child of
-          it, so the scroll reveal never treats it as something to animate. */}
-      <section className="mer-hero fil-hero neon-host">
+          it, so nothing ever treats it as content. */}
+      <section className="mer-hero fil-hero neon-host" data-rv-skip="">
         <NeonField />
         <div className="container fil-over">
           <div className="mer-hero-inner">
             <p className="mer-kicker">{t("meridian.heroKicker")}</p>
             <h1 className="mer-h1">
-              {t("landing.heroA")} <span className="mer-accent">{t("landing.heroAccent")}</span> {t("landing.heroB")}
+              <span className="mer-h1-a">{t("meridian.heroL1")}</span>{" "}
+              <span className="mer-h1-b">{t("meridian.heroL2")}</span>
             </h1>
             <p className="mer-lead">{t("landing.lead")}</p>
 
@@ -235,18 +263,33 @@ export default function Landing() {
               <GooglePlayBadge height={44} />
             </div>
           </div>
+
+          {/* Where the reference lists client logos. See stripLabel in
+              landingMeridianStrings.ts for why this is the platform filter
+              instead, and why it claims nothing. */}
+          <div className="mer-strip" data-rv-self="">
+            <p className="mer-strip-label">{t("meridian.stripLabel")}</p>
+            <div className="mer-strip-row">
+              {SOCIAL_PLATFORMS.map((p) => (
+                <Link key={p.id} className="mer-strip-item hv-text" to={`/discover?platform=${p.id}`}>{p.label}</Link>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* The argument. This is the section the layout exists for: escrow
-          written out as a sequence rather than named as a feature. */}
-      <section className="mer-arg">
+      {/* The argument, in the reference's problem and answer slot: centred
+          heading, then the two sides next to each other. Escrow written out
+          as a sequence rather than named as a feature. */}
+      <section className="mer-sec mer-arg mer-rule">
         <div className="container">
-          <p className="mer-kicker-dark">{t("meridian.kicker")}</p>
-          <h2 className="mer-h2">{t("meridian.title")}</h2>
-          <p className="mer-sub">{t("meridian.sub")}</p>
+          <div className="mer-head">
+            <p className="mer-kicker-dark">{t("meridian.kicker")}</p>
+            <h2 className="mer-h2">{t("meridian.title")}</h2>
+            <p className="mer-sub">{t("meridian.sub")}</p>
+          </div>
 
-          <div className="mer-arg-grid">
+          <div className="mer-arg-grid" data-rv-group="">
             <div className="mer-col mer-col-problem">
               <span className="mer-tag">{t("meridian.problemTag")}</span>
               <h3 className="mer-col-title">{t("meridian.problemTitle")}</h3>
@@ -257,7 +300,7 @@ export default function Landing() {
               <p className="mer-tools-note">{t("meridian.toolsNote")}</p>
               <div className="mer-tools">
                 {TOOL_TILES.map((tile) => (
-                  <span key={tile.key} className="mer-tool hv-icon">
+                  <span key={tile.key} className="mer-tool">
                     {tile.glyph}
                     {t(`landing.${tile.key}`)}
                   </span>
@@ -266,6 +309,7 @@ export default function Landing() {
             </div>
 
             <div className="mer-col mer-col-solution">
+              <span className="mer-col-glow" aria-hidden="true" />
               <span className="mer-tag">{t("meridian.solutionTag")}</span>
               <h3 className="mer-col-title">{t("meridian.solutionTitle")}</h3>
               <p className="mer-col-note">{t("meridian.solutionNote")}</p>
@@ -277,103 +321,103 @@ export default function Landing() {
                   </li>
                 ))}
               </ol>
-              <Link className="btn btn-teal mer-cta" to="/register">{t("meridian.solutionCta")}</Link>
+              <Link className="btn btn-teal mer-cta hv-cta" to="/register">{t("meridian.solutionCta")}</Link>
             </div>
-          </div>
-        </div>
-      </section>
-
-      <div className="fil-rule" aria-hidden="true" />
-
-      {/* Trust band: the non numeric trust statements built above. The
-          filigree lattice runs full bleed behind it, which is why the
-          container is nested rather than carried by the section itself. */}
-      <section className="section tb-band fil-lattice">
-        <div className="container fil-over">
-          <h2 style={{ textAlign: "center", marginBottom: 26 }}>{t("landing.trustedBy")}</h2>
-          <div className="tb-grid">
-            {trustStats.map((s) => (
-              <div key={s.l} className="tb-cell">
-                <div className="tb-value">{s.v}</div>
-                <div className="tb-label">{s.l}</div>
-              </div>
-            ))}
           </div>
         </div>
       </section>
 
       {featured.length >= MIN_FEATURED_CREATORS && (
-        <section className="container section">
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 18 }}>
-            <div>
-              <h2 style={{ margin: 0 }}>{t("landing.featured")}</h2>
-              <p className="section-sub" style={{ margin: 0 }}>{t("landing.featuredSub")}</p>
+        <section className="mer-sec mer-tint mer-rule">
+          <div className="container">
+            <div className="mer-head">
+              <h2 className="mer-h2">{t("landing.featured")}</h2>
+              <p className="mer-sub">{t("landing.featuredSub")}</p>
             </div>
-            <Link className="btn btn-ghost" to="/discover">{t("landing.seeAll")}</Link>
-          </div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(230px, 1fr))", gap: 16 }}>
-            {featured.map((r) => <CreatorCard key={r.user_id} r={r} />)}
+            <div className="mer-featured-grid">
+              {featured.map((r) => <CreatorCard key={r.user_id} r={r} />)}
+            </div>
+            <div className="mer-more">
+              <Link className="mer-link hv-group" to="/discover">
+                {t("landing.seeAll")} <span className="hv-nudge" aria-hidden="true">&rarr;</span>
+              </Link>
+            </div>
           </div>
         </section>
       )}
 
-      <section className="section" style={{ backgroundColor: "var(--surface)" }}>
+      {/* The reference's "steps" row: icons on a shared hairline, centred,
+          each step 75 ms behind the one before. */}
+      <section className="mer-sec">
         <div className="container">
-          <h2>{t("landing.howItWorks")}</h2>
-          <p className="section-sub">{t("landing.howItWorksSub")}</p>
-          <div className="step-grid">
-            {steps.map((s, i) => (
-              <div key={s.t}>
-                <span className="step-num">{i + 1}</span>
-                <h3 style={{ fontSize: 17 }}>{s.t}</h3>
-                <p className="muted" style={{ fontSize: 14.5, margin: 0 }}>{s.d}</p>
-              </div>
-            ))}
+          <div className="mer-head">
+            <h2 className="mer-h2">{t("landing.howItWorks")}</h2>
+            <p className="mer-sub">{t("landing.howItWorksSub")}</p>
           </div>
+          <ol className="mer-stepline mer-stepline-4" data-rv-group="">
+            {steps.map((s, i) => (
+              <li key={s.t} className="mer-step hv-group">
+                <span className="mer-step-ic hv-icon"><StepIcon index={i} /></span>
+                <span className="mer-step-n">{String(i + 1).padStart(2, "0")}</span>
+                <h3 className="mer-step-t">{s.t}</h3>
+                <p className="mer-step-d">{s.d}</p>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 
-      <section className="container section">
-        <h2>{t("landing.wfTitle")}</h2>
-        <p className="section-sub">{t("landing.wfSub")}</p>
-        {/* wf-tab-timing draws the progress hint on the active pill while the
-            rotation is still running. The class moving to a different button
-            on every tick is what restarts the CSS animation, so React never
-            has to reset it by hand. */}
-        <div className="wf-tabs" role="tablist">
-          {wfTabs.map((w, i) => (
-            <button
-              key={w.tab}
-              type="button"
-              role="tab"
-              aria-selected={i === wfActive}
-              className={`wf-tab${i === wfActive ? " active" : ""}${i === wfActive && wfAuto ? " wf-tab-timing" : ""}`}
-              onClick={() => selectWfTab(i)}
-            >
-              {w.tab}
-            </button>
-          ))}
-        </div>
-        <div className={`wf-panel ${wfTints[wfActive % wfTints.length]}`}>
-          <div>
-            <h3>{wfTabs[wfActive].tab}</h3>
-            <p className="wf-desc">{wfTabs[wfActive].d}</p>
-            <div className="wf-chips">
-              {wfTabs[wfActive].chips.map((c) => (
-                <span key={c} className="wf-chip"><span className="wf-check" aria-hidden="true">✓</span>{c}</span>
+      <section className="mer-sec mer-tint mer-rule">
+        <div className="container">
+          <div className="mer-head">
+            <h2 className="mer-h2">{t("landing.wfTitle")}</h2>
+            <p className="mer-sub">{t("landing.wfSub")}</p>
+          </div>
+          {/* wf-tab-timing draws the progress hint on the active pill while
+              the rotation is still running. The class moving to a different
+              button on every tick is what restarts the CSS animation, so
+              React never has to reset it by hand. The tabs and the panel are
+              one reveal unit: a panel that arrives after its own tabs looks
+              like it failed to load. */}
+          <div className="mer-wf">
+            <div className="wf-tabs" role="tablist">
+              {wfTabs.map((w, i) => (
+                <button
+                  key={w.tab}
+                  type="button"
+                  role="tab"
+                  aria-selected={i === wfActive}
+                  className={`wf-tab${i === wfActive ? " active" : ""}${i === wfActive && wfAuto ? " wf-tab-timing" : ""}`}
+                  onClick={() => selectWfTab(i)}
+                >
+                  {w.tab}
+                </button>
               ))}
             </div>
+            <div className={`wf-panel ${wfTints[wfActive % wfTints.length]}`}>
+              <div>
+                <h3>{wfTabs[wfActive].tab}</h3>
+                <p className="wf-desc">{wfTabs[wfActive].d}</p>
+                <div className="wf-chips">
+                  {wfTabs[wfActive].chips.map((c) => (
+                    <span key={c} className="wf-chip"><span className="wf-check" aria-hidden="true">✓</span>{c}</span>
+                  ))}
+                </div>
+              </div>
+              <div aria-hidden="true"><FlowArt index={wfActive} /></div>
+            </div>
           </div>
-          <div aria-hidden="true"><FlowArt index={wfActive} /></div>
         </div>
       </section>
 
-      {/* The three reasons, laid over the large filigree watermark. */}
-      <section className="mer-why fil-soft">
+      {/* The reference's three feature cards, over the filigree watermark. */}
+      <section className="mer-sec mer-why fil-soft mer-rule">
         <div className="container fil-over">
-          <h2 className="mer-h2">{t("landing.whyKolabo")}</h2>
-          <p className="mer-sub">{t("landing.whySub")}</p>
-          <div className="mer-why-grid">
+          <div className="mer-head">
+            <h2 className="mer-h2">{t("landing.whyKolabo")}</h2>
+            <p className="mer-sub">{t("landing.whySub")}</p>
+          </div>
+          <div className="mer-why-grid" data-rv-group="">
             {features.map((f) => (
               <div className="mer-card hv-lift hv-group" key={f.t}>
                 <div className="mer-ic hv-icon" aria-hidden="true">
@@ -390,38 +434,45 @@ export default function Landing() {
       </section>
 
       {/* The other direction of the market, for brands: post a brief and let
-          creators apply, instead of finding every one of them yourself. See
-          briefSteps above for why there is not a single figure in this copy. */}
-      <section className="container section">
-        <h2>{t("landing.briefTitle")}</h2>
-        <p className="section-sub">{t("landing.briefSub")}</p>
-        <div className="step-grid">
-          {briefSteps.map((s, i) => (
-            <div key={s.t}>
-              <span className="step-num">{i + 1}</span>
-              <h3 style={{ fontSize: 17 }}>{s.t}</h3>
-              <p className="muted" style={{ fontSize: 14.5, margin: 0 }}>{s.d}</p>
-            </div>
-          ))}
+          creators apply. Same step row as above, so the page has one way of
+          drawing a sequence. See briefSteps for why there is no figure. */}
+      <section className="mer-sec mer-tint mer-rule">
+        <div className="container">
+          <div className="mer-head">
+            <h2 className="mer-h2">{t("landing.briefTitle")}</h2>
+            <p className="mer-sub">{t("landing.briefSub")}</p>
+          </div>
+          <ol className="mer-stepline mer-stepline-3" data-rv-group="">
+            {briefSteps.map((s, i) => (
+              <li key={s.t} className="mer-step hv-group">
+                <span className="mer-step-ic hv-icon"><StepIcon index={[1, 2, 0][i]} /></span>
+                <span className="mer-step-n">{String(i + 1).padStart(2, "0")}</span>
+                <h3 className="mer-step-t">{s.t}</h3>
+                <p className="mer-step-d">{s.d}</p>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 
-      <section className="time-band">
+      <section className="time-band mer-band">
         <div className="container">
           <p className="time-kicker">{t("landing.timeKicker")}</p>
           <h2>{t("landing.timeHeadline")}</h2>
           <p className="time-line">{t("landing.timeLine")}</p>
-          <Link className="btn btn-teal btn-lg" to="/register">{t("landing.timeCta")}</Link>
+          <Link className="btn btn-teal btn-lg hv-cta" to="/register">{t("landing.timeCta")}</Link>
         </div>
       </section>
 
-      <section className="section" style={{ backgroundColor: "var(--surface)" }}>
+      <section className="mer-sec">
         <div className="container">
-          <h2>{t("landing.teamsTitle")}</h2>
-          <p className="section-sub">{t("landing.teamsSub")}</p>
-          <div className="team-grid">
+          <div className="mer-head">
+            <h2 className="mer-h2">{t("landing.teamsTitle")}</h2>
+            <p className="mer-sub">{t("landing.teamsSub")}</p>
+          </div>
+          <div className="team-grid" data-rv-group="">
             {teams.map((c) => (
-              <div key={c.t} className={`team-card hv-lift ${c.tint}`}>
+              <div key={c.t} className={`team-card mer-team hv-lift ${c.tint}`}>
                 <h3>{c.t}</h3>
                 <p>{c.d}</p>
                 <Link className="btn btn-ghost" to={c.to}>{c.b}</Link>
@@ -431,19 +482,61 @@ export default function Landing() {
         </div>
       </section>
 
+      {/* Where the reference puts three testimonials. We have none we could
+          stand behind, so the slot carries the four statements about how a
+          collaboration is protected: true of every collaboration, and no
+          figures. The lattice runs full bleed behind it, which is why the
+          container is nested rather than carried by the section itself. */}
+      <section className="mer-sec mer-tint mer-rule fil-lattice">
+        <div className="container fil-over">
+          <div className="mer-head">
+            <h2 className="mer-h2">{t("landing.trustedBy")}</h2>
+          </div>
+          <div className="mer-trust-grid" data-rv-group="">
+            {trustStats.map((s) => (
+              <div key={s.l} className="mer-trust hv-lift">
+                <div className="mer-trust-v">{s.v}</div>
+                <div className="mer-trust-l">{s.l}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* id="faq" is where the footer's "Questions fréquentes" and "FAQ" link
           lands (SiteFooter in components/Layout.tsx). Renaming or removing
           this id breaks that link. */}
-      <section id="faq" className="section" style={{ backgroundColor: "var(--surface)" }}>
-        <div className="container" style={{ maxWidth: 760 }}>
-          <h2>{t("landing.faq")}</h2>
-          <div style={{ marginTop: 14 }}>
-            {faqs.map((f) => (
-              <div className="faq-item" key={f.q}>
-                <h4>{f.q}</h4>
-                <p>{f.a}</p>
-              </div>
-            ))}
+      <section id="faq" className="mer-sec mer-rule">
+        <div className="container mer-narrow">
+          <div className="mer-head">
+            <h2 className="mer-h2">{t("landing.faq")}</h2>
+          </div>
+          <div className="mer-faq">
+            {faqs.map((f, i) => {
+              const open = faqOpen === i;
+              return (
+                <div className={`mer-faq-item${open ? " open" : ""}`} key={f.q}>
+                  <h3 className="mer-faq-q">
+                    <button
+                      type="button"
+                      className="hv-text"
+                      aria-expanded={open}
+                      aria-controls={`faq-a-${i}`}
+                      id={`faq-q-${i}`}
+                      onClick={() => setFaqOpen(open ? null : i)}
+                    >
+                      <span>{f.q}</span>
+                      <svg className="mer-faq-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="m6 9 6 6 6-6" />
+                      </svg>
+                    </button>
+                  </h3>
+                  <div className="mer-faq-a" id={`faq-a-${i}`} role="region" aria-labelledby={`faq-q-${i}`}>
+                    <div><p>{f.a}</p></div>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -455,24 +548,24 @@ export default function Landing() {
           rides on the same wrapper for the same reason, in the indigo
           variant, so the page opens and closes on the same light without
           repeating itself exactly. */}
-      <section className="close-band">
+      <section className="close-band mer-close">
         <div className="fil-hero neon-host">
           <NeonField variant="indigo" />
           <div className="container fil-over">
-            <h2>
+            <h2 className="mer-close-h">
               {t("landing.closeA")} <span className="close-accent">{t("landing.closeAccent")}</span>{t("landing.closeB")}
             </h2>
             <p className="close-sub">{t("landing.closeSub")}</p>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 18, maxWidth: 760, margin: "0 auto", textAlign: "left" }}>
-              <div className="card hv-lift" style={{ padding: 24 }}>
-                <h3 style={{ fontSize: 18, color: "var(--ink)", marginBottom: 8 }}>{t("landing.ctaBrandTitle")}</h3>
-                <p style={{ color: "var(--muted)", fontSize: 14.5, margin: "0 0 18px" }}>{t("landing.ctaBrandSub")}</p>
-                <Link className="btn btn-primary" to="/discover">{t("landing.ctaBrandBtn")}</Link>
+            <div className="mer-close-grid">
+              <div className="card mer-close-card">
+                <h3>{t("landing.ctaBrandTitle")}</h3>
+                <p>{t("landing.ctaBrandSub")}</p>
+                <Link className="btn btn-primary hv-cta" to="/discover">{t("landing.ctaBrandBtn")}</Link>
               </div>
-              <div className="card hv-lift" style={{ padding: 24 }}>
-                <h3 style={{ fontSize: 18, color: "var(--ink)", marginBottom: 8 }}>{t("landing.ctaCreatorTitle")}</h3>
-                <p style={{ color: "var(--muted)", fontSize: 14.5, margin: "0 0 18px" }}>{t("landing.ctaCreatorSub")}</p>
-                <Link className="btn btn-teal" to="/register?role=influencer">{t("landing.ctaCreatorBtn")}</Link>
+              <div className="card mer-close-card">
+                <h3>{t("landing.ctaCreatorTitle")}</h3>
+                <p>{t("landing.ctaCreatorSub")}</p>
+                <Link className="btn btn-teal hv-cta" to="/register?role=influencer">{t("landing.ctaCreatorBtn")}</Link>
               </div>
             </div>
             <div className="close-chips">

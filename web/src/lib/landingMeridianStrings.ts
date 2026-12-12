@@ -24,12 +24,25 @@
    informal arrangement that both sides already recognise, which is why it
    lands, and naming anybody would turn an argument into a complaint.
 
+   THE HERO IN TWO LINES. The reference sets its headline as a white line over
+   a tinted one. heroL1 and heroL2 are the same words as landing.heroA, heroAccent
+   and heroB, cut at the comma instead of around one word, so the page says
+   nothing it did not say before.
+
+   THE PLATFORM STRIP STANDS WHERE THE REFERENCE PUTS CLIENT LOGOS. We have no
+   clients to show and will not draw any. What is true is that search filters
+   by platform, so the strip says exactly that and each name is a link to the
+   filtered search. It does not claim anybody is on any of them.
+
    French first, like the other bundles: it is the pilot default and most of
    the open markets are francophone. */
 import i18n from "../i18n";
 
 const fr = {
   heroKicker: "Recherche. Contrat. Séquestre. Paiement.",
+  heroL1: "Le marketing d'influence en Afrique,",
+  heroL2: "de la recherche au paiement.",
+  stripLabel: "Recherche par plateforme",
 
   kicker: "Le séquestre, en clair",
   title: "Une collaboration tient à une seule question : qui fait confiance en premier ?",
@@ -60,6 +73,9 @@ const fr = {
 
 const en = {
   heroKicker: "Search. Contract. Escrow. Payment.",
+  heroL1: "Influencer marketing in Africa,",
+  heroL2: "from first search to final payment.",
+  stripLabel: "Search by platform",
 
   kicker: "Escrow, in plain words",
   title: "A collaboration comes down to one question: who trusts the other first?",

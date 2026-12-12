@@ -177,6 +177,20 @@ export default function Landing() {
           the scroll reveal never picks it up as something to animate. */}
       <section className="atl-hero fil-hero neon-host">
         <NeonField />
+        {/* The moving light: one bright point travelling round the ring's
+            hairline, a second, indigo one going the other way round the inner
+            strand, and a shaft of light pulsing up from the bottom of the
+            hero. Decoration only, so it is hidden from assistive technology,
+            and it sits outside the container so the scroll reveal never
+            treats it as content. All of it is CSS in landingAtlas.css. */}
+        <div className="atl-halo" aria-hidden="true">
+          <div className="atl-orbit">
+            <span className="atl-comet atl-comet-glow" />
+            <span className="atl-comet" />
+            <span className="atl-comet atl-comet-in" />
+          </div>
+          <span className="atl-shaft" />
+        </div>
         <div className="container fil-over">
           {/* The template's pill above the headline, carrying a plain
               statement instead of a slogan. It is the first child of the

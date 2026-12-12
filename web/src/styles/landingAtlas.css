@@ -28,6 +28,11 @@
   background-color: #14161f;
   color: #fff;
   padding: 88px 0 0;
+
+  /* The ring's geometry, in one place, because three things have to sit
+     exactly on it: the ring, its moving light, and the clip on phones. */
+  --ring-top: 22px;
+  --ring-w: clamp(540px, 76vw, 1160px);
 }
 
 /* Teal on near-black is lifted, because #12b3a6 against #14161f reads as a
@@ -62,9 +67,9 @@
    cuts it off: the ring rises from below the fold rather than sitting on the
    page like a badge. */
 .atl-hero .neon-ring {
-  top: 22px;
+  top: var(--ring-top);
   bottom: auto;
-  width: clamp(540px, 76vw, 1160px);
+  width: var(--ring-w);
   height: auto;
   padding-bottom: 0;
   aspect-ratio: 1 / 1;
@@ -142,9 +147,9 @@
    already past both edges of the screen, so it is never seen; the negative
    insets keep the outer glow, which a mask would have clipped off. */
 @media (max-width: 720px) {
+  .atl-hero { --ring-top: 14px; --ring-w: 560px; }
+
   .atl-hero .neon-ring {
-    top: 14px;
-    width: 560px;
     padding-bottom: 0;
     bottom: auto;
     clip-path: inset(-120px -120px 50% -120px);
@@ -152,6 +157,247 @@
   .atl-hero .neon-a { left: 50%; width: 460px; padding-bottom: 0; bottom: auto; top: -170px; }
   .atl-hero .neon-b { left: 50%; right: auto; width: 520px; padding-bottom: 0; bottom: auto; top: 200px; }
 }
+
+/* ---------- the ring, moving ---------- */
+
+/* WHAT MOVES, AND WHY IT IS ALL CHEAP. Every loop below animates only
+   transform and opacity, the two properties a browser hands to the GPU
+   compositor, so after the first paint nothing is laid out or repainted again
+   while it runs. There is no script and no canvas. The moving light is a
+   conic gradient that is drawn once and then rotated, not redrawn each frame.
+
+   1. ARRIVAL. The ring rises into place and the glow pours in on load, then
+      the hero copy follows it in, one element after another.
+   2. TRAVELLING LIGHT. A bright point with a fading tail runs round the
+      hairline every 14 seconds, and a fainter indigo one runs the other way
+      round the inner strand every 22. The two periods share no small common
+      factor, so the pair never settles into a visible repeating pattern.
+   3. BREATHING. The bright left and right edges and the two pools of light
+      swell and ease on slow, unequal cycles, out of step with each other.
+   4. THE SHAFT. A thin column of light pulses up from the foot of the hero.
+
+   Reduced motion turns all four off and leaves the still ring, at the bottom
+   of this file. */
+
+@keyframes atlRingIn {
+  0%   { opacity: 0; transform: translateX(-50%) translateY(70px) scale(0.94); }
+  100% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+}
+
+@keyframes atlFadeIn {
+  0%   { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+/* Breathing starts where arrival ends, at full strength, so there is no jump
+   at the moment one animation hands over to the other. */
+@keyframes atlBreathe {
+  0%   { opacity: 1; }
+  100% { opacity: 0.45; }
+}
+
+@keyframes atlBreatheSoft {
+  0%   { opacity: 1; }
+  100% { opacity: 0.6; }
+}
+
+@keyframes atlOrbit {
+  0%   { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes atlOrbitBack {
+  0%   { transform: rotate(0deg); }
+  100% { transform: rotate(-360deg); }
+}
+
+@keyframes atlShaft {
+  0%, 100% { opacity: 0.3; transform: translateX(-50%) scaleY(0.78); }
+  50%      { opacity: 1;   transform: translateX(-50%) scaleY(1); }
+}
+
+/* The NeonField's own pieces arrive, then breathe.
+
+   ONE OPACITY ANIMATION PER ELEMENT, NEVER TWO. The pools of light first had
+   their fade-in and their breathing stacked on the same element, and Chrome
+   will not hand two animations of one property to the compositor: it ran
+   both on the main thread instead, recalculating style on every frame for
+   as long as the page was open, about a tenth of a phone's main thread for
+   nothing. So the fade-in lives on the parent layer and each pool keeps a
+   single loop, which the compositor then runs on its own. */
+.atl-hero .neon-wrap {
+  animation: atlFadeIn 2.2s ease-out both;
+}
+
+.atl-hero .neon-ring {
+  animation: atlRingIn 1.8s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both;
+}
+
+.atl-hero .neon-ring::before {
+  animation: atlBreathe 6s ease-in-out 1.9s infinite alternate;
+}
+
+.atl-hero .neon-a {
+  animation: atlBreatheSoft 7s ease-in-out 2.2s infinite alternate;
+}
+
+.atl-hero .neon-b {
+  animation: atlBreatheSoft 9.5s ease-in-out 2.9s infinite alternate;
+}
+
+/* The halo layer: the same box as the NeonField, under the content. */
+.atl-halo {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* The orbit is a box laid exactly over the ring. It arrives with the ring and
+   its light only fades in once the ring has landed, so the first thing a
+   visitor sees is the circle and the movement comes second. */
+.atl-orbit {
+  position: absolute;
+  left: 50%;
+  top: var(--ring-top);
+  width: var(--ring-w);
+  aspect-ratio: 1 / 1;
+  transform: translateX(-50%);
+  animation: atlRingIn 1.8s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both;
+}
+
+/* A comet is a full circle painted with a conic gradient (transparent for
+   most of the way round, then a tail that brightens to a white-hot head),
+   masked down to a thin band on the circle's edge so only the band shows.
+   Rotating the circle carries the head round the hairline. The head is at
+   the end of the gradient, so with a clockwise turn it leads and the tail
+   trails behind it. */
+.atl-comet {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    rgba(91, 214, 203, 0) 0deg,
+    rgba(91, 214, 203, 0) 290deg,
+    rgba(91, 214, 203, 0.55) 345deg,
+    rgba(230, 255, 252, 1) 359deg,
+    rgba(91, 214, 203, 0) 360deg
+  );
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 1.5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 1.5px));
+  opacity: 0;
+  animation:
+    atlFadeIn 1.2s ease-out 1.5s forwards,
+    atlOrbit 14s linear 0s infinite;
+}
+
+/* The glow round the head: the same comet on a wider, softer band and at
+   lower strength, so the light seems to bleed off the line. A wider band
+   rather than a blur filter, which would have to be re-applied as it turns. */
+.atl-comet-glow {
+  background: conic-gradient(
+    from 0deg,
+    rgba(18, 179, 166, 0) 0deg,
+    rgba(18, 179, 166, 0) 315deg,
+    rgba(18, 179, 166, 0.22) 350deg,
+    rgba(91, 214, 203, 0.5) 359deg,
+    rgba(18, 179, 166, 0) 360deg
+  );
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 14px), #000 calc(100% - 6px), #000 calc(100% - 1px), transparent 100%);
+  mask: radial-gradient(farthest-side, transparent calc(100% - 14px), #000 calc(100% - 6px), #000 calc(100% - 1px), transparent 100%);
+}
+
+/* The indigo answer, on the inner strand and turning the other way, so its
+   head is at the start of the gradient and its tail follows behind. */
+.atl-comet-in {
+  inset: 16px;
+  background: conic-gradient(
+    from 0deg,
+    rgba(160, 170, 255, 0) 0deg,
+    rgba(200, 206, 255, 0.85) 1deg,
+    rgba(111, 124, 224, 0.4) 18deg,
+    rgba(111, 124, 224, 0) 75deg,
+    rgba(111, 124, 224, 0) 360deg
+  );
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1px));
+  animation:
+    atlFadeIn 1.4s ease-out 2.1s forwards,
+    atlOrbitBack 22s linear 0s infinite;
+}
+
+/* The shaft. A two pixel column, brightest a third of the way up, with a
+   soft glow round it, rising from the foot of the hero through the middle of
+   the trust strip, where the strip's centre divider already runs. It is
+   scaled from its base, so the light seems to push upward and fall back. */
+.atl-shaft {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 2px;
+  height: clamp(180px, 28vw, 380px);
+  border-radius: 2px;
+  background: linear-gradient(to top, rgba(91, 214, 203, 0) 0%, rgba(91, 214, 203, 0.8) 34%, rgba(91, 214, 203, 0) 100%);
+  box-shadow: 0 0 16px 2px rgba(18, 179, 166, 0.45);
+  transform: translateX(-50%);
+  transform-origin: 50% 100%;
+  animation: atlShaft 5s ease-in-out 1.2s infinite both;
+}
+
+/* On a phone the orbit carries the same clip as the ring, for the same
+   reason. It goes on the orbit box, which stands still, and not on the
+   comets, which turn and would carry the clip round with them. */
+@media (max-width: 720px) {
+  .atl-orbit { clip-path: inset(-120px -120px 50% -120px); }
+}
+
+/* ---------- the hero copy, arriving ---------- */
+
+/* The hero animates in with CSS alone, not through the scroll observer the
+   sections below use. The observer runs after React's first paint, so above
+   the fold the copy could show for a frame, vanish and then rise: a flicker
+   on exactly the screen a visitor judges the page by. A CSS animation is
+   there from the very first frame. It also ends visible whatever happens,
+   which keeps the safety rule motion.css is built on: nothing stays hidden.
+
+   The values are the shared reveal's (30px rise, 8px blur, 0.8s on the same
+   curve) with the stagger starting a third of a second in, after the ring has
+   begun to rise, so the light leads and the words follow it. */
+@keyframes atlRise {
+  0%   { opacity: 0; transform: translateY(30px); filter: blur(8px); }
+  100% { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+
+.atl-hero .container > * {
+  animation: atlRise 0.9s cubic-bezier(0.22, 1, 0.36, 1) var(--atl-d, 0.3s) both;
+}
+
+.atl-hero .container > :nth-child(1) { --atl-d: 0.30s; }
+.atl-hero .container > :nth-child(2) { --atl-d: 0.39s; }
+.atl-hero .container > :nth-child(3) { --atl-d: 0.48s; }
+.atl-hero .container > :nth-child(4) { --atl-d: 0.57s; }
+.atl-hero .container > :nth-child(5) { --atl-d: 0.66s; }
+.atl-hero .container > :nth-child(6) { --atl-d: 0.75s; }
+.atl-hero .container > :nth-child(7) { --atl-d: 0.84s; }
+.atl-hero .container > :nth-child(8) { --atl-d: 0.93s; }
+
+/* The observer still marks the hero's children when it runs, so its rules
+   are overruled here with the same animation, name and delay unchanged, which
+   means nothing restarts at the moment it arrives. */
+.rv-on .atl-hero .container > [data-rv] {
+  opacity: 1;
+  transform: none;
+  filter: none;
+  will-change: auto;
+  animation: atlRise 0.9s cubic-bezier(0.22, 1, 0.36, 1) var(--atl-d, 0.3s) both;
+}
+
+/* The closing band's glow breathes too, more slowly, so the page ends on
+   the same living light it opened with. */
+.atl-close .neon-a { animation: atlBreatheSoft 8s ease-in-out infinite alternate; }
+.atl-close .neon-b { animation: atlBreatheSoft 11s ease-in-out 1.5s infinite alternate; }
 
 /* ---------- the hero copy ---------- */
 
@@ -575,6 +821,23 @@
 /* Less motion, when asked. The ring never moves, so it stays; the small hover
    movements go, and the colour changes stay because they are not motion. */
 @media (prefers-reduced-motion: reduce) {
+  /* The ring stays, still and complete. The travelling light goes entirely,
+     because a frozen comet is just a bright smudge on one side of the ring.
+     The shaft stays as a still column at middle strength. */
+  .atl-hero .neon-wrap,
+  .atl-hero .neon-ring,
+  .atl-hero .neon-ring::before,
+  .atl-hero .neon-a,
+  .atl-hero .neon-b,
+  .atl-orbit,
+  .atl-close .neon-a,
+  .atl-close .neon-b,
+  .atl-hero .container > *,
+  .rv-on .atl-hero .container > [data-rv] { animation: none; }
+
+  .atl-orbit { display: none; }
+  .atl-shaft { animation: none; opacity: 0.6; }
+
   .atl-hero .btn,
   .atl-close .btn,
   .atl-art > *,

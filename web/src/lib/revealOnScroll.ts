@@ -13,18 +13,29 @@
    a landing page that renders blank on a flaky connection in Cotonou is worse
    than one that never animated at all.
 
-   The stagger is computed rather than written into the markup, so a section
-   can gain or lose a card without anyone remembering to renumber delays. */
+   The stagger is computed rather than written into the markup, so a row can
+   gain or lose a card without anyone remembering to renumber delays. The
+   markup only says which element is a row (data-rv-group) and which section
+   stays still (data-rv-skip). */
 
-/* How far down each section's children the stagger walks before it stops
-   growing. Past about a second the reader has started scrolling again and the
-   late items just look broken. */
-const STEP_S = 0.09;
-const MAX_DELAY_S = 0.9;
+/* The stagger, measured off the reference rather than guessed. It does not
+   compute a delay per child: it places three by hand, 0, 75 and 150 ms, on
+   the cards of a row, and reveals a heading block as one unit. So the step is
+   75 ms and the walk is short. The cap allows a fourth card at 225 ms, which
+   the reference never needs and this page does (four steps, four trust
+   statements). Anything later than that reads as lag, not as rhythm. */
+const STEP_S = 0.075;
+const MAX_DELAY_S = 0.225;
 
-/* Fire a little before the element is fully on screen, so the movement is
-   finishing as the reader arrives rather than starting then. */
-const ROOT_MARGIN = "0px 0px -12% 0px";
+/* The reference observes with threshold 0.1 and no margin: an element starts
+   moving once a tenth of it is on screen. Same here. */
+const ROOT_MARGIN = "0px";
+const THRESHOLD = 0.1;
+
+/* What a reference element that sits in the hero but below the fold gets: the
+   strip of logos under its buttons reveals with a 100 ms delay while the rest
+   of the hero is simply there on first paint. */
+const SELF_DELAY_S = 0.1;
 
 /* THE SAFETY NET. Anything that has not been scrolled into view by now is
    shown anyway. Without this, a visitor who never scrolls, and more to the
@@ -46,7 +57,27 @@ export function startReveal(root: ParentNode = document): () => void {
 
   const targets: HTMLElement[] = [];
 
+  const mark = (el: HTMLElement, delay: number) => {
+    if (el.hasAttribute("data-rv")) return;
+    el.setAttribute("data-rv", "");
+    /* Whole milliseconds: 3 * 0.075 is not 0.225 in floating point, and a
+       style attribute reading 0.22499999999999998s helps nobody debug. */
+    const ms = Math.round(Math.min(delay, MAX_DELAY_S) * 1000);
+    el.style.setProperty("--rv-d", `${ms}ms`);
+    targets.push(el);
+  };
+
   for (const section of sections) {
+    /* data-rv-skip: the section is on screen at first paint and stays still,
+       the way the reference's hero does. Only children that ask for it with
+       data-rv-self move, and they move late, on purpose. */
+    if (section.hasAttribute("data-rv-skip")) {
+      section
+        .querySelectorAll<HTMLElement>("[data-rv-self]")
+        .forEach((el) => mark(el, SELF_DELAY_S));
+      continue;
+    }
+
     /* A section usually wraps everything in one container, and staggering a
        single child is not a stagger. Step inside it when it is there. */
     const scope =
@@ -58,12 +89,20 @@ export function startReveal(root: ParentNode = document): () => void {
       (el): el is HTMLElement => el instanceof HTMLElement,
     );
 
-    children.forEach((el, i) => {
-      if (el.hasAttribute("data-rv")) return;
-      el.setAttribute("data-rv", "");
-      el.style.setProperty("--rv-d", `${Math.min(i * STEP_S, MAX_DELAY_S)}s`);
-      targets.push(el);
-    });
+    for (const el of children) {
+      /* data-rv-group: a grid of cards. The grid itself does not move; each
+         card does, 75 ms after the one before it, which is the reference's
+         row of three exactly. */
+      if (el.hasAttribute("data-rv-group")) {
+        Array.from(el.children)
+          .filter((c): c is HTMLElement => c instanceof HTMLElement)
+          .forEach((c, i) => mark(c, i * STEP_S));
+        continue;
+      }
+      /* Everything else in the section is one unit, revealed when it
+         arrives. No delay: the reference only staggers siblings in a row. */
+      mark(el, 0);
+    }
   }
 
   if (targets.length === 0) return noop;
@@ -88,7 +127,7 @@ export function startReveal(root: ParentNode = document): () => void {
         );
       }
     },
-    { rootMargin: ROOT_MARGIN, threshold: 0.05 },
+    { rootMargin: ROOT_MARGIN, threshold: THRESHOLD },
   );
 
   for (const el of targets) observer.observe(el);

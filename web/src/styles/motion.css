@@ -21,20 +21,24 @@
 
 /* ---------- the reveal ---------- */
 
+/* Measured off the reference's own stylesheet: 30px of rise, a 2 percent
+   scale, 12px of blur, 0.8s on cubic-bezier(0.16, 1, 0.3, 1). That curve
+   spends almost all of its movement in the first third, which is why the
+   reveal reads as a settle rather than a slide. */
 @keyframes revealIn {
-  0%   { opacity: 0; transform: translateY(30px); filter: blur(8px); }
-  100% { opacity: 1; transform: translateY(0); filter: blur(0); }
+  0%   { opacity: 0; transform: translateY(30px) scale(0.98); filter: blur(12px); }
+  100% { opacity: 1; transform: none; filter: blur(0); }
 }
 
 .rv-on [data-rv] {
   opacity: 0;
-  transform: translateY(30px);
-  filter: blur(8px);
+  transform: translateY(30px) scale(0.98);
+  filter: blur(12px);
   will-change: opacity, transform, filter;
 }
 
 .rv-on [data-rv].rv-in {
-  animation: revealIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: revealIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   animation-delay: var(--rv-d, 0s);
 }
 
@@ -143,20 +147,47 @@
 
 /* ---------- hover, the small movements ---------- */
 
-/* The templates move things barely: an icon grows a few percent, an arrow
-   nudges half a step, grey text turns white. Collected here so both branches
-   use one vocabulary instead of inventing their own each time. */
-.hv-lift { transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease; }
-.hv-lift:hover { transform: translateY(-2px); }
+/* The reference moves things barely, and less than it looks. Measured off its
+   markup: grey text turns to full colour over 300ms; an arrow slides 4px; an
+   icon does NOT grow, its tile picks up the accent tint and a brighter edge;
+   a card does not rise, its border darkens and its shadow deepens; and the
+   one primary button scales to 105 percent and takes on a glow. Collected
+   here so both branches use one vocabulary instead of inventing their own. */
 
-.hv-icon { transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+/* A card. Border and shadow, no movement. */
+.hv-lift {
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+.hv-lift:hover {
+  border-color: rgba(21, 24, 36, 0.14);
+  box-shadow: 0 8px 32px -4px rgba(21, 24, 36, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+/* An icon tile inside a card or a step. The tint is teal on a light ground;
+   a dark section overrides the colours, not the timing. */
+.hv-icon {
+  transition: border-color 0.3s ease, background-color 0.3s ease, color 0.3s ease;
+}
 .hv-icon:hover,
-.hv-group:hover .hv-icon { transform: scale(1.08); }
+.hv-group:hover .hv-icon {
+  border-color: rgba(18, 179, 166, 0.5);
+  background-color: rgba(18, 179, 166, 0.1);
+  color: var(--teal-600, #0e8f85);
+}
 
-.hv-nudge { transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
-.hv-group:hover .hv-nudge { transform: translateX(2px); }
+/* An arrow beside a label. */
+.hv-nudge { display: inline-block; transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+.hv-group:hover .hv-nudge { transform: translateX(4px); }
+
+/* The primary call to action, and only that. */
+.hv-cta { transition: transform 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease; }
+.hv-cta:hover { transform: scale(1.05); box-shadow: 0 0 40px 8px rgba(18, 179, 166, 0.3); }
+
+/* Muted text that comes up to full colour. The colour it arrives at is the
+   section's business; the timing is not. */
+.hv-text { transition: color 0.3s ease; }
 
 @media (prefers-reduced-motion: reduce) {
-  .hv-lift, .hv-icon, .hv-nudge { transition: none; }
-  .hv-lift:hover, .hv-icon:hover, .hv-group:hover .hv-icon, .hv-group:hover .hv-nudge { transform: none; }
+  .hv-lift, .hv-icon, .hv-nudge, .hv-cta, .hv-text { transition: none; }
+  .hv-group:hover .hv-nudge, .hv-cta:hover { transform: none; }
 }

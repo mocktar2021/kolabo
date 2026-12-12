@@ -1,0 +1,851 @@
+/* The Atlas landing layout.
+
+   Every class here is prefixed atl- and nothing in this file touches a
+   theme.css selector. The rest of the site keeps its own styling; this file
+   only has to be loaded by the page that wants it.
+
+   Three decisions drive the whole layout:
+
+   1. THE SEARCH BAR IS THE HERO OBJECT. Searching is free and needs no
+      account, so the first thing on the page should be the thing a visitor
+      can actually do. A pair of call to action buttons would send everybody
+      to a signup form they have no reason to trust yet.
+
+   2. THE TRUST STATEMENTS ARE A STRIP, NOT CARDS. They are four short
+      promises about how a collaboration is protected, so they belong under
+      the hero as a quiet band in the same dark, in the position a template
+      would fill with borrowed client logos we do not have.
+
+   3. THE PRODUCT AREAS ARE A BENTO. Six cards of deliberately unequal size,
+      all visible at once, replacing a panel that rotated itself every five
+      seconds. A visitor can read them in any order and nothing moves. */
+
+/* ---------- the dark hero ---------- */
+
+/* background-color, never the background shorthand: the shorthand resets
+   background-image and the filigree on this element would vanish. */
+.atl-hero {
+  background-color: #14161f;
+  color: #fff;
+  padding: 88px 0 0;
+
+  /* The ring's geometry, in one place, because three things have to sit
+     exactly on it: the ring, its moving light, and the clip on phones. */
+  --ring-top: 22px;
+  --ring-w: clamp(540px, 76vw, 1160px);
+}
+
+/* Teal on near-black is lifted, because #12b3a6 against #14161f reads as a
+   dull green rather than as light. The glow is the template's: a soft halo
+   around the accent word, nothing more. */
+.atl-hero .accent {
+  color: #5bd6cb;
+  text-shadow: 0 0 15px rgba(91, 214, 203, 0.30);
+}
+
+/* ---------- the ring ---------- */
+
+/* THE SIGNATURE. The reference draws one enormous circle of light behind a
+   centred hero with a WebGL canvas (a Unicorn Studio scene). This is the same
+   shape in CSS: no script, no request, nothing running after first paint,
+   which is the whole point for a phone on mobile data in Cotonou or Dakar.
+
+   It is built from the NeonField that motion.css already styles, re-sized
+   here and only here. motion.css is shared byte for byte with the other
+   landing branch, so nothing in that file changes; every rule below is scoped
+   to .atl-hero and the two layouts cannot drift into each other.
+
+   Three strands, as in the reference:
+     the ring itself     a crisp 1px hairline in lifted teal, with its glow
+     ::before            the same circle lit only on its left and right
+                         edges and blurred, so the sides burn brighter than
+                         the crown the way a lit sphere's limb does
+     ::after             a fainter indigo hairline just inside, the second
+                         voice, so the light reads as Kolabo's two colours
+
+   The circle is wider than the hero is tall, so the hero's own bottom edge
+   cuts it off: the ring rises from below the fold rather than sitting on the
+   page like a badge. */
+.atl-hero .neon-ring {
+  top: var(--ring-top);
+  bottom: auto;
+  width: var(--ring-w);
+  height: auto;
+  padding-bottom: 0;
+  aspect-ratio: 1 / 1;
+  border: 1px solid rgba(91, 214, 203, 0.62);
+  box-shadow:
+    0 0 2px rgba(91, 214, 203, 0.55),
+    0 0 26px rgba(18, 179, 166, 0.34),
+    0 0 90px rgba(18, 179, 166, 0.18),
+    inset 0 0 32px rgba(18, 179, 166, 0.20),
+    inset 0 0 150px rgba(51, 65, 173, 0.24);
+}
+
+.atl-hero .neon-ring::before,
+.atl-hero .neon-ring::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.atl-hero .neon-ring::before {
+  inset: -3px;
+  border: 3px solid transparent;
+  border-left-color: rgba(91, 214, 203, 0.85);
+  border-right-color: rgba(91, 214, 203, 0.85);
+  filter: blur(9px);
+}
+
+.atl-hero .neon-ring::after {
+  inset: 16px;
+  border: 1px solid rgba(111, 124, 224, 0.30);
+  box-shadow: 0 0 18px rgba(51, 65, 173, 0.22);
+}
+
+/* The two pools of light that came with the NeonField, moved to where the
+   reference has its glow: one teal halo pouring down from above the crown,
+   and an indigo pool inside the circle answering it. Radial gradients that
+   already fall off to nothing, so there is no blur filter to repaint on a
+   large layer. */
+.atl-hero .neon-a {
+  left: 50%;
+  right: auto;
+  top: calc(-1 * clamp(150px, 14vw, 220px));
+  bottom: auto;
+  width: clamp(420px, 58vw, 840px);
+  padding-bottom: 0;
+  aspect-ratio: 1 / 1;
+  transform: translateX(-50%);
+  background: radial-gradient(circle at 50% 50%, rgba(18, 179, 166, 0.26) 0%, rgba(18, 179, 166, 0.10) 38%, rgba(18, 179, 166, 0) 68%);
+  filter: none;
+}
+
+.atl-hero .neon-b {
+  left: 50%;
+  right: auto;
+  top: clamp(220px, 26vw, 380px);
+  bottom: auto;
+  width: clamp(460px, 64vw, 980px);
+  padding-bottom: 0;
+  aspect-ratio: 1 / 1;
+  transform: translateX(-50%);
+  background: radial-gradient(circle at 50% 50%, rgba(51, 65, 173, 0.30) 0%, rgba(51, 65, 173, 0.10) 42%, rgba(51, 65, 173, 0) 70%);
+  filter: none;
+}
+
+/* motion.css re-sizes the glow for narrow screens with its own percentages.
+   The ring above is sized in clamp() already, so on a phone it simply stays
+   wider than the screen: its crown arcs over the headline and its sides run
+   off both edges, which is how the reference reads on a phone too.
+
+   A phone hero is far taller than the circle, though, so the circle's lower
+   bowl would surface halfway down, around the search bar, and the ring would
+   read as a closed loop rather than as light rising from below. The lower
+   half is clipped away. The cut falls on the equator, where the circle is
+   already past both edges of the screen, so it is never seen; the negative
+   insets keep the outer glow, which a mask would have clipped off. */
+@media (max-width: 720px) {
+  .atl-hero { --ring-top: 14px; --ring-w: 560px; }
+
+  .atl-hero .neon-ring {
+    padding-bottom: 0;
+    bottom: auto;
+    clip-path: inset(-120px -120px 50% -120px);
+  }
+  .atl-hero .neon-a { left: 50%; width: 460px; padding-bottom: 0; bottom: auto; top: -170px; }
+  .atl-hero .neon-b { left: 50%; right: auto; width: 520px; padding-bottom: 0; bottom: auto; top: 200px; }
+}
+
+/* ---------- the ring, moving ---------- */
+
+/* WHAT MOVES, AND WHY IT IS ALL CHEAP. Every loop below animates only
+   transform and opacity, the two properties a browser hands to the GPU
+   compositor, so after the first paint nothing is laid out or repainted again
+   while it runs. There is no script and no canvas. The moving light is a
+   conic gradient that is drawn once and then rotated, not redrawn each frame.
+
+   1. ARRIVAL. The ring rises into place and the glow pours in on load, then
+      the hero copy follows it in, one element after another.
+   2. TRAVELLING LIGHT. A bright point with a fading tail runs round the
+      hairline every 14 seconds, and a fainter indigo one runs the other way
+      round the inner strand every 22. The two periods share no small common
+      factor, so the pair never settles into a visible repeating pattern.
+   3. BREATHING. The bright left and right edges and the two pools of light
+      swell and ease on slow, unequal cycles, out of step with each other.
+   4. THE SHAFT. A thin column of light pulses up from the foot of the hero.
+
+   Reduced motion turns all four off and leaves the still ring, at the bottom
+   of this file. */
+
+@keyframes atlRingIn {
+  0%   { opacity: 0; transform: translateX(-50%) translateY(70px) scale(0.94); }
+  100% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+}
+
+@keyframes atlFadeIn {
+  0%   { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+/* Breathing starts where arrival ends, at full strength, so there is no jump
+   at the moment one animation hands over to the other. */
+@keyframes atlBreathe {
+  0%   { opacity: 1; }
+  100% { opacity: 0.45; }
+}
+
+@keyframes atlBreatheSoft {
+  0%   { opacity: 1; }
+  100% { opacity: 0.6; }
+}
+
+@keyframes atlOrbit {
+  0%   { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes atlOrbitBack {
+  0%   { transform: rotate(0deg); }
+  100% { transform: rotate(-360deg); }
+}
+
+@keyframes atlShaft {
+  0%, 100% { opacity: 0.3; transform: translateX(-50%) scaleY(0.78); }
+  50%      { opacity: 1;   transform: translateX(-50%) scaleY(1); }
+}
+
+/* The NeonField's own pieces arrive, then breathe.
+
+   ONE OPACITY ANIMATION PER ELEMENT, NEVER TWO. The pools of light first had
+   their fade-in and their breathing stacked on the same element, and Chrome
+   will not hand two animations of one property to the compositor: it ran
+   both on the main thread instead, recalculating style on every frame for
+   as long as the page was open, about a tenth of a phone's main thread for
+   nothing. So the fade-in lives on the parent layer and each pool keeps a
+   single loop, which the compositor then runs on its own. */
+.atl-hero .neon-wrap {
+  animation: atlFadeIn 2.2s ease-out both;
+}
+
+.atl-hero .neon-ring {
+  animation: atlRingIn 1.8s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both;
+}
+
+.atl-hero .neon-ring::before {
+  animation: atlBreathe 6s ease-in-out 1.9s infinite alternate;
+}
+
+.atl-hero .neon-a {
+  animation: atlBreatheSoft 7s ease-in-out 2.2s infinite alternate;
+}
+
+.atl-hero .neon-b {
+  animation: atlBreatheSoft 9.5s ease-in-out 2.9s infinite alternate;
+}
+
+/* The halo layer: the same box as the NeonField, under the content. */
+.atl-halo {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* The orbit is a box laid exactly over the ring. It arrives with the ring and
+   its light only fades in once the ring has landed, so the first thing a
+   visitor sees is the circle and the movement comes second. */
+.atl-orbit {
+  position: absolute;
+  left: 50%;
+  top: var(--ring-top);
+  width: var(--ring-w);
+  aspect-ratio: 1 / 1;
+  transform: translateX(-50%);
+  animation: atlRingIn 1.8s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both;
+}
+
+/* A comet is a full circle painted with a conic gradient (transparent for
+   most of the way round, then a tail that brightens to a white-hot head),
+   masked down to a thin band on the circle's edge so only the band shows.
+   Rotating the circle carries the head round the hairline. The head is at
+   the end of the gradient, so with a clockwise turn it leads and the tail
+   trails behind it. */
+.atl-comet {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    rgba(91, 214, 203, 0) 0deg,
+    rgba(91, 214, 203, 0) 290deg,
+    rgba(91, 214, 203, 0.55) 345deg,
+    rgba(230, 255, 252, 1) 359deg,
+    rgba(91, 214, 203, 0) 360deg
+  );
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 1.5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 1.5px));
+  opacity: 0;
+  animation:
+    atlFadeIn 1.2s ease-out 1.5s forwards,
+    atlOrbit 14s linear 0s infinite;
+}
+
+/* The glow round the head: the same comet on a wider, softer band and at
+   lower strength, so the light seems to bleed off the line. A wider band
+   rather than a blur filter, which would have to be re-applied as it turns. */
+.atl-comet-glow {
+  background: conic-gradient(
+    from 0deg,
+    rgba(18, 179, 166, 0) 0deg,
+    rgba(18, 179, 166, 0) 315deg,
+    rgba(18, 179, 166, 0.22) 350deg,
+    rgba(91, 214, 203, 0.5) 359deg,
+    rgba(18, 179, 166, 0) 360deg
+  );
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 14px), #000 calc(100% - 6px), #000 calc(100% - 1px), transparent 100%);
+  mask: radial-gradient(farthest-side, transparent calc(100% - 14px), #000 calc(100% - 6px), #000 calc(100% - 1px), transparent 100%);
+}
+
+/* The indigo answer, on the inner strand and turning the other way, so its
+   head is at the start of the gradient and its tail follows behind. */
+.atl-comet-in {
+  inset: 16px;
+  background: conic-gradient(
+    from 0deg,
+    rgba(160, 170, 255, 0) 0deg,
+    rgba(200, 206, 255, 0.85) 1deg,
+    rgba(111, 124, 224, 0.4) 18deg,
+    rgba(111, 124, 224, 0) 75deg,
+    rgba(111, 124, 224, 0) 360deg
+  );
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1px));
+  animation:
+    atlFadeIn 1.4s ease-out 2.1s forwards,
+    atlOrbitBack 22s linear 0s infinite;
+}
+
+/* The shaft. A two pixel column, brightest a third of the way up, with a
+   soft glow round it, rising from the foot of the hero through the middle of
+   the trust strip, where the strip's centre divider already runs. It is
+   scaled from its base, so the light seems to push upward and fall back. */
+.atl-shaft {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 2px;
+  height: clamp(180px, 28vw, 380px);
+  border-radius: 2px;
+  background: linear-gradient(to top, rgba(91, 214, 203, 0) 0%, rgba(91, 214, 203, 0.8) 34%, rgba(91, 214, 203, 0) 100%);
+  box-shadow: 0 0 16px 2px rgba(18, 179, 166, 0.45);
+  transform: translateX(-50%);
+  transform-origin: 50% 100%;
+  animation: atlShaft 5s ease-in-out 1.2s infinite both;
+}
+
+/* On a phone the orbit carries the same clip as the ring, for the same
+   reason. It goes on the orbit box, which stands still, and not on the
+   comets, which turn and would carry the clip round with them. */
+@media (max-width: 720px) {
+  .atl-orbit { clip-path: inset(-120px -120px 50% -120px); }
+}
+
+/* ---------- the hero copy, arriving ---------- */
+
+/* The hero animates in with CSS alone, not through the scroll observer the
+   sections below use. The observer runs after React's first paint, so above
+   the fold the copy could show for a frame, vanish and then rise: a flicker
+   on exactly the screen a visitor judges the page by. A CSS animation is
+   there from the very first frame. It also ends visible whatever happens,
+   which keeps the safety rule motion.css is built on: nothing stays hidden.
+
+   The values are the shared reveal's (30px rise, 8px blur, 0.8s on the same
+   curve) with the stagger starting a third of a second in, after the ring has
+   begun to rise, so the light leads and the words follow it. */
+@keyframes atlRise {
+  0%   { opacity: 0; transform: translateY(30px); filter: blur(8px); }
+  100% { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+
+.atl-hero .container > * {
+  animation: atlRise 0.9s cubic-bezier(0.22, 1, 0.36, 1) var(--atl-d, 0.3s) both;
+}
+
+.atl-hero .container > :nth-child(1) { --atl-d: 0.30s; }
+.atl-hero .container > :nth-child(2) { --atl-d: 0.39s; }
+.atl-hero .container > :nth-child(3) { --atl-d: 0.48s; }
+.atl-hero .container > :nth-child(4) { --atl-d: 0.57s; }
+.atl-hero .container > :nth-child(5) { --atl-d: 0.66s; }
+.atl-hero .container > :nth-child(6) { --atl-d: 0.75s; }
+.atl-hero .container > :nth-child(7) { --atl-d: 0.84s; }
+.atl-hero .container > :nth-child(8) { --atl-d: 0.93s; }
+
+/* The observer still marks the hero's children when it runs, so its rules
+   are overruled here with the same animation, name and delay unchanged, which
+   means nothing restarts at the moment it arrives. */
+.rv-on .atl-hero .container > [data-rv] {
+  opacity: 1;
+  transform: none;
+  filter: none;
+  will-change: auto;
+  animation: atlRise 0.9s cubic-bezier(0.22, 1, 0.36, 1) var(--atl-d, 0.3s) both;
+}
+
+/* The closing band's glow breathes too, more slowly, so the page ends on
+   the same living light it opened with. */
+.atl-close .neon-a { animation: atlBreatheSoft 8s ease-in-out infinite alternate; }
+.atl-close .neon-b { animation: atlBreatheSoft 11s ease-in-out 1.5s infinite alternate; }
+
+/* ---------- the hero copy ---------- */
+
+/* The pill above the headline. The reference uses this slot for a slogan;
+   ours carries a plain statement from landingAtlasStrings.ts. */
+.atl-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 32px;
+  margin: 0 auto 24px;
+  padding: 5px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(91, 214, 203, 0.24);
+  background-color: rgba(91, 214, 203, 0.09);
+  color: #5bd6cb;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: center;
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+.atl-pill-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: #5bd6cb;
+  box-shadow: 0 0 8px rgba(91, 214, 203, 0.8);
+}
+
+/* clamp rather than a breakpoint, because French runs about a fifth longer
+   than English and the headline has to survive both without a third line
+   appearing only in one language. Weight 500 and tight tracking, as in the
+   reference: large type that is light rather than loud. */
+.atl-h1 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(33px, calc(4.2vw + 2px), 60px);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: #fff;
+  text-align: center;
+  max-width: 13.6em;
+  margin: 0 auto;
+}
+
+.atl-lead {
+  text-align: center;
+  color: #c9ced8;
+  font-size: clamp(15.5px, 1.4vw, 18px);
+  line-height: 1.62;
+  max-width: 36em;
+  margin: 24px auto 32px;
+}
+
+/* The search bar comes from theme.css. Atlas widens it a little and lights
+   it from underneath in teal, where the reference puts the glow under its
+   primary button: the search bar is this page's primary button. */
+.atl-hero .search-bar {
+  max-width: 780px;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.10),
+    0 18px 50px -18px rgba(18, 179, 166, 0.60),
+    var(--shadow-lg);
+}
+
+/* ---------- hover, matched to the reference ---------- */
+
+/* The reference moves almost nothing: its primary button rises one pixel and
+   settles back when pressed, a round icon button grows to 110 percent, and
+   grey text turns white. 150ms on Tailwind's default curve for the small
+   movements, 300ms for the colour changes, 500ms for an image zoom. */
+.atl-hero .btn,
+.atl-close .btn {
+  transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.atl-hero .btn:hover,
+.atl-close .btn:hover { transform: translateY(-1px); }
+
+.atl-hero .btn:active,
+.atl-close .btn:active { transform: translateY(0); }
+
+.atl-hero .chip {
+  color: rgba(255, 255, 255, 0.72);
+  transition: color 0.3s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.atl-hero .chip:hover { color: #fff; border-color: rgba(255, 255, 255, 0.36); }
+
+/* The line under the chips sits where the reference puts its "trusted by"
+   line with avatars. We have no such figure, so it carries the one promise
+   a visitor can test right now: searching costs nothing. */
+.atl-free {
+  text-align: center;
+  color: #b9bfcc;
+  font-size: 14px;
+  margin: 28px 0 0;
+}
+
+.atl-badges {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 12px;
+}
+
+/* ---------- the trust strip, still on the dark ---------- */
+
+.atl-strip {
+  margin-top: 64px;
+  border-top: 1px solid rgba(255, 255, 255, 0.10);
+  padding: 30px 0 46px;
+}
+
+.atl-strip-label {
+  text-align: center;
+  font-size: 12px;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  color: #8b93a7;
+  margin: 0 0 24px;
+}
+
+.atl-strip-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+
+/* Dividers are borders on the cells rather than gaps showing a lighter
+   backing colour, so the cells stay transparent. Opaque cells would sit
+   exactly where the hero filigree rises and cover it. */
+.atl-strip-cell {
+  padding: 4px 20px;
+  text-align: center;
+  border-left: 1px solid rgba(255, 255, 255, 0.10);
+}
+
+.atl-strip-cell:first-child { border-left: 0; }
+
+.atl-strip-v {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+  color: #fff;
+  margin-bottom: 4px;
+}
+
+.atl-strip-l {
+  font-size: 13px;
+  line-height: 1.45;
+  color: #9aa2b4;
+  transition: color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* The reference's logo row sits greyed out and comes up to full colour under
+   the pointer. The same gesture on words: the grey line turns white. */
+.atl-strip-cell:hover .atl-strip-l { color: #fff; }
+
+/* ---------- shared section furniture ---------- */
+
+/* The rhythm. The reference stacks its blocks 80px apart on a desktop and
+   48px apart on a phone, and so does this page. */
+.atl-section { padding: 80px 0; }
+.atl-section-tint { background-color: var(--surface); }
+
+.atl-eyebrow {
+  font-size: 12px;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  color: var(--teal-600);
+  margin: 0 0 10px;
+}
+
+.atl-h2 {
+  font-family: var(--font-display);
+  font-size: clamp(25px, 3vw, 36px);
+  line-height: 1.14;
+  letter-spacing: -0.01em;
+  margin: 0 0 10px;
+}
+
+/* The tools band keeps theme.css's .section for its padding, and
+   `.section h2` is one specificity point heavier than `.atl-h2`, so that one
+   heading dropped to 27px while every other heading here clamped up to 36px.
+   A compound selector takes the scale back without touching theme.css. */
+.section .atl-h2,
+.atl-section .atl-h2,
+.atl-close .atl-h2 {
+  font-size: clamp(25px, 3vw, 36px);
+  line-height: 1.14;
+}
+
+.atl-sub {
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.6;
+  max-width: 46em;
+  margin: 0 0 30px;
+}
+
+.atl-head-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+
+/* ---------- the bento ---------- */
+
+.atl-bento {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 16px;
+}
+
+.atl-card {
+  background-color: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 26px 26px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+/* Sizes are set here rather than on each card in the page, so the shape of
+   the grid is readable in one place. Seven and five, then three fours, then
+   one full width: unequal on purpose, and never a tidy 2 by 3. */
+.atl-c7 { grid-column: span 7; }
+.atl-c5 { grid-column: span 5; }
+.atl-c4 { grid-column: span 4; }
+.atl-c12 { grid-column: span 12; }
+
+.atl-card h3 {
+  font-family: var(--font-display);
+  font-size: 19px;
+  line-height: 1.25;
+  margin: 0;
+}
+
+.atl-card p {
+  color: var(--muted);
+  font-size: 14.5px;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.atl-ticks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.atl-tick {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--ink);
+  background-color: var(--surface-2);
+  border-radius: 999px;
+  padding: 6px 13px;
+}
+
+.atl-tick i {
+  font-style: normal;
+  color: var(--teal-600);
+  font-size: 12px;
+}
+
+/* The vignette panel. The mock-* drawings come from theme.css and were built
+   for a white panel, so the tint stays very light. */
+.atl-art {
+  margin-top: 14px;
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+  overflow: hidden;
+}
+
+.atl-c12 .atl-art { margin-top: 16px; }
+
+/* The cards do not lift: the reference's cards stay put and the picture
+   inside them eases in by five percent. Ours have a drawing rather than a
+   photograph, so the drawing is what moves, 500ms for the smaller cards and
+   700ms for the wide one, as in the reference. The panel clips it. */
+.atl-art > * {
+  transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.atl-c12 .atl-art > * { transition-duration: 0.7s; }
+
+.atl-card:hover .atl-art > * { transform: scale(1.05); }
+
+/* The feature icons grow to 110 percent, the reference's round button, and
+   faster than motion.css's shared default, because the reference does it on
+   the 150ms default too. The compound selector outranks the shared rule
+   without editing it. */
+.atl-section .hv-icon { transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1); }
+.atl-section .hv-group:hover .hv-icon,
+.atl-section .hv-icon:hover { transform: scale(1.1); }
+
+/* ---------- the plain grids reused from the old page ---------- */
+
+.atl-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 26px;
+}
+
+.atl-step-num {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background-color: var(--indigo);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.atl-step h3 {
+  font-family: var(--font-display);
+  font-size: 17px;
+  margin: 0 0 6px;
+}
+
+.atl-step p {
+  color: var(--muted);
+  font-size: 14.5px;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.atl-creators {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 16px;
+}
+
+/* ---------- the closing band ---------- */
+
+.atl-close {
+  background-color: #14161f;
+  color: #fff;
+  padding: 76px 0;
+  text-align: center;
+}
+
+.atl-close .atl-h2 { color: #fff; }
+.atl-close-accent { color: #5bd6cb; font-style: italic; }
+
+.atl-close-sub {
+  color: #b9bfcc;
+  font-size: 16px;
+  line-height: 1.6;
+  max-width: 36em;
+  margin: 0 auto 30px;
+}
+
+.atl-doors {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 18px;
+  max-width: 760px;
+  margin: 0 auto;
+  text-align: left;
+}
+
+.atl-door {
+  background-color: #fff;
+  border-radius: var(--radius-lg);
+  padding: 26px;
+}
+
+.atl-door h3 {
+  font-family: var(--font-display);
+  font-size: 18px;
+  color: var(--ink);
+  margin: 0 0 8px;
+}
+
+.atl-door p {
+  color: var(--muted);
+  font-size: 14.5px;
+  line-height: 1.6;
+  margin: 0 0 18px;
+}
+
+/* ---------- narrower screens ---------- */
+
+@media (max-width: 1000px) {
+  .atl-c7, .atl-c5 { grid-column: span 12; }
+  .atl-c4 { grid-column: span 6; }
+}
+
+@media (max-width: 760px) {
+  .atl-hero { padding-top: 54px; }
+  .atl-section { padding: 48px 0; }
+  .atl-c4 { grid-column: span 12; }
+  .atl-strip { margin-top: 40px; }
+  .atl-strip-grid { grid-template-columns: repeat(2, 1fr); row-gap: 24px; }
+  .atl-strip-cell:nth-child(3) { border-left: 0; }
+  .atl-close { padding: 56px 0; }
+}
+
+/* Less motion, when asked. The ring never moves, so it stays; the small hover
+   movements go, and the colour changes stay because they are not motion. */
+@media (prefers-reduced-motion: reduce) {
+  /* The ring stays, still and complete. The travelling light goes entirely,
+     because a frozen comet is just a bright smudge on one side of the ring.
+     The shaft stays as a still column at middle strength. */
+  .atl-hero .neon-wrap,
+  .atl-hero .neon-ring,
+  .atl-hero .neon-ring::before,
+  .atl-hero .neon-a,
+  .atl-hero .neon-b,
+  .atl-orbit,
+  .atl-close .neon-a,
+  .atl-close .neon-b,
+  .atl-hero .container > *,
+  .rv-on .atl-hero .container > [data-rv] { animation: none; }
+
+  .atl-orbit { display: none; }
+  .atl-shaft { animation: none; opacity: 0.6; }
+
+  .atl-hero .btn,
+  .atl-close .btn,
+  .atl-art > *,
+  .atl-section .hv-icon { transition: none; }
+
+  .atl-hero .btn:hover,
+  .atl-close .btn:hover,
+  .atl-card:hover .atl-art > *,
+  .atl-section .hv-group:hover .hv-icon,
+  .atl-section .hv-icon:hover { transform: none; }
+}

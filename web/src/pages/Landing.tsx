@@ -11,6 +11,7 @@ import { api } from "../lib/api";
 import { CATEGORIES } from "../lib/categories";
 import { SOCIAL_PLATFORMS } from "../lib/socialPlatforms";
 import { startReveal } from "../lib/revealOnScroll";
+import "../lib/landingAtlasStrings";
 import type { SearchResult } from "../lib/types";
 import "../styles/filigree.css";
 import "../styles/motion.css";
@@ -177,6 +178,14 @@ export default function Landing() {
       <section className="atl-hero fil-hero neon-host">
         <NeonField />
         <div className="container fil-over">
+          {/* The template's pill above the headline, carrying a plain
+              statement instead of a slogan. It is the first child of the
+              container on purpose: the reveal staggers children in order, so
+              the pill leads and the headline follows it in. */}
+          <p className="atl-pill">
+            <span className="atl-pill-dot" aria-hidden="true" />
+            {t("atlas.heroPill")}
+          </p>
           <h1 className="atl-h1">
             {t("landing.heroA")} <span className="accent">{t("landing.heroAccent")}</span> {t("landing.heroB")}
           </h1>
@@ -257,7 +266,7 @@ export default function Landing() {
             {BENTO.map((cell) => {
               const a = areas[cell.area];
               return (
-                <article key={cell.area} className={`atl-card hv-lift ${cell.span}`}>
+                <article key={cell.area} className={`atl-card ${cell.span}`}>
                   <h3>{a.title}</h3>
                   <p>{a.body}</p>
                   <div className="atl-ticks">
@@ -376,7 +385,7 @@ export default function Landing() {
           <p className="atl-sub">{t("landing.teamsSub")}</p>
           <div className="team-grid">
             {teams.map((c) => (
-              <div key={c.t} className={`team-card hv-lift ${c.tint}`}>
+              <div key={c.t} className={`team-card ${c.tint}`}>
                 <h3>{c.t}</h3>
                 <p>{c.d}</p>
                 <Link className="btn btn-ghost" to={c.to}>{c.b}</Link>
